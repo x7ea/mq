@@ -31,7 +31,7 @@ pub enum Type {
 }
 
 impl IR {
-    fn emit(self, ctx: &mut Context) -> String {
+    fn emit(&self, ctx: &mut Context) -> String {
         macro_rules! label {
             () => {{
                 let unique = ctx.idx;
