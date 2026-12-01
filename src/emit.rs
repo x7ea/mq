@@ -9,8 +9,10 @@ pub struct Context {
 }
 
 pub struct Frame {
+    name: String,
     argc: usize,
     scope: IndexMap<String, Type>,
+    body: IR,
 }
 
 pub enum IR {
@@ -48,7 +50,7 @@ impl Frame {
             }
             ptr += 8;
         }
-        let body = body.emit(ctx);
+        let body = frame.body.emit(ctx);
         ctx.table.insert(name.clone(), ctx.local.clone());
 
         let size = ctx.local.var.len() * 8;
@@ -56,7 +58,7 @@ impl Frame {
             "\tpush rbp\n\tmov rbp, rsp\n\tsub rsp, {}\n",
             if size % 16 == 0 { size } else { size + 8 }
         );
-        format!("{name}:\n{frame}{alloc}{body}\tleave\n\tret\n\n")
+        format!("{}:\n{frame}{alloc}{body}\tleave\n\tret\n\n", frame.name)
     }
 }
 
