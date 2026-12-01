@@ -33,6 +33,7 @@ pub enum IR {
     Mul(Type, Box<IR>, Box<IR>),
     Div(Type, Box<IR>, Box<IR>),
     If(Box<IR>, Box<IR>, Option<Box<IR>>),
+    While(Box<IR>, Box<IR>),
     Variable(String),
     Local(String, Box<IR>),
     Read(Type, Box<IR>),
