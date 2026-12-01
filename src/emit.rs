@@ -27,6 +27,7 @@ pub enum IR {
     Integer(i64),
     Float(f64),
     String(String),
+    Cast(Type, Box<IR>),
     Add(Type, Box<IR>, Box<IR>),
     Variable(String),
     Local(String, Box<IR>),
