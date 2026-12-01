@@ -15,7 +15,10 @@ impl Expr {
                 ctx.alias.insert(name, typ);
                 Ok((Type::Class(name), IR::Null))
             }
-            Expr::Bind(name, value, expr) => {}
+            Expr::Bind(name, value, expr) => transaction!(ctx, {
+                let (typ, value) = value.infer(ctx)?;
+                ctx.scope.insert(name, value);
+            }),
         }
     }
 }
@@ -30,7 +33,7 @@ macro_rules! transaction {
     ($ctx: expr, $inner_process: block) => {{
         let temp = $ctx.clone();
         let ret = (|| Ok::<_, String>($inner_process))();
-        $ctx = temp;
+        *$ctx = temp;
         ret
     }};
 }
