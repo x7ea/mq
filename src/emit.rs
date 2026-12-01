@@ -100,7 +100,7 @@ impl IR {
             ($reg: expr) => {{ format!("\tsub rsp, 8\n\tmovsd [rsp], {}\n", $reg) }};
         }
         macro_rules! fpop {
-            ($reg: expr) => {{ format!("n\tmovsd {}, [rsp]\n\tadd rsp, 8\n", $reg) }};
+            ($reg: expr) => {{ format!("\tmovsd {}, [rsp]\n\tadd rsp, 8\n", $reg) }};
         }
         macro_rules! spill {
             ($typ: expr, $lhs: expr, $rhs: expr) => {{
@@ -109,7 +109,7 @@ impl IR {
                     Type::Integer => format!("{lhs}\tpush rax\n{rhs}\tmov r10, rax\n\tpop rax\n"),
                     Type::Float => {
                         let (push, pop) = (fpush!("xmm0"), fpop!("xmm0"));
-                        format!("{lhs}{push}{rhs}\tmovsd xmm1, xmm0\n{pop}",)
+                        format!("{lhs}{push}{rhs}\tmovsd xmm1, xmm0\n{pop}")
                     }
                 }
             }};
