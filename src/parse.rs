@@ -2,6 +2,7 @@ use crate::*;
 
 impl Expr {
     pub fn parse(src: &str) -> Result<Expr, ParseError> {
+        let src = src.trim().to_string();
         macro_rules! parse {
             ($src: expr) => {{ (Box::new(Expr::parse(&$src)?)) }};
         }
@@ -12,7 +13,7 @@ impl Expr {
             let (name, value) = split!(&bind, "=")?;
             Ok(Expr::Bind(parse!(name), parse!(value), parse!(expr)))
         } else {
-            Err(ParseError::NotClosed(src.to_string()))
+            Ok(Expr::Variable(src.clone()))
         }
     }
 }
