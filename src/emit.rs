@@ -2,7 +2,7 @@ use crate::*;
 
 pub const ABI: [&str; 6] = ["rdi", "rsi", "rdx", "rcx", "r8", "r9"];
 
-struct Context {
+pub struct Context {
     idx: usize,
     data: String,
     frame: Frame,
