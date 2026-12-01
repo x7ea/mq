@@ -46,7 +46,7 @@ impl IR {
         macro_rules! f_spill {
             ($n: expr, $m: expr) => {{
                 let (n, m) = ($n.emit(ctx), $m.emit(ctx));
-               format!("{n}\tsub rsp, 8\n\tmovsd [rsp], xmm0\n{m}\tmovsd xmm1, xmm0\n\tmovsd xmm0, [rsp]\n\tadd rsp, 8\n")
+                format!("{n}\tsub rsp, 8\n\tmovsd [rsp], xmm0\n{m}\tmovsd xmm1, xmm0\n\tmovsd xmm0, [rsp]\n\tadd rsp, 8\n")
             }};
         }
         match self {
