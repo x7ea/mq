@@ -1,7 +1,6 @@
 pub mod emit;
 pub use emit::*;
-use indexmap::indexmap;
-pub use indexmap::{IndexMap, IndexSet};
+pub use indexmap::{IndexMap, IndexSet, indexmap};
 
 fn main() {
     test();
