@@ -39,18 +39,12 @@ impl Frame {
             alloc += &match typ {
                 Type::Float if xmm < 8 => format!("\tmovsd [rbp-{ptr}], xmm{xmm}\n"),
                 Type::Float => format!("\tmovsd xmm0, [rbp+{arg}]\n\tmovsd [rbp-{ptr}], xmm0\n"),
-            }
-            if typ == &Type::Float {
-                if xmm < 8 {
-                } else {
-                };
-                xmm += 1;
-            } else {
-                match Define::ABI.get(idx) {
-                    Some(reg) => alloc += &format!("\tmov [rbp-{ptr}], {reg}\n"),
-                    None => alloc += &format!("\tmov rax, [rbp+{arg}]\n\tmov [rbp-{ptr}], rax\n"),
-                }
-                idx += 1;
+                Type::Integer if idx < 6 => format!("\tmov [rbp-{ptr}], {}\n", ABI[idx]),
+                Type::Integer => format!("\tmov rax, [rbp+{arg}]\n\tmov [rbp-{ptr}], rax\n"),
+            };
+            match typ {
+                Type::Integer => idx += 1,
+                Type::Float => xmm += 1,
             }
             ptr += 8;
         }
