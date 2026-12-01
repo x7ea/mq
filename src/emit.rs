@@ -3,7 +3,7 @@ use crate::*;
 pub const ABI: [&str; 6] = ["rdi", "rsi", "rdx", "rcx", "r8", "r9"];
 
 pub struct Context {
-    data: IndexSet<String>,
+    data: String,
     scope: IndexMap<String, Type>,
     idx: usize,
 }
@@ -59,7 +59,7 @@ impl IR {
             IR::Float(0.0) => String::from("\tpxor xmm0, xmm0\n"),
             IR::Float(val) => {
                 let name = format!("Float{}", label!());
-                ctx.data.insert(format!("\t{name} dq {val:?}\n"));
+                ctx.data + &format!("\t{name} dq {val:?}\n");
                 format!("\tmovsd xmm0, [{name}]\n")
             }
             IR::Add(typ @ Type::Integer, n, m) => spill!(typ, n, m) + "add rax, r10",
