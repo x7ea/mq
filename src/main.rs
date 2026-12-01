@@ -8,7 +8,7 @@ pub enum Expr {
     Integer(i64),
     Variable(String),
     Bind(Box<Expr>, Box<Expr>, Box<Expr>),
-    Type(Box<Expr>, Type, Box<Expr>),
+    Type(String, Type),
 }
 
 #[derive(Clone, Debug)]
