@@ -8,8 +8,9 @@ impl Expr {
         if let Ok(int) = src.parse() {
             Ok(Expr::Integer(int))
         } else if let Some(src) = src.strip_prefix("let ") {
-            let (cond, body) = split!(src, "do")?;
-            Ok(Expr::While(parse!(&cond), parse!(&body)))
+            let (bind, expr) = split!(src, "in")?;
+            let (name, value) = split!(src, "=")?;
+            Ok(Expr::Bind(parse!(name), parse!(value), parse!(expr)))
         } else {
             Err(ParseError::NotClosed(src.to_string()))
         }
