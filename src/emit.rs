@@ -33,10 +33,10 @@ pub enum Type {
 }
 
 impl Frame {
-    fn emit(&self, ctx: &mut Context) -> String {
+    fn emit(&self) -> String {
         let (mut ptr, mut alloc) = (8, String::new());
         let (mut idx, mut xmm) = (0, 0);
-        for (arg, (_, typ)) in ctx.frame.scope.iter().enumerate() {
+        for (arg, (_, typ)) in self.scope.iter().enumerate() {
             let arg = (arg as isize - 4) * 8;
             alloc += &match typ {
                 Type::Float if xmm < 8 => format!("\tmovsd [rbp-{ptr}], xmm{xmm}\n"),
@@ -50,15 +50,14 @@ impl Frame {
             }
             ptr += 8;
         }
-        let body = frame.body.emit(ctx);
-        ctx.table.insert(name.clone(), ctx.local.clone());
+        let body = self.body.emit(ctx);
 
-        let size = ctx.local.var.len() * 8;
+        let size = self.scope.len() * 8;
         let frame = format!(
             "\tpush rbp\n\tmov rbp, rsp\n\tsub rsp, {}\n",
             if size % 16 == 0 { size } else { size + 8 }
         );
-        format!("{}:\n{frame}{alloc}{body}\tleave\n\tret\n\n", frame.name)
+        format!("{}:\n{frame}{alloc}{body}\tleave\n\tret\n\n", self.name)
     }
 }
 
