@@ -37,6 +37,12 @@ impl IR {
                 format!(".L{unique}")
             }};
         }
+        macro_rules! fpush {
+            ($reg: expr) => {{ format!("\tsub rsp, 8\n\tmovsd [rsp], xmm{}\n", $reg) }};
+        }
+        macro_rules! fpop {
+            ($reg: expr) => {{ format!("n\tmovsd {}, [rsp]\n\tadd rsp, 8\n", $reg) }};
+        }
         macro_rules! spill {
             ($typ: expr, $n: expr, $m: expr) => {{
                 let (n, m) = ($n.emit(ctx), $m.emit(ctx));
