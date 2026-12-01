@@ -1,7 +1,7 @@
 pub fn lexer(src: &str, del: &str) -> Result<Vec<String>, String> {
     let chars = src.chars().collect::<Vec<char>>();
 
-    let mut level = 0;
+    let mut depth = 0;
     let mut idx = 0;
     let mut quote = false;
     let mut esc = false;
@@ -19,16 +19,16 @@ pub fn lexer(src: &str, del: &str) -> Result<Vec<String>, String> {
         }
         match c {
             '<' | '(' | '{' | '[' if !quote => {
-                if c.to_string() == del && level == 0 {
+                if c.to_string() == del && depth == 0 {
                     tokens.push(current.clone());
                     current.clear();
                 }
                 current.push(c);
-                level += 1;
+                depth += 1;
             }
             '>' | ')' | '}' | ']' if !quote => {
                 current.push(c);
-                level -= 1;
+                depth -= 1;
             }
             '"' => {
                 quote = !quote;
@@ -39,7 +39,7 @@ pub fn lexer(src: &str, del: &str) -> Result<Vec<String>, String> {
                 esc = true;
             }
             _ if src.get(idx..idx + del.len()) == Some(del) => {
-                if level != 0 || quote || esc {
+                if depth != 0 || quote || esc {
                     current += del;
                 } else if !current.is_empty() {
                     tokens.push(current.clone());
@@ -52,7 +52,7 @@ pub fn lexer(src: &str, del: &str) -> Result<Vec<String>, String> {
         }
         idx += 1
     }
-    if esc || quote || level != 0 {
+    if esc || quote || depth != 0 {
         return Err(format!("not closed: {current}"));
     }
     if !current.is_empty() {
