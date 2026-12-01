@@ -37,18 +37,16 @@ impl IR {
                 format!(".L{unique}")
             }};
         }
-        macro_rules! i_spill {
-            ($n: expr, $m: expr) => {{
+        macro_rules! spill {
+            ($typ: expr, $n: expr, $m: expr) => {{
                 let (n, m) = ($n.emit(ctx), $m.emit(ctx));
-                format!("{n}\tpush rax\n{m}\tmov r10, rax\n\tpop rax\n")
+                match $typ {
+                    Type::Integer => format!("{n}\tpush rax\n{m}\tmov r10, rax\n\tpop rax\n"),
+                    Type::Float => format!("{n}\tsub rsp, 8\n\tmovsd [rsp], xmm0\n{m}\tmovsd xmm1, xmm0\n\tmovsd xmm0, [rsp]\n\tadd rsp, 8\n")
+                }
             }};
         }
-        macro_rules! f_spill {
-            ($n: expr, $m: expr) => {{
-                let (n, m) = ($n.emit(ctx), $m.emit(ctx));
-                format!("{n}\tsub rsp, 8\n\tmovsd [rsp], xmm0\n{m}\tmovsd xmm1, xmm0\n\tmovsd xmm0, [rsp]\n\tadd rsp, 8\n")
-            }};
-        }
+
         match self {
             IR::Integer(0) => String::from("\txor rax, rax\n"),
             IR::Integer(val) => format!("\tmov rax, {val}\n"),
