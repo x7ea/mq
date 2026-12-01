@@ -15,6 +15,7 @@ impl Expr {
                 ctx.alias.insert(name, typ);
                 Ok((Type::Class(name), IR::Null))
             }
+            Expr::Bind(name, value, expr) => {}
         }
     }
 }
