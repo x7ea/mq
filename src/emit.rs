@@ -38,7 +38,7 @@ impl IR {
             }};
         }
         macro_rules! fpush {
-            ($reg: expr) => {{ format!("\tsub rsp, 8\n\tmovsd [rsp], xmm{}\n", $reg) }};
+            ($reg: expr) => {{ format!("\tsub rsp, 8\n\tmovsd [rsp], {}\n", $reg) }};
         }
         macro_rules! fpop {
             ($reg: expr) => {{ format!("n\tmovsd {}, [rsp]\n\tadd rsp, 8\n", $reg) }};
@@ -89,11 +89,11 @@ impl IR {
             IR::Write(typ @ Type::Float, n, m) => spill!(typ, m, n) + "\tmovsd [r10], xmm0\n",
             IR::Call(func, args) => {
                 let mut push = String::new();
-                for arg in args.iter().rev() {
-                    push += &emit!(arg);
-                    push += match typ!(arg) {
-                        Type::Float => "\tsub rsp, 8\n\tmovsd [rsp], xmm0\n",
-                        _ => "\tpush rax\n",
+                for (arg, typ) in args.iter().rev() {
+                    push += &arg.emit(ctx);
+                    push += match typ {
+                        Type::Integer => "\tpush rax\n",
+                        Type::Float => fpush!("xmm0"),
                     };
                 }
                 let mut mov = String::new();
