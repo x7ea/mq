@@ -44,11 +44,15 @@ impl IR {
             ($reg: expr) => {{ format!("n\tmovsd {}, [rsp]\n\tadd rsp, 8\n", $reg) }};
         }
         macro_rules! spill {
-            ($typ: expr, $n: expr, $m: expr) => {{
-                let (n, m) = ($n.emit(ctx), $m.emit(ctx));
+            ($typ: expr, $lhs: expr, $rhs: expr) => {{
+                let (lhs, rhs) = ($lhs.emit(ctx), $rhs.emit(ctx));
                 match $typ {
-                    Type::Integer => format!("{n}\tpush rax\n{m}\tmov r10, rax\n\tpop rax\n"),
-                    Type::Float => format!("{n}\tsub rsp, 8\n\tmovsd [rsp], xmm0\n{m}\tmovsd xmm1, xmm0\n\tmovsd xmm0, [rsp]\n\tadd rsp, 8\n")
+                    Type::Integer => format!("{lhs}\tpush rax\n{rhs}\tmov r10, rax\n\tpop rax\n"),
+                    Type::Float => format!(
+                        "{lhs}{push}{rhs}\tmovsd xmm1, xmm0\n{pop}",
+                        push = fpush!("xmm0"),
+                        pop = fpop!("xmm0")
+                    ),
                 }
             }};
         }
