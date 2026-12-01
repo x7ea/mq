@@ -5,10 +5,10 @@ pub use indexmap::{IndexMap, IndexSet};
 
 fn main() {
     let add = IR::Block(vec![
-        IR::Local("x".to_string(), Box::new(IR::Integer(1))),
+        IR::Local("y".to_string(), Box::new(IR::Integer(1))),
         IR::Add(
             Type::Integer,
-            Box::new(IR::Integer(1)),
+            Box::new(IR::Variable("y".to_string())),
             Box::new(IR::Variable("x".to_string())),
         ),
     ]);
@@ -28,7 +28,7 @@ fn main() {
         body: add,
         scope: indexmap! {
             "x".to_string() => Type::Integer,
-            "y".to_string() => Type::Float
+            "y".to_string() => Type::Integer,
         },
     };
     let hello = Frame {
