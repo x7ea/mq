@@ -93,7 +93,7 @@ impl IR {
                     push += &arg.emit(ctx);
                     push += match typ {
                         Type::Integer => "\tpush rax\n",
-                        Type::Float => fpush!("xmm0"),
+                        Type::Float => fpush!("xmm0").as_str(),
                     };
                 }
                 let mut mov = String::new();
