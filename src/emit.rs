@@ -37,10 +37,16 @@ impl IR {
                 format!(".L{unique}")
             }};
         }
-        macro_rules! spill {
+        macro_rules! i_spill {
             ($n: expr, $m: expr) => {{
                 let (n, m) = ($n.emit(ctx), $m.emit(ctx));
                 format!("{n}\tpush rax\n{m}\tmov r10, rax\n\tpop rax\n")
+            }};
+        }
+        macro_rules! f_spill {
+            ($n: expr, $m: expr) => {{
+                let (n, m) = ($n.emit(ctx), $m.emit(ctx));
+               format!("{n}\tsub rsp, 8\n\tmovsd [rsp], xmm0\n{m}\tmovsd xmm1, xmm0\n\tmovsd xmm0, [rsp]\n\tadd rsp, 8\n")
             }};
         }
         match self {
@@ -62,6 +68,7 @@ impl IR {
                     format!("\tlea rax, [{name}]\n")
                 }
             }
+            IR::Add(Type::Integer, , )
         }
     }
 }
