@@ -2,7 +2,7 @@ use crate::*;
 
 struct Context {
     data: IndexSet<String>,
-    var: IndexMap<String, Type>,
+    scope: IndexMap<String, Type>,
     idx: usize,
 }
 
@@ -66,8 +66,8 @@ impl IR {
                 format!("\tmovsd xmm0, [{name}]\n")
             }
             IR::Variable(name) => {
-                if let Some(addr) = ctx.var.get_index_of(&name) {
-                    match (ctx.var[&name].clone(), (addr + 1) * 8) {
+                if let Some(addr) = ctx.scope.get_index_of(&name) {
+                    match (ctx.scope[&name].clone(), (addr + 1) * 8) {
                         (Type::Integer, addr) => format!("\tmov rax, [rbp-{addr}]\n"),
                         (Type::Float, addr) => format!("\tmovsd xmm0, [rbp-{addr}]\n"),
                     }
@@ -75,6 +75,18 @@ impl IR {
                     format!("\tlea rax, [{name}]\n")
                 }
             }
+            IR::Local(name, val) => match &**name {
+                Expr::Variable(Generic(name, _)) => {
+                    let env = ctx.local.var.clone();
+                    let (typ, idx) = (&env[name], env.get_index_of(name).unwrap());
+                    let (val, addr) = (emit!(val), (idx + 1) * 8);
+                    match typ {
+                        Type::Float => format!("{val}\tmovsd [rbp-{addr}], xmm0\n"),
+                        _ => format!("{val}\tmov [rbp-{addr}], rax\n"),
+                    }
+                }
+                _ => emit!(expr!(self)),
+            },
             IR::Add(typ @ Type::Integer, n, m) => spill!(typ, n, m) + &format!("add rax, r10"),
             IR::Add(typ @ Type::Float, n, m) => spill!(typ, n, m) + &format!("addsd xmm0, xmm1"),
         }
