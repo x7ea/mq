@@ -27,20 +27,27 @@ fn test() {
     let main = Frame {
         name: "main".to_string(),
         argc: 0,
-        body: IR::Call(
-            Box::new(IR::Variable("printf".to_string())),
-            vec![
-                (IR::String("%g - %ld\\n".to_string()), Type::Integer),
-                (
-                    IR::Call(
-                        Box::new(IR::Variable("inc".to_string())),
-                        vec![(IR::Float(5.3), Type::Integer)],
+        body: IR::Block(vec![
+            IR::Call(
+                Box::new(IR::Variable("printf".to_string())),
+                vec![
+                    (IR::String("%g - %ld\\n".to_string()), Type::Integer),
+                    (
+                        IR::Call(
+                            Box::new(IR::Variable("inc".to_string())),
+                            vec![(IR::Float(5.3), Type::Integer)],
+                        ),
+                        Type::Float,
                     ),
-                    Type::Float,
-                ),
-                (IR::Integer(35), Type::Integer),
-            ],
-        ),
+                    (IR::Integer(35), Type::Integer),
+                ],
+            ),
+            IR::Div(
+                Type::Integer,
+                Box::new(IR::Integer(35)),
+                Box::new(IR::Integer(5)),
+            ),
+        ]),
         scope: indexmap! {},
     };
     let asm = Assembly {
