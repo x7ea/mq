@@ -1,12 +1,12 @@
 pub mod emit;
-pub use emit::{Assembly, Bit, Frame, IR};
+pub use emit::{Assembly, Frame, IR, Type as BasicType};
 pub use indexmap::{IndexMap, IndexSet, indexmap};
 
 pub enum Expr {
     Integer(i64),
 }
 
-pub enum Typse {}
+pub enum Type {}
 
 fn main() {
     test();
@@ -19,14 +19,14 @@ fn test() {
         body: IR::Block(vec![
             IR::Local("y".to_string(), Box::new(IR::Float(0.1))),
             IR::Add(
-                Bit::F64,
+                BasicType::Float,
                 Box::new(IR::Variable("y".to_string())),
                 Box::new(IR::Variable("x".to_string())),
             ),
         ]),
         scope: indexmap! {
-            "x".to_string() => Bit::F64,
-            "y".to_string() => Bit::F64,
+            "x".to_string() => BasicType::Float,
+            "y".to_string() => BasicType::Float,
         },
     };
     let main = Frame {
@@ -36,19 +36,19 @@ fn test() {
             IR::Call(
                 Box::new(IR::Variable("printf".to_string())),
                 vec![
-                    (IR::String("%g - %ld\\n".to_string()), Bit::F64),
+                    (IR::String("%g - %ld\\n".to_string()), BasicType::Integer),
                     (
                         IR::Call(
                             Box::new(IR::Variable("inc".to_string())),
-                            vec![(IR::Float(5.3), Bit::F64)],
+                            vec![(IR::Float(5.3), BasicType::Integer)],
                         ),
-                        Bit::F64,
+                        BasicType::Float,
                     ),
-                    (IR::Integer(35), Bit::I64),
+                    (IR::Integer(35), BasicType::Integer),
                 ],
             ),
             IR::Div(
-                Bit::I64,
+                BasicType::Integer,
                 Box::new(IR::Integer(35)),
                 Box::new(IR::Integer(5)),
             ),
