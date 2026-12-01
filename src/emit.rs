@@ -150,13 +150,13 @@ impl IR {
             }
             IR::Cast(Type::Integer, val) => val.emit(ctx) + "\tcvtsd2si rax, xmm0\n",
             IR::Cast(Type::Float, val) => val.emit(ctx) + "\tcvtsi2sd xmm0, rax\n",
-            IR::Add(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\taddsd xmm0, xmm1\n",
-            IR::Sub(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\tsubsd xmm0, xmm1\n",
-            IR::Mul(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\tmulsd xmm0, xmm1\n",
-            IR::Div(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\tdivsd xmm0, xmm1\n",
+            IR::Add(typ @ Type::Float, n, m) => op!("addsd", typ, n, m),
+            IR::Sub(typ @ Type::Float, n, m) => op!("subsd", typ, n, m),
+            IR::Mul(typ @ Type::Float, n, m) => op!("mulsd", typ, n, m),
+            IR::Div(typ @ Type::Float, n, m) => op!("divsd", typ, n, m),
             IR::Add(typ @ Type::Integer, n, m) => op!("add", typ, n, m),
-            IR::Sub(typ @ Type::Integer, n, m) => spill!(typ, n, m) + "\tsub rax, r10\n",
-            IR::Mul(typ @ Type::Integer, n, m) => spill!(typ, n, m) + "\timul rax, r10\n",
+            IR::Sub(typ @ Type::Integer, n, m) => op!("sub", typ, n, m),
+            IR::Mul(typ @ Type::Integer, n, m) => op!("imul", typ, n, m),
             IR::Div(typ @ _, n, m) => spill!(typ, n, m) + "\tmov rsi, r10\n\tcqo\n\tidiv rsi\n",
             IR::If(cond, then, None) => {
                 let (l1, cond, then) = (label!(), cond.emit(ctx), then.emit(ctx));
