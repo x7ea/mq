@@ -70,17 +70,17 @@ impl IR {
             IR::Add(typ @ Type::Integer, n, m) => spill!(typ, n, m) + "add rax, r10",
             IR::Add(typ @ Type::Float, n, m) => spill!(typ, n, m) + "addsd xmm0, xmm1",
             IR::Variable(name) => {
-                let Some(addr) = ctx.scope.get_index_of(&name) else {
+                let Some(addr) = ctx.scope.get_index_of(name) else {
                     return format!("\tlea rax, [{name}]\n");
                 };
-                match (ctx.scope[&name].clone(), (addr + 1) * 8) {
+                match (ctx.scope[name].clone(), (addr + 1) * 8) {
                     (Type::Integer, addr) => format!("\tmov rax, [rbp-{addr}]\n"),
                     (Type::Float, addr) => format!("\tmovsd xmm0, [rbp-{addr}]\n"),
                 }
             }
             IR::Local(name, val) => {
-                let idx = ctx.scope.get_index_of(&name).unwrap();
-                match (ctx.scope[&name], val.emit(ctx), (idx + 1) * 8) {
+                let idx = ctx.scope.get_index_of(name).unwrap();
+                match (ctx.scope[name], val.emit(ctx), (idx + 1) * 8) {
                     (Type::Integer, val, addr) => format!("{val}\tmov [rbp-{addr}], rax\n"),
                     (Type::Float, val, addr) => format!("{val}\tmovsd [rbp-{addr}], xmm0\n"),
                 }
