@@ -65,8 +65,8 @@ impl IR {
                 ctx.data.insert(format!("\t{name} dq {val:?}\n"));
                 format!("\tmovsd xmm0, [{name}]\n")
             }
-            IR::Add(typ @ Type::Integer, n, m) => spill!(typ, n, m) + &format!("add rax, r10"),
-            IR::Add(typ @ Type::Float, n, m) => spill!(typ, n, m) + &format!("addsd xmm0, xmm1"),
+            IR::Add(typ @ Type::Integer, n, m) => spill!(typ, n, m) + "add rax, r10",
+            IR::Add(typ @ Type::Float, n, m) => spill!(typ, n, m) + "addsd xmm0, xmm1",
             IR::Variable(name) => {
                 let Some(addr) = ctx.scope.get_index_of(&name) else {
                     return format!("\tlea rax, [{name}]\n");
@@ -84,6 +84,8 @@ impl IR {
                 }
             }
             IR::Read(Type::Integer, addr) => addr.emit(ctx) + "\tmov rax, [rax]\n",
+            IR::Read(Type::Float, addr) => addr.emit(ctx) + "\tmovsd xmm0, [rax]\n",
+            IR::Write(Type::Integer, addr, val) => spill!(addr, val) * "",
         }
     }
 }
