@@ -1,4 +1,5 @@
 pub mod emit;
+pub mod typ;
 pub use emit::{Assembly, Frame, IR, Type as BasicType};
 pub use indexmap::{IndexMap, IndexSet, indexmap};
 
