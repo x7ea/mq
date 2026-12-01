@@ -150,6 +150,19 @@ impl IR {
             IR::Mul(typ @ Type::Integer, n, m) => spill!(typ, n, m) + "\timul rax, r10\n",
             IR::Mul(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\tmulsd xmm0, xmm1\n",
             IR::Div(typ @ _, n, m) => spill!(typ, n, m) + "\tmov rsi, r10\n\tcqo\n\tidiv rsi\n",
+            IR::If(cond, then, None) => {
+                let (l1, cond, then) = (label!(), cond.emit(ctx), then.emit(ctx));
+                format!("{cond}\tcmp rax, 0\n\tje {l1}\n{then}{l1}:\n")
+            }
+            IR::If(cond, then, Some(els)) => {
+                let (l1, l2) = (label!(), label!());
+                let (cond, then, els) = (cond.emit(ctx), then.emit(ctx), els.emit(ctx));
+                format!("{cond}\tcmp rax, 0\n\tje {l2}\n{then}\tjmp {l1}\n{l2}:\n{els}{l1}:\n")
+            }
+            IR::While(test, body) => {
+                let (l1, l2, test, body) = (label!(), label!(), test.emit(ctx), body.emit(ctx));
+                format!("{l1}:\n{test}\tcmp rax, 0\n\tje {l2}\n{body}\tjmp {l1}\n{l2}:\n")
+            }
             IR::Variable(name) => {
                 let Some(addr) = ctx.frame.scope.get_index_of(name) else {
                     return format!("\tlea rax, [{name}]\n");
