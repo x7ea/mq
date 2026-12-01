@@ -139,7 +139,7 @@ impl IR {
                     match typ {
                         Type::Float if xmm < 8 => mov += &fpop!(format!("xmm{xmm}")),
                         Type::Integer if idx < 6 => mov += &format!("\tpop {}\n", ABI[idx]),
-                        _ => {}
+                        _ => (),
                     }
                     match typ {
                         Type::Integer => idx += 1,
