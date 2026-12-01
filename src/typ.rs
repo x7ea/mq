@@ -15,10 +15,14 @@ impl Expr {
                 ctx.alias.insert(name, typ);
                 Ok((Type::Class(name), IR::Null))
             }
-            Expr::Bind(name, value, expr) => transaction!(ctx, {
-                let (typ, value) = value.infer(ctx)?;
-                ctx.scope.insert(name, value);
-            }),
+            Expr::Bind(name, value, expr) => match *name {
+                Expr::Variable(name) => transaction!(ctx, {
+                    let (typ, value_) = value.infer(ctx)?;
+                    ctx.scope.insert(name, typ);
+                    expr.infer(ctx)?
+                }),
+                _ => Err(CompileError::Unknown),
+            },
         }
     }
 }
@@ -26,13 +30,14 @@ impl Expr {
 pub enum CompileError {
     Undefined(String),
     Duplicate(String),
+    Unknown,
 }
 
 #[macro_export]
 macro_rules! transaction {
     ($ctx: expr, $inner_process: block) => {{
         let temp = $ctx.clone();
-        let ret = (|| Ok::<_, String>($inner_process))();
+        let ret = (|| Ok::<_, CompileError>($inner_process))();
         *$ctx = temp;
         ret
     }};
