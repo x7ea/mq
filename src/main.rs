@@ -4,6 +4,7 @@ pub use indexmap::{IndexMap, IndexSet, indexmap};
 
 pub enum Expr {
     Integer(i64),
+    Block(Vec<Expr>),
 }
 
 pub enum Type {
