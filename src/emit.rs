@@ -119,6 +119,14 @@ impl IR {
                 }
             }};
         }
+        macro_rules! op {
+            ($typ: expr, $op: expr, $n: expr, $m: expr) => {{
+                match typ {
+                    Type::Integer => spill!($typ, $n, $m) + &format!("\t{} rax, r10\n", $op),
+                    Type::Integer => spill!($typ, $n, $m) + &format!("\t{} xmm0, xmm1\n", $op),
+                }
+            }};
+        }
 
         match self {
             IR::Integer(0) => String::from("\txor rax, rax\n"),
