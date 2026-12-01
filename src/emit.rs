@@ -4,14 +4,16 @@ pub const ABI: [&str; 6] = ["rdi", "rsi", "rdx", "rcx", "r8", "r9"];
 
 pub struct Assembly {
     pub extrn: Vec<String>,
-    pub funcs: Vec<Frame>,
+    pub define: Vec<Frame>,
 }
+
+type Scope = IndexMap<String, Type>;
 
 #[derive(Clone, Debug, Default)]
 pub struct Frame {
     pub name: String,
     pub argc: usize,
-    pub var: IndexMap<String, Type>,
+    pub var: Scope,
     pub body: IR,
 }
 
@@ -55,7 +57,7 @@ impl Assembly {
         let ctx = &mut Context::default();
         let ext = |lib| format!("\textern {lib}\n");
         let lib: String = self.extrn.iter().map(ext).collect();
-        let asm: String = self.funcs.iter().map(|i| i.emit(ctx)).collect();
+        let asm: String = self.define.iter().map(|i| i.emit(ctx)).collect();
         let data = format!("section .data\n{}\n", ctx.data);
         format!("{data}section .text\n\tglobal main\n{lib}\n{asm}")
     }
