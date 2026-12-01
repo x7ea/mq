@@ -140,12 +140,14 @@ impl IR {
             }
             IR::Cast(Type::Integer, val) => val.emit(ctx) + "\tcvtsd2si rax, xmm0\n",
             IR::Cast(Type::Float, val) => val.emit(ctx) + "\tcvtsi2sd xmm0, rax\n",
-            IR::Add(typ @ Type::Integer, n, m) => spill!(typ, n, m) + "\tadd rax, r10\n",
             IR::Add(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\taddsd xmm0, xmm1\n",
-            IR::Sub(typ @ Type::Integer, n, m) => spill!(typ, n, m) + "\tsub rax, r10\n",
+            IR::Add(typ @ Type::Integer, n, m) => spill!(typ, n, m) + "\tadd rax, r10\n",
             IR::Sub(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\tsubsd xmm0, xmm1\n",
+            IR::Sub(typ @ Type::Integer, n, m) => spill!(typ, n, m) + "\tsub rax, r10\n",
+            IR::Div(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\timul rax, r10\n",
             IR::Mul(typ @ Type::Integer, n, m) => spill!(typ, n, m) + "\timul rax, r10\n",
             IR::Mul(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\tmulsd xmm0, xmm1\n",
+            IR::Div(typ @ _, n, m) => spill!(typ, n, m) + "\tmov rsi, r11\n\tcqo\n\tidiv rsi\n",
             IR::Variable(name) => {
                 let Some(addr) = ctx.frame.scope.get_index_of(name) else {
                     return format!("\tlea rax, [{name}]\n");
