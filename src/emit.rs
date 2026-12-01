@@ -66,13 +66,12 @@ impl IR {
                 format!("\tmovsd xmm0, [{name}]\n")
             }
             IR::Variable(name) => {
-                if let Some(addr) = ctx.scope.get_index_of(&name) {
-                    match (ctx.scope[&name].clone(), (addr + 1) * 8) {
-                        (Type::Integer, addr) => format!("\tmov rax, [rbp-{addr}]\n"),
-                        (Type::Float, addr) => format!("\tmovsd xmm0, [rbp-{addr}]\n"),
-                    }
-                } else {
-                    format!("\tlea rax, [{name}]\n")
+                let Some(addr) = ctx.scope.get_index_of(&name) else {
+                    return format!("\tlea rax, [{name}]\n");
+                };
+                match (ctx.scope[&name].clone(), (addr + 1) * 8) {
+                    (Type::Integer, addr) => format!("\tmov rax, [rbp-{addr}]\n"),
+                    (Type::Float, addr) => format!("\tmovsd xmm0, [rbp-{addr}]\n"),
                 }
             }
             IR::Local(name, val) => {
