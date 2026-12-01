@@ -34,6 +34,7 @@ pub enum IR {
     Read(Type, Box<IR>),
     Write(Type, Box<IR>, Box<IR>),
     Call(Box<IR>, Vec<(IR, Type)>),
+    Block(Vec<IR>),
     #[default]
     Null,
 }
