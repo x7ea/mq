@@ -16,7 +16,7 @@ pub enum IR {
     Integer(i64),
     Float(f64),
     Variable(String),
-    Local(Type, String, Box<IR>),
+    Local(String, Box<IR>),
     Read(Type, Box<IR>),
     Write(Type, Box<IR>, Box<IR>),
     Call(Box<IR>, Vec<IR>),
@@ -75,18 +75,13 @@ impl IR {
                     format!("\tlea rax, [{name}]\n")
                 }
             }
-            IR::Local(name, val) => match &**name {
-                Expr::Variable(Generic(name, _)) => {
-                    let env = ctx.local.var.clone();
-                    let (typ, idx) = (&env[name], env.get_index_of(name).unwrap());
-                    let (val, addr) = (emit!(val), (idx + 1) * 8);
-                    match typ {
-                        Type::Float => format!("{val}\tmovsd [rbp-{addr}], xmm0\n"),
-                        _ => format!("{val}\tmov [rbp-{addr}], rax\n"),
-                    }
+            IR::Local(name, val) => {
+                let idx = ctx.scope.get_index_of(&name).unwrap();
+                match (ctx.scope[&name], val.emit(ctx), (idx + 1) * 8) {
+                    (Type::Integer, val, addr) => format!("{val}\tmov [rbp-{addr}], rax\n"),
+                    (Type::Float, val, addr) => format!("{val}\tmovsd [rbp-{addr}], xmm0\n"),
                 }
-                _ => emit!(expr!(self)),
-            },
+            }
             IR::Add(typ @ Type::Integer, n, m) => spill!(typ, n, m) + &format!("add rax, r10"),
             IR::Add(typ @ Type::Float, n, m) => spill!(typ, n, m) + &format!("addsd xmm0, xmm1"),
         }
