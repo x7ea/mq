@@ -3,6 +3,7 @@ pub mod typ;
 pub use emit::{Assembly, Frame, IR, Type as BasicType};
 pub use indexmap::{IndexMap, IndexSet, indexmap};
 
+#[derive(Clone, Debug)]
 pub enum Expr {
     Integer(i64),
     Variable(String),
@@ -10,11 +11,13 @@ pub enum Expr {
     Type(Box<Expr>, Type, Box<Expr>),
 }
 
+#[derive(Clone, Debug)]
 pub struct Context {
     scope: IndexMap<String, Type>,
     alias: IndexMap<String, Type>,
 }
 
+#[derive(Clone, Debug)]
 pub enum Type {
     Integer,
     Class(String),
