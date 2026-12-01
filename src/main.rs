@@ -64,10 +64,14 @@ fn test() {
                     (IR::Integer(35), BasicType::Integer),
                 ],
             ),
-            IR::Div(
-                BasicType::Integer,
-                Box::new(IR::Integer(35)),
-                Box::new(IR::Integer(5)),
+            IR::Eql(
+                BasicType::Float,
+                Box::new(IR::Div(
+                    BasicType::Float,
+                    Box::new(IR::Float(1.)),
+                    Box::new(IR::Float(2.)),
+                )),
+                Box::new(IR::Float(0.5)),
             ),
         ]),
         var: indexmap! {},
