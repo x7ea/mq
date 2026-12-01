@@ -184,7 +184,8 @@ impl IR {
                 let (func, len) = (func.emit(ctx), IR::Integer(xmm).emit(ctx));
                 format!("{push}{mov}{func}\tmov r10, rax\n{len}\tcall r10\n")
             }
-            Self::Null => String::new(),
+            IR::Block(line) => line.iter().map(|x| x.emit(ctx)).collect(),
+            IR::Null => String::new(),
         }
     }
 }
