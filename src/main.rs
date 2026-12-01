@@ -1,4 +1,4 @@
-mod emit;
+pub mod emit;
 
 pub use indexmap::{IndexMap, IndexSet};
 
