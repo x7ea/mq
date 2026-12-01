@@ -5,8 +5,8 @@ impl Expr {
         match self.clone() {
             Expr::Integer(i) => Ok((Type::Integer, IR::Integer(i))),
             Expr::Variable(name) => {
-                if let Some(typ) = ctx.scope.get(name) {
-                    Ok((typ, IR::Variable(name)))
+                if let Some(typ) = ctx.scope.get(&name) {
+                    Ok((typ.clone(), IR::Variable(name)))
                 } else {
                     Err(CompileError::Undefined(name.clone()))
                 }
