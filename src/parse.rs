@@ -4,7 +4,7 @@ impl Expr {
     pub fn parse(src: &str) -> Result<Expr, ParseError> {
         if let Ok(int) = src.parse() {
             Ok(Expr::Integer(int))
-        } else if let Some(src) = src.strip_prefix("while ") {
+        } else if let Some(src) = src.strip_prefix("let ") {
             let (cond, body) = split!(src, "do")?;
             Ok(Expr::While(parse!(&cond), parse!(&body)))
         } else {
@@ -82,6 +82,11 @@ macro_rules! surround {
     ($ls: literal, $x: expr, $rs: literal) => {{ $x.strip_prefix($ls).and_then(|x| x.strip_suffix($rs)) }};
     ($ls: literal, $rs: literal, $x: expr) => {{ $x.trim().strip_suffix($rs).and_then(|x| x.split_once($ls)) }};
     ($src: expr, $ls: literal, $rs: literal) => {{ rsplit!($src, &$ls).and_then(|(f, args)| Ok((f, args[1..args.len() - 1].to_string()))) }};
+}
+
+#[macro_export]
+macro_rules! prefix {
+    ($x: literal) => {{ src.strip_prefix(&format!("{} ", $x)) }};
 }
 
 #[macro_export]
