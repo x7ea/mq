@@ -7,13 +7,14 @@ pub struct Assembly {
     funcs: Vec<Frame>,
 }
 
+#[derive(Clone, Debug, Default)]
 pub struct Context {
     idx: usize,
     data: String,
     frame: Frame,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 pub struct Frame {
     name: String,
     argc: usize,
@@ -21,22 +22,33 @@ pub struct Frame {
     body: IR,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 pub enum IR {
-    Add(Type, Box<IR>, Box<IR>),
     Integer(i64),
     Float(f64),
+    Add(Type, Box<IR>, Box<IR>),
     Variable(String),
     Local(String, Box<IR>),
     Read(Type, Box<IR>),
     Write(Type, Box<IR>, Box<IR>),
     Call(Box<IR>, Vec<(IR, Type)>),
+    #[default]
+    Null,
 }
 
 #[derive(Clone, Copy, Debug)]
 pub enum Type {
     Integer,
     Float,
+}
+
+impl Assembly {
+    fn emit(&self) -> String {
+        let lib = map!(ext, |lib| format!("\textern {lib}\n")).concat();
+
+        let data = format!("section .data\n{}\n", ctx.global.data);
+        Ok(format!("{data}section .text\n\tglobal main\n{lib}\n{asm}"))
+    }
 }
 
 impl Frame {
