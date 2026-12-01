@@ -25,8 +25,17 @@ fn main() {
         body: add,
         scope: indexmap! { "x".to_string() => Type::Integer },
     };
+    let hello = Frame {
+        name: "main".to_string(),
+        argc: 0,
+        body: IR::Call(
+            Box::new(IR::Variable("printf".to_string())),
+            vec![(IR::Integer(5), Type::Integer)],
+        ),
+        scope: indexmap! {},
+    };
     let asm = Assembly {
-        extrn: vec![],
+        extrn: vec!["printf".to_owned()],
         funcs: vec![main, inc],
     };
     println!("{}", asm.emit());
