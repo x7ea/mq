@@ -83,6 +83,7 @@ impl IR {
                     (Type::Float, val, addr) => format!("{val}\tmovsd [rbp-{addr}], xmm0\n"),
                 }
             }
+            IR::Read(Type::Integer, addr) => addr.emit(ctx) + "\tmov rax, [rax]\n",
         }
     }
 }
