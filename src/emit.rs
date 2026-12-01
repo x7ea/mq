@@ -33,7 +33,7 @@ pub enum IR {
     Mul(Type, Box<IR>, Box<IR>),
     Div(Type, Box<IR>, Box<IR>),
     Eql(Type, Box<IR>, Box<IR>),
-    NotEq(Type, Box<IR>, Box<IR>),
+    Neq(Type, Box<IR>, Box<IR>),
     LessThan(Type, Box<IR>, Box<IR>),
     LessThanEq(Type, Box<IR>, Box<IR>),
     If(Box<IR>, Box<IR>, Option<Box<IR>>),
@@ -149,12 +149,10 @@ impl IR {
             IR::Add(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\taddsd xmm0, xmm1\n",
             IR::Sub(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\tsubsd xmm0, xmm1\n",
             IR::Div(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\timul rax, r10\n",
-            IR::Equal(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\tmulsd xmm0, xmm1\n",
-            IR::NotEqual(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\taddsd xmm0, xmm1\n",
-            IR::GreaterThan(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\tsubsd xmm0, xmm1\n",
-            IR::GreaterThanEqual(typ @ Type::Float, n, m) => {
-                spill!(typ, n, m) + "\timul rax, r10\n"
-            }
+            IR::Eql(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\tmulsd xmm0, xmm1\n",
+            IR::Neq(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\taddsd xmm0, xmm1\n",
+            IR::LessThan(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\tsubsd xmm0, xmm1\n",
+            IR::LessThanEq(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\timul rax, r10\n",
             IR::Mul(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\tmulsd xmm0, xmm1\n",
             IR::Add(typ @ Type::Integer, n, m) => spill!(typ, n, m) + "\tadd rax, r10\n",
             IR::Sub(typ @ Type::Integer, n, m) => spill!(typ, n, m) + "\tsub rax, r10\n",
