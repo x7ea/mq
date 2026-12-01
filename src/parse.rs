@@ -9,7 +9,7 @@ impl Expr {
             Ok(Expr::Integer(int))
         } else if let Some(src) = src.strip_prefix("let ") {
             let (bind, expr) = split!(src, "in")?;
-            let (name, value) = split!(src, "=")?;
+            let (name, value) = split!(&bind, "=")?;
             Ok(Expr::Bind(parse!(name), parse!(value), parse!(expr)))
         } else {
             Err(ParseError::NotClosed(src.to_string()))
