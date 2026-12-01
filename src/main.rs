@@ -3,7 +3,11 @@ pub use emit::*;
 use indexmap::indexmap;
 pub use indexmap::{IndexMap, IndexSet};
 
-fn main() {
+
+
+fn main() {}
+
+fn test() {
     let inc = Frame {
         name: "inc".to_string(),
         argc: 1,
