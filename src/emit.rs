@@ -134,6 +134,8 @@ impl IR {
                 ctx.data += &format!("\t{name} db {val}\n");
                 format!("\tmov rax, {name}\n")
             }
+            IR::Cast(Type::Integer, val) => val.emit(ctx) + "\tcvtsd2si rax, xmm0\n",
+            IR::Cast(Type::Float, val) => val.emit(ctx) + "\tcvtsi2sd xmm0, rax\n",
             IR::Add(typ @ Type::Integer, n, m) => spill!(typ, n, m) + "\tadd rax, r10\n",
             IR::Add(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\taddsd xmm0, xmm1\n",
             IR::Variable(name) => {
