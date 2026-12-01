@@ -125,8 +125,3 @@ macro_rules! split {
 macro_rules! rsplit {
     ($token: expr, $del: expr) => {{ __split!($token, $del, $crate::parse::right) }};
 }
-
-enum ParseError {
-    NotClosed(String),
-    Expected(String),
-}
