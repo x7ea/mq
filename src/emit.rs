@@ -16,7 +16,7 @@ pub struct Frame {
 }
 
 #[derive(Clone, Debug, Default)]
-pub struct Context {
+struct Context {
     idx: usize,
     data: String,
     frame: Frame,
@@ -62,7 +62,7 @@ impl Assembly {
 }
 
 impl Frame {
-    pub fn emit(&self, ctx: &mut Context) -> String {
+    fn emit(&self, ctx: &mut Context) -> String {
         ctx.frame = self.clone();
         let (mut ptr, mut alloc) = (8, String::new());
         let (mut idx, mut xmm) = (0, 0);
@@ -93,7 +93,7 @@ impl Frame {
 }
 
 impl IR {
-    pub fn emit(&self, ctx: &mut Context) -> String {
+    fn emit(&self, ctx: &mut Context) -> String {
         macro_rules! label {
             () => {{
                 let unique = ctx.idx;
