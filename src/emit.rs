@@ -66,7 +66,7 @@ impl IR {
                     format!("\tlea rax, [{name}]\n")
                 }
             }
-            IR::Add(Type::Integer, , )
+            IR::Add(typ @ Type::Integer, n, m) => spill!(typ, n, m) + &format!("add rax, r10"),
         }
     }
 }
