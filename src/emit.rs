@@ -120,7 +120,7 @@ impl IR {
             }};
         }
         macro_rules! op {
-            ($typ: expr, $op: expr, $n: expr, $m: expr) => {
+            ($op: literal, $typ: expr, $n: expr, $m: expr) => {
                 match typ {
                     Type::Integer => spill!($typ, $n, $m) + &format!("\t{} rax, r10\n", $op),
                     Type::Float => spill!($typ, $n, $m) + &format!("\t{} xmm0, xmm1\n", $op),
@@ -154,7 +154,7 @@ impl IR {
             IR::Sub(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\tsubsd xmm0, xmm1\n",
             IR::Mul(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\tmulsd xmm0, xmm1\n",
             IR::Div(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\tdivsd xmm0, xmm1\n",
-            IR::Add(typ @ Type::Integer, n, m) => spill!(typ, n, m) + "\tadd rax, r10\n",
+            IR::Add(typ @ Type::Integer, n, m) => op!("add", typ, n, m),
             IR::Sub(typ @ Type::Integer, n, m) => spill!(typ, n, m) + "\tsub rax, r10\n",
             IR::Mul(typ @ Type::Integer, n, m) => spill!(typ, n, m) + "\timul rax, r10\n",
             IR::Div(typ @ _, n, m) => spill!(typ, n, m) + "\tmov rsi, r10\n\tcqo\n\tidiv rsi\n",
