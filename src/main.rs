@@ -11,15 +11,15 @@ fn main() {
     );
     let call = IR::Call(
         Box::new(IR::Variable("inc".to_string())),
-        vec![(IR::Integer(3), Type::Integer)],
+        vec![(IR::Integer(5), Type::Integer)],
     );
     let main = Frame {
         name: "main".to_string(),
         argc: 0,
-        body: int,
+        body: call,
         scope: indexmap! {},
     };
-    let main = Frame {
+    let inc = Frame {
         name: "inc".to_string(),
         argc: 1,
         body: add,
@@ -27,7 +27,7 @@ fn main() {
     };
     let asm = Assembly {
         extrn: vec![],
-        funcs: vec![main],
+        funcs: vec![main, inc],
     };
     println!("{}", asm.emit());
 }
