@@ -1,5 +1,7 @@
 use crate::*;
 
+pub const ABI: [&str; 6] = ["rdi", "rsi", "rdx", "rcx", "r8", "r9"];
+
 struct Context {
     data: IndexSet<String>,
     scope: IndexMap<String, Type>,
@@ -98,17 +100,18 @@ impl IR {
                 }
                 let mut mov = String::new();
                 let (mut idx, mut xmm) = (0, 0);
-                for arg in args.iter() {
-                    if typ!(arg) == Type::Float {
-                        if xmm < 8 {
-                            mov += &format!("\tmovsd xmm{xmm}, [rsp]\n\tadd rsp, 8\n")
+                for (arg, typ) in args.iter() {
+                    match typ {
+                        Type::Float => {
+                            (xmm < 8).then(|| mov += &fpop!(format!("xmm{xmm}")));
+                            xmm += 1;
                         }
-                        xmm += 1;
-                    } else {
-                        if let Some(reg) = Define::ABI.get(idx) {
-                            mov += &format!("\tpop {reg}\n");
+                        Type::Integer => {
+                            if let Some(reg) = ABI.get(idx) {
+                                mov += &format!("\tpop {reg}\n");
+                            }
+                            idx += 1;
                         }
-                        idx += 1;
                     }
                 }
                 let (func, len) = (emit!(func), emit!(Expr::Integer(xmm)));
