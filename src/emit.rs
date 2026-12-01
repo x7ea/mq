@@ -8,18 +8,18 @@ pub struct Assembly {
 }
 
 #[derive(Clone, Debug, Default)]
-pub struct Context {
-    idx: usize,
-    data: String,
-    frame: Frame,
-}
-
-#[derive(Clone, Debug, Default)]
 pub struct Frame {
     pub name: String,
     pub argc: usize,
     pub scope: IndexMap<String, Type>,
     pub body: IR,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct Context {
+    idx: usize,
+    data: String,
+    frame: Frame,
 }
 
 #[derive(Clone, Debug, Default)]
