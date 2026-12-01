@@ -36,7 +36,7 @@ fn test() {
                 Box::new(IR::Variable("x".to_string())),
             ),
         ]),
-        scope: indexmap! {
+        var: indexmap! {
             "x".to_string() => BasicType::Float,
             "y".to_string() => BasicType::Float,
         },
@@ -65,7 +65,7 @@ fn test() {
                 Box::new(IR::Integer(5)),
             ),
         ]),
-        scope: indexmap! {},
+        var: indexmap! {},
     };
     let asm = Assembly {
         extrn: vec!["printf".to_owned()],
