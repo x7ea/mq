@@ -2,6 +2,9 @@ use crate::*;
 
 impl Expr {
     pub fn parse(src: &str) -> Result<Expr, ParseError> {
+        macro_rules! parse {
+            ($src: expr) => {{ (Box::new(Expr::parse(&$src)?)) }};
+        }
         if let Ok(int) = src.parse() {
             Ok(Expr::Integer(int))
         } else if let Some(src) = src.strip_prefix("let ") {
