@@ -35,7 +35,7 @@ pub enum Type {
 }
 
 impl Frame {
-    fn emit(&self, ctx: &mut Context) -> String {
+    pub fn emit(&self, ctx: &mut Context) -> String {
         ctx.frame = self.clone();
         let (mut ptr, mut alloc) = (8, String::new());
         let (mut idx, mut xmm) = (0, 0);
