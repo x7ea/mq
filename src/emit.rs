@@ -29,6 +29,9 @@ pub enum IR {
     String(String),
     Cast(Type, Box<IR>),
     Add(Type, Box<IR>, Box<IR>),
+    Sub(Type, Box<IR>, Box<IR>),
+    Mul(Type, Box<IR>, Box<IR>),
+    Div(Type, Box<IR>, Box<IR>),
     Variable(String),
     Local(String, Box<IR>),
     Read(Type, Box<IR>),
@@ -139,6 +142,10 @@ impl IR {
             IR::Cast(Type::Float, val) => val.emit(ctx) + "\tcvtsi2sd xmm0, rax\n",
             IR::Add(typ @ Type::Integer, n, m) => spill!(typ, n, m) + "\tadd rax, r10\n",
             IR::Add(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\taddsd xmm0, xmm1\n",
+            IR::Sub(typ @ Type::Integer, n, m) => spill!(typ, n, m) + "\tsub rax, r10\n",
+            IR::Sub(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\tsubsd xmm0, xmm1\n",
+            IR::Mul(typ @ Type::Integer, n, m) => spill!(typ, n, m) + "\timul rax, r10\n",
+            IR::Mul(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\tmulsd xmm0, xmm1\n",
             IR::Variable(name) => {
                 let Some(addr) = ctx.frame.scope.get_index_of(name) else {
                     return format!("\tlea rax, [{name}]\n");
