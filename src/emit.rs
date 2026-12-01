@@ -2,15 +2,10 @@ use crate::*;
 
 pub const ABI: [&str; 6] = ["rdi", "rsi", "rdx", "rcx", "r8", "r9"];
 
-struct Context {
+pub struct Context {
     data: IndexSet<String>,
     scope: IndexMap<String, Type>,
     idx: usize,
-}
-
-struct Frame {
-    name: String,
-    argc: usize,
 }
 
 pub enum IR {
@@ -31,7 +26,7 @@ pub enum Type {
 }
 
 impl IR {
-    fn emit(&self, ctx: &mut Context) -> String {
+    pub fn emit(&self, ctx: &mut Context) -> String {
         macro_rules! label {
             () => {{
                 let unique = ctx.idx;
