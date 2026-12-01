@@ -8,13 +8,6 @@ impl Expr {
                 Some(typ) => Ok((typ.clone(), IR::Variable(name))),
                 None => Err(CompileError::Undefined(name.clone())),
             },
-            Expr::Type(name, typ) => {
-                if ctx.alias.contains_key(&name) {
-                    return Err(CompileError::Duplicate(name));
-                }
-                ctx.alias.insert(name.clone(), typ);
-                Ok((Type::Class(name), IR::Null))
-            }
             Expr::Bind(name, value, expr) => match *name {
                 Expr::Variable(name) => transaction!(ctx, {
                     let (typ, value_ir) = value.infer(ctx)?;
