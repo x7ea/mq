@@ -5,14 +5,18 @@ pub use indexmap::{IndexMap, IndexSet, indexmap};
 pub enum Expr {
     Integer(i64),
     Variable(String),
-    Bind(Box<Expr>, Box<Expr>),
-    Block(Vec<Expr>),
+    Bind(Box<Expr>, Box<Expr>, Box<Expr>),
+    Type(Box<Expr>, Type, Box<Expr>),
 }
 
-pub enum Context {}
+pub struct Context {
+    scope: IndexMap<String, Type>,
+    alias: IndexMap<String, Type>,
+}
 
 pub enum Type {
     Integer,
+    Class(String),
 }
 
 fn main() {
