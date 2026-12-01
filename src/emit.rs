@@ -39,16 +39,15 @@ impl Frame {
         ctx.frame = self.clone();
         let (mut ptr, mut alloc) = (8, String::new());
         let (mut idx, mut xmm) = (0, 0);
-        for (arg, (_, typ)) in self.scope.iter().enumerate() {
-            if arg == self.argc {
+        for (i, (_, typ)) in self.scope.iter().enumerate() {
+            if i == self.argc {
                 break;
             }
-            let arg = (arg as isize - 4) * 8;
-            alloc += &match typ {
-                Type::Float if xmm < 8 => format!("\tmovsd [rbp-{ptr}], xmm{xmm}\n"),
-                Type::Integer if idx < 6 => format!("\tmov [rbp-{ptr}], {}\n", ABI[idx]),
-                Type::Float => format!("\tmovsd xmm0, [rbp+{arg}]\n\tmovsd [rbp-{ptr}], xmm0\n"),
-                Type::Integer => format!("\tmov rax, [rbp+{arg}]\n\tmov [rbp-{ptr}], rax\n"),
+            alloc += &match ((arg as isize - 4) * 8, typ) {
+                (i, Type::Float) if xmm < 8 => format!("\tmovsd [rbp-{ptr}], xmm{xmm}\n"),
+                (i, Type::Integer) if idx < 6 => format!("\tmov [rbp-{ptr}], {}\n", ABI[idx]),
+                (i, Type::Float) => format!("\tmovsd xmm0, [rbp+{i}]\n\tmovsd [rbp-{ptr}], xmm0\n"),
+                (i, Type::Integer) => format!("\tmov rax, [rbp+{i}]\n\tmov [rbp-{ptr}], rax\n"),
             };
             match typ {
                 Type::Integer => idx += 1,
