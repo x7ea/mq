@@ -6,7 +6,9 @@ pub enum Expr {
     Integer(i64),
 }
 
-pub enum Type {}
+pub enum Type {
+    Integer,
+}
 
 fn main() {
     test();
