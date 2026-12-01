@@ -43,7 +43,7 @@ pub enum Type {
 }
 
 impl Assembly {
-    fn emit(&self) -> String {
+    pub fn emit(&self) -> String {
         let ctx = &mut Context::default();
         let ext = |lib| format!("\textern {lib}\n");
         let lib: String = self.extrn.iter().map(ext).collect();
