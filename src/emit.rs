@@ -169,9 +169,9 @@ impl IR {
                 let (cond, then, els) = (cond.emit(ctx), then.emit(ctx), els.emit(ctx));
                 format!("{cond}\tcmp rax, 0\n\tje {l2}\n{then}\tjmp {l1}\n{l2}:\n{els}{l1}:\n")
             }
-            IR::While(test, body) => {
-                let (l1, l2, test, body) = (label!(), label!(), test.emit(ctx), body.emit(ctx));
-                format!("{l1}:\n{test}\tcmp rax, 0\n\tje {l2}\n{body}\tjmp {l1}\n{l2}:\n")
+            IR::While(cond, body) => {
+                let (l1, l2, cond, body) = (label!(), label!(), cond.emit(ctx), body.emit(ctx));
+                format!("{l1}:\n{cond}\tcmp rax, 0\n\tje {l2}\n{body}\tjmp {l1}\n{l2}:\n")
             }
             IR::Variable(name) => {
                 let Some(addr) = ctx.frame.var.get_index_of(name) else {
