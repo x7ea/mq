@@ -6,6 +6,7 @@ pub struct Context {
     idx: usize,
     data: String,
     frame: Frame,
+    table: Vec<Frame>,
 }
 
 pub struct Frame {
