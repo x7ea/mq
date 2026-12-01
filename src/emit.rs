@@ -11,7 +11,7 @@ pub struct Assembly {
 pub struct Frame {
     pub name: String,
     pub argc: usize,
-    pub scope: IndexMap<String, Type>,
+    pub var: IndexMap<String, Type>,
     pub body: IR,
 }
 
@@ -66,7 +66,7 @@ impl Frame {
         ctx.frame = self.clone();
         let (mut ptr, mut alloc) = (8, String::new());
         let (mut idx, mut xmm) = (0, 0);
-        for (i, (_, typ)) in self.scope.iter().enumerate() {
+        for (i, (_, typ)) in self.var.iter().enumerate() {
             if i == self.argc {
                 break;
             }
@@ -83,7 +83,7 @@ impl Frame {
             ptr += 8;
         }
         let body = self.body.emit(ctx);
-        let size = self.scope.len() * 8;
+        let size = self.var.len() * 8;
         let frame = format!(
             "\tpush rbp\n\tmov rbp, rsp\n\tsub rsp, {}\n",
             if size % 16 == 0 { size } else { size + 8 }
@@ -172,17 +172,17 @@ impl IR {
                 format!("{l1}:\n{test}\tcmp rax, 0\n\tje {l2}\n{body}\tjmp {l1}\n{l2}:\n")
             }
             IR::Variable(name) => {
-                let Some(addr) = ctx.frame.scope.get_index_of(name) else {
+                let Some(addr) = ctx.frame.var.get_index_of(name) else {
                     return format!("\tlea rax, [{name}]\n");
                 };
-                match (ctx.frame.scope[name].clone(), (addr + 1) * 8) {
+                match (ctx.frame.var[name].clone(), (addr + 1) * 8) {
                     (Type::Integer, addr) => format!("\tmov rax, [rbp-{addr}]\n"),
                     (Type::Float, addr) => format!("\tmovsd xmm0, [rbp-{addr}]\n"),
                 }
             }
             IR::Local(name, val) => {
-                let idx = ctx.frame.scope.get_index_of(name).unwrap();
-                match (ctx.frame.scope[name], val.emit(ctx), (idx + 1) * 8) {
+                let idx = ctx.frame.var.get_index_of(name).unwrap();
+                match (ctx.frame.var[name], val.emit(ctx), (idx + 1) * 8) {
                     (Type::Integer, val, addr) => format!("{val}\tmov [rbp-{addr}], rax\n"),
                     (Type::Float, val, addr) => format!("{val}\tmovsd [rbp-{addr}], xmm0\n"),
                 }
