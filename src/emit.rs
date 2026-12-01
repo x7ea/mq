@@ -59,7 +59,7 @@ impl IR {
             IR::Float(0.0) => String::from("\tpxor xmm0, xmm0\n"),
             IR::Float(val) => {
                 let name = format!("Float{}", label!());
-                ctx.data + &format!("\t{name} dq {val:?}\n");
+                ctx.data += &format!("\t{name} dq {val:?}\n");
                 format!("\tmovsd xmm0, [{name}]\n")
             }
             IR::Add(typ @ Type::Integer, n, m) => spill!(typ, n, m) + "add rax, r10",
