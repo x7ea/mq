@@ -9,9 +9,12 @@ impl Expr {
                 None => Err(CompileError::Undefined(name.clone())),
             },
             Expr::Bind(name, value, expr) => match *name {
-                Expr::Variable(name) => transaction!(ctx, {
+                Expr::Variable(name) => transaction!(ctx.scope, {
                     let (typ, value_ir) = value.infer(ctx)?;
-                    ctx.scope.insert(name.clone(), typ);
+                    {
+                        ctx.scope.insert(name.clone(), typ.clone());
+                        ctx.scope.insert(name.clone(), typ);
+                    }
                     let (ret, expr_ir) = expr.infer(ctx)?;
                     let bind_ir = IR::Block(vec![IR::Local(name, Box::new(value_ir)), expr_ir]);
                     (ret, bind_ir)
@@ -27,7 +30,7 @@ macro_rules! transaction {
     ($ctx: expr, $inner_process: block) => {{
         let temp = $ctx.clone();
         let ret = (|| Ok::<_, CompileError>($inner_process))();
-        *$ctx = temp;
+        $ctx = temp;
         ret
     }};
 }
