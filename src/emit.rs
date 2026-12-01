@@ -32,22 +32,17 @@ pub enum Type {
 
 impl Frame {
     fn emit(&self, ctx: &mut Context) -> String {
-        let Define::Function((Generic(name, params), args), (body, _)) = self else {
-            return String::default();
-        };
-        if !params.is_empty() || !ctx.global.used.contains(name) {
-            return String::default();
-        }
-        ctx.local = ctx.table[name].clone();
         let (mut ptr, mut alloc) = (8, String::new());
         let (mut idx, mut xmm) = (0, 0);
-        for (arg, (_, typ)) in args.iter().enumerate() {
+        for (arg, (_, typ)) in ctx.frame.scope.iter().enumerate() {
             let arg = (arg as isize - 4) * 8;
+            alloc += &match typ {
+                Type::Float if xmm < 8 => format!("\tmovsd [rbp-{ptr}], xmm{xmm}\n"),
+                Type::Float => format!("\tmovsd xmm0, [rbp+{arg}]\n\tmovsd [rbp-{ptr}], xmm0\n"),
+            }
             if typ == &Type::Float {
                 if xmm < 8 {
-                    alloc += &format!("\tmovsd [rbp-{ptr}], xmm{xmm}\n")
                 } else {
-                    alloc += &format!("\tmovsd xmm0, [rbp+{arg}]\n\tmovsd [rbp-{ptr}], xmm0\n")
                 };
                 xmm += 1;
             } else {
