@@ -1,8 +1,10 @@
 pub mod emit;
+pub mod err;
 pub mod parse;
 pub mod typ;
 
 pub use emit::{Assembly, Frame, IR, Type as BasicType};
+pub use err::{CompileError, ParseError};
 pub use indexmap::{IndexMap, IndexSet, indexmap};
 
 #[derive(Clone, Debug)]
