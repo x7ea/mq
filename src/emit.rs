@@ -40,6 +40,9 @@ impl Frame {
         let (mut ptr, mut alloc) = (8, String::new());
         let (mut idx, mut xmm) = (0, 0);
         for (arg, (_, typ)) in self.scope.iter().enumerate() {
+            if arg == self.argc {
+                break;
+            }
             let arg = (arg as isize - 4) * 8;
             alloc += &match typ {
                 Type::Float if xmm < 8 => format!("\tmovsd [rbp-{ptr}], xmm{xmm}\n"),
