@@ -17,9 +17,13 @@ impl Expr {
             }
             Expr::Bind(name, value, expr) => match *name {
                 Expr::Variable(name) => transaction!(ctx, {
-                    let (typ, value_) = value.infer(ctx)?;
-                    ctx.scope.insert(name, typ);
-                    expr.infer(ctx)?
+                    let (typ, value_ir) = value.infer(ctx)?;
+                    ctx.scope.insert(name.clone(), typ);
+                    let (ret, expr_ir) = expr.infer(ctx)?;
+                    (
+                        ret,
+                        IR::Block(vec![IR::Local(name, Box::new(value_ir)), expr_ir]),
+                    )
                 }),
                 _ => Err(CompileError::InvalidBind),
             },
