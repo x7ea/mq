@@ -48,11 +48,10 @@ impl IR {
                 let (lhs, rhs) = ($lhs.emit(ctx), $rhs.emit(ctx));
                 match $typ {
                     Type::Integer => format!("{lhs}\tpush rax\n{rhs}\tmov r10, rax\n\tpop rax\n"),
-                    Type::Float => format!(
-                        "{lhs}{push}{rhs}\tmovsd xmm1, xmm0\n{pop}",
-                        push = fpush!("xmm0"),
-                        pop = fpop!("xmm0")
-                    ),
+                    Type::Float => {
+                        let (push, pop) = (fpush!("xmm0"), fpop!("xmm0"));
+                        format!("{lhs}{push}{rhs}\tmovsd xmm1, xmm0\n{pop}",)
+                    }
                 }
             }};
         }
