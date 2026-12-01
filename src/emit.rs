@@ -85,8 +85,8 @@ impl IR {
             }
             IR::Read(Type::Integer, addr) => addr.emit(ctx) + "\tmov rax, [rax]\n",
             IR::Read(Type::Float, addr) => addr.emit(ctx) + "\tmovsd xmm0, [rax]\n",
-            IR::Write(typ @ Type::Integer, n, m) => spill!(typ, n, m) + "\tmov [r10], rax\n",
-            IR::Write(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\tmov [r10], rax\n",
+            IR::Write(typ @ Type::Integer, n, m) => spill!(typ, m, n) + "\tmov [r10], rax\n",
+            IR::Write(typ @ Type::Float, n, m) => spill!(typ, m, n) + "\tmovsd [r10], xmm0\n",
         }
     }
 }
