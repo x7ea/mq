@@ -2,6 +2,10 @@ pub mod emit;
 pub use emit::*;
 pub use indexmap::{IndexMap, IndexSet, indexmap};
 
+pub enum Expr {
+    
+}
+
 fn main() {
     test();
 }
