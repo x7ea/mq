@@ -147,7 +147,7 @@ impl IR {
             IR::Div(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\timul rax, r10\n",
             IR::Mul(typ @ Type::Integer, n, m) => spill!(typ, n, m) + "\timul rax, r10\n",
             IR::Mul(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\tmulsd xmm0, xmm1\n",
-            IR::Div(typ @ _, n, m) => spill!(typ, n, m) + "\tmov rsi, r11\n\tcqo\n\tidiv rsi\n",
+            IR::Div(typ @ _, n, m) => spill!(typ, n, m) + "\tmov rsi, r10\n\tcqo\n\tidiv rsi\n",
             IR::Variable(name) => {
                 let Some(addr) = ctx.frame.scope.get_index_of(name) else {
                     return format!("\tlea rax, [{name}]\n");
