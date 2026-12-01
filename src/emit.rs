@@ -3,8 +3,8 @@ use crate::*;
 pub const ABI: [&str; 6] = ["rdi", "rsi", "rdx", "rcx", "r8", "r9"];
 
 pub struct Assembly {
-    extrn: Vec<String>,
-    funcs: Vec<Frame>,
+    pub extrn: Vec<String>,
+    pub funcs: Vec<Frame>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -16,10 +16,10 @@ pub struct Context {
 
 #[derive(Clone, Debug, Default)]
 pub struct Frame {
-    name: String,
-    argc: usize,
-    scope: IndexMap<String, Type>,
-    body: IR,
+    pub name: String,
+    pub argc: usize,
+    pub scope: IndexMap<String, Type>,
+    pub body: IR,
 }
 
 #[derive(Clone, Debug, Default)]
