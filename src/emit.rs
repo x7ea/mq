@@ -6,7 +6,6 @@ pub struct Context {
     idx: usize,
     data: String,
     frame: Frame,
-    table: Vec<Frame>,
 }
 
 pub struct Frame {
@@ -31,43 +30,45 @@ pub enum Type {
     Float,
 }
 
-fn emit(&self, ctx: &mut Context) -> String {
-    let Define::Function((Generic(name, params), args), (body, _)) = self else {
-        return String::default();
-    };
-    if !params.is_empty() || !ctx.global.used.contains(name) {
-        return String::default();
-    }
-    ctx.local = ctx.table[name].clone();
-    let (mut ptr, mut alloc) = (8, String::new());
-    let (mut idx, mut xmm) = (0, 0);
-    for (arg, (_, typ)) in args.iter().enumerate() {
-        let arg = (arg as isize - 4) * 8;
-        if typ == &Type::Float {
-            if xmm < 8 {
-                alloc += &format!("\tmovsd [rbp-{ptr}], xmm{xmm}\n")
-            } else {
-                alloc += &format!("\tmovsd xmm0, [rbp+{arg}]\n\tmovsd [rbp-{ptr}], xmm0\n")
-            };
-            xmm += 1;
-        } else {
-            match Define::ABI.get(idx) {
-                Some(reg) => alloc += &format!("\tmov [rbp-{ptr}], {reg}\n"),
-                None => alloc += &format!("\tmov rax, [rbp+{arg}]\n\tmov [rbp-{ptr}], rax\n"),
-            }
-            idx += 1;
+impl Frame {
+    fn emit(&self, ctx: &mut Context) -> String {
+        let Define::Function((Generic(name, params), args), (body, _)) = self else {
+            return String::default();
+        };
+        if !params.is_empty() || !ctx.global.used.contains(name) {
+            return String::default();
         }
-        ptr += 8;
-    }
-    let body = body.emit(ctx);
-    ctx.table.insert(name.clone(), ctx.local.clone());
+        ctx.local = ctx.table[name].clone();
+        let (mut ptr, mut alloc) = (8, String::new());
+        let (mut idx, mut xmm) = (0, 0);
+        for (arg, (_, typ)) in args.iter().enumerate() {
+            let arg = (arg as isize - 4) * 8;
+            if typ == &Type::Float {
+                if xmm < 8 {
+                    alloc += &format!("\tmovsd [rbp-{ptr}], xmm{xmm}\n")
+                } else {
+                    alloc += &format!("\tmovsd xmm0, [rbp+{arg}]\n\tmovsd [rbp-{ptr}], xmm0\n")
+                };
+                xmm += 1;
+            } else {
+                match Define::ABI.get(idx) {
+                    Some(reg) => alloc += &format!("\tmov [rbp-{ptr}], {reg}\n"),
+                    None => alloc += &format!("\tmov rax, [rbp+{arg}]\n\tmov [rbp-{ptr}], rax\n"),
+                }
+                idx += 1;
+            }
+            ptr += 8;
+        }
+        let body = body.emit(ctx);
+        ctx.table.insert(name.clone(), ctx.local.clone());
 
-    let size = ctx.local.var.len() * 8;
-    let frame = format!(
-        "\tpush rbp\n\tmov rbp, rsp\n\tsub rsp, {}\n",
-        if size % 16 == 0 { size } else { size + 8 }
-    );
-    format!("{name}:\n{frame}{alloc}{body}\tleave\n\tret\n\n")
+        let size = ctx.local.var.len() * 8;
+        let frame = format!(
+            "\tpush rbp\n\tmov rbp, rsp\n\tsub rsp, {}\n",
+            if size % 16 == 0 { size } else { size + 8 }
+        );
+        format!("{name}:\n{frame}{alloc}{body}\tleave\n\tret\n\n")
+    }
 }
 
 impl IR {
