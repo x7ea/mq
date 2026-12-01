@@ -127,7 +127,6 @@ impl IR {
                 }
             };
         }
-
         match self {
             IR::Integer(0) => String::from("\txor rax, rax\n"),
             IR::Integer(i) => format!("\tmov rax, {i}\n"),
