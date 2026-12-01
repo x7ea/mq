@@ -13,10 +13,8 @@ impl Expr {
                     let (typ, value_ir) = value.infer(ctx)?;
                     ctx.scope.insert(name.clone(), typ);
                     let (ret, expr_ir) = expr.infer(ctx)?;
-                    (
-                        ret,
-                        IR::Block(vec![IR::Local(name, Box::new(value_ir)), expr_ir]),
-                    )
+                    let bind_ir = IR::Block(vec![IR::Local(name, Box::new(value_ir)), expr_ir]);
+                    (ret, bind_ir)
                 }),
                 _ => Err(CompileError::InvalidBind),
             },
