@@ -129,12 +129,12 @@ impl IR {
         }
         match self {
             IR::Integer(0) => String::from("\txor rax, rax\n"),
-            IR::Integer(i) => format!("\tmov rax, {i}\n"),
+            IR::Integer(val) => format!("\tmov rax, {val}\n"),
             IR::Float(0.0) => String::from("\tpxor xmm0, xmm0\n"),
             IR::Float(val) => {
-                let name = format!("Float{}", label!());
-                ctx.data += &format!("\t{name} dq {val:?}\n");
-                format!("\tmovsd xmm0, [{name}]\n")
+                let id = label!();
+                ctx.data += &format!("\t{id} dq {val:?}\n");
+                format!("\tmovsd xmm0, [{id}]\n")
             }
             IR::String(val) => {
                 let val = format!("\"{val}\", 0")
