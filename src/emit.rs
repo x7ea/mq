@@ -32,12 +32,10 @@ pub enum IR {
     Sub(Type, Box<IR>, Box<IR>),
     Mul(Type, Box<IR>, Box<IR>),
     Div(Type, Box<IR>, Box<IR>),
-    Equal(Type, Box<IR>, Box<IR>),
-    NotEqual(Type, Box<IR>, Box<IR>),
+    Eql(Type, Box<IR>, Box<IR>),
+    NotEq(Type, Box<IR>, Box<IR>),
     LessThan(Type, Box<IR>, Box<IR>),
-    LessThanEqual(Type, Box<IR>, Box<IR>),
-    GreaterThan(Type, Box<IR>, Box<IR>),
-    GreaterThanEqual(Type, Box<IR>, Box<IR>),
+    LessThanEq(Type, Box<IR>, Box<IR>),
     If(Box<IR>, Box<IR>, Option<Box<IR>>),
     While(Box<IR>, Box<IR>),
     Variable(String),
@@ -149,12 +147,18 @@ impl IR {
             IR::Cast(Type::Integer, val) => val.emit(ctx) + "\tcvtsd2si rax, xmm0\n",
             IR::Cast(Type::Float, val) => val.emit(ctx) + "\tcvtsi2sd xmm0, rax\n",
             IR::Add(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\taddsd xmm0, xmm1\n",
-            IR::Add(typ @ Type::Integer, n, m) => spill!(typ, n, m) + "\tadd rax, r10\n",
             IR::Sub(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\tsubsd xmm0, xmm1\n",
-            IR::Sub(typ @ Type::Integer, n, m) => spill!(typ, n, m) + "\tsub rax, r10\n",
             IR::Div(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\timul rax, r10\n",
-            IR::Mul(typ @ Type::Integer, n, m) => spill!(typ, n, m) + "\timul rax, r10\n",
+            IR::Equal(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\tmulsd xmm0, xmm1\n",
+            IR::NotEqual(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\taddsd xmm0, xmm1\n",
+            IR::GreaterThan(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\tsubsd xmm0, xmm1\n",
+            IR::GreaterThanEqual(typ @ Type::Float, n, m) => {
+                spill!(typ, n, m) + "\timul rax, r10\n"
+            }
             IR::Mul(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\tmulsd xmm0, xmm1\n",
+            IR::Add(typ @ Type::Integer, n, m) => spill!(typ, n, m) + "\tadd rax, r10\n",
+            IR::Sub(typ @ Type::Integer, n, m) => spill!(typ, n, m) + "\tsub rax, r10\n",
+            IR::Mul(typ @ Type::Integer, n, m) => spill!(typ, n, m) + "\timul rax, r10\n",
             IR::Div(typ @ _, n, m) => spill!(typ, n, m) + "\tmov rsi, r10\n\tcqo\n\tidiv rsi\n",
             IR::If(cond, then, None) => {
                 let (l1, cond, then) = (label!(), cond.emit(ctx), then.emit(ctx));
