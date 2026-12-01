@@ -19,7 +19,7 @@ pub enum IR {
     Local(String, Box<IR>),
     Read(Type, Box<IR>),
     Write(Type, Box<IR>, Box<IR>),
-    Call(Box<IR>, Vec<IR>),
+    Call(Box<IR>, Vec<(IR, Type)>),
 }
 
 #[derive(Clone, Copy)]
@@ -87,6 +87,33 @@ impl IR {
             IR::Read(Type::Float, addr) => addr.emit(ctx) + "\tmovsd xmm0, [rax]\n",
             IR::Write(typ @ Type::Integer, n, m) => spill!(typ, m, n) + "\tmov [r10], rax\n",
             IR::Write(typ @ Type::Float, n, m) => spill!(typ, m, n) + "\tmovsd [r10], xmm0\n",
+            IR::Call(func, args) => {
+                let mut push = String::new();
+                for arg in args.iter().rev() {
+                    push += &emit!(arg);
+                    push += match typ!(arg) {
+                        Type::Float => "\tsub rsp, 8\n\tmovsd [rsp], xmm0\n",
+                        _ => "\tpush rax\n",
+                    };
+                }
+                let mut mov = String::new();
+                let (mut idx, mut xmm) = (0, 0);
+                for arg in args.iter() {
+                    if typ!(arg) == Type::Float {
+                        if xmm < 8 {
+                            mov += &format!("\tmovsd xmm{xmm}, [rsp]\n\tadd rsp, 8\n")
+                        }
+                        xmm += 1;
+                    } else {
+                        if let Some(reg) = Define::ABI.get(idx) {
+                            mov += &format!("\tpop {reg}\n");
+                        }
+                        idx += 1;
+                    }
+                }
+                let (func, len) = (emit!(func), emit!(Expr::Integer(xmm)));
+                format!("{push}{mov}{func}\tmov r10, rax\n{len}\tcall r10\n")
+            }
         }
     }
 }
