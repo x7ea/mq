@@ -30,13 +30,16 @@ fn main() {
         argc: 0,
         body: IR::Call(
             Box::new(IR::Variable("printf".to_string())),
-            vec![(IR::Integer(5), Type::Integer)],
+            vec![
+                (IR::String("%g\\n".to_string()), Type::Integer),
+                (IR::Float(3.45), Type::Float),
+            ],
         ),
         scope: indexmap! {},
     };
     let asm = Assembly {
         extrn: vec!["printf".to_owned()],
-        funcs: vec![main, inc],
+        funcs: vec![hello],
     };
     println!("{}", asm.emit());
 }
