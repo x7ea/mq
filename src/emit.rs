@@ -130,11 +130,11 @@ impl IR {
 
         match self {
             IR::Integer(0) => String::from("\txor rax, rax\n"),
-            IR::Integer(val) => format!("\tmov rax, {val}\n"),
+            IR::Integer(value) => format!("\tmov rax, {value}\n"),
             IR::Float(0.0) => String::from("\tpxor xmm0, xmm0\n"),
-            IR::Float(val) => {
+            IR::Float(value) => {
                 let name = format!("Float{}", label!());
-                ctx.data += &format!("\t{name} dq {val:?}\n");
+                ctx.data += &format!("\t{name} dq {value:?}\n");
                 format!("\tmovsd xmm0, [{name}]\n")
             }
             IR::String(val) => {
@@ -180,9 +180,9 @@ impl IR {
                     (Type::Float, addr) => format!("\tmovsd xmm0, [rbp-{addr}]\n"),
                 }
             }
-            IR::Local(name, val) => {
+            IR::Local(name, value) => {
                 let idx = ctx.frame.var.get_index_of(name).unwrap();
-                match (ctx.frame.var[name], val.emit(ctx), (idx + 1) * 8) {
+                match (ctx.frame.var[name], value.emit(ctx), (idx + 1) * 8) {
                     (Type::Integer, val, addr) => format!("{val}\tmov [rbp-{addr}], rax\n"),
                     (Type::Float, val, addr) => format!("{val}\tmovsd [rbp-{addr}], xmm0\n"),
                 }
