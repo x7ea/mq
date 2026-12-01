@@ -12,7 +12,7 @@ impl Expr {
                 if ctx.alias.contains_key(&name) {
                     return Err(CompileError::Duplicate(name));
                 }
-                ctx.alias.insert(name, typ);
+                ctx.alias.insert(name.clone(), typ);
                 Ok((Type::Class(name), IR::Null))
             }
             Expr::Bind(name, value, expr) => match *name {
