@@ -22,12 +22,6 @@ impl Expr {
     }
 }
 
-pub enum CompileError {
-    Undefined(String),
-    Duplicate(String),
-    InvalidBind,
-}
-
 #[macro_export]
 macro_rules! transaction {
     ($ctx: expr, $inner_process: block) => {{
