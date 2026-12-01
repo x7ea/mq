@@ -100,21 +100,18 @@ impl IR {
                 }
                 let mut mov = String::new();
                 let (mut idx, mut xmm) = (0, 0);
-                for (arg, typ) in args.iter() {
+                for (_, typ) in args.iter() {
                     match typ {
-                        Type::Float => {
-                            (xmm < 8).then(|| mov += &fpop!(format!("xmm{xmm}")));
-                            xmm += 1;
-                        }
-                        Type::Integer => {
-                            if let Some(reg) = ABI.get(idx) {
-                                mov += &format!("\tpop {reg}\n");
-                            }
-                            idx += 1;
-                        }
+                        Type::Float if xmm < 8 => mov += &fpop!(format!("xmm{xmm}")),
+                        Type::Integer if idx < 6 => mov += &format!("\tpop {}\n", ABI[idx]),
+                        _ => {}
+                    }
+                    match typ {
+                        Type::Integer => idx += 1,
+                        Type::Float => xmm += 1,
                     }
                 }
-                let (func, len) = (emit!(func), emit!(Expr::Integer(xmm)));
+                let (func, len) = (func.emit(ctx), IR::Integer(xmm).emit(ctx));
                 format!("{push}{mov}{func}\tmov r10, rax\n{len}\tcall r10\n")
             }
         }
