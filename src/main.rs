@@ -1,5 +1,5 @@
 pub mod emit;
-pub use emit::{Assembly, Bit, IR};
+pub use emit::{Assembly, Bit, Frame, IR};
 pub use indexmap::{IndexMap, IndexSet, indexmap};
 
 pub enum Expr {
@@ -19,14 +19,14 @@ fn test() {
         body: IR::Block(vec![
             IR::Local("y".to_string(), Box::new(IR::Float(0.1))),
             IR::Add(
-                Bit::Float,
+                Bit::F64,
                 Box::new(IR::Variable("y".to_string())),
                 Box::new(IR::Variable("x".to_string())),
             ),
         ]),
         scope: indexmap! {
-            "x".to_string() => Bit::Float,
-            "y".to_string() => Bit::Float,
+            "x".to_string() => Bit::F64,
+            "y".to_string() => Bit::F64,
         },
     };
     let main = Frame {
@@ -36,19 +36,19 @@ fn test() {
             IR::Call(
                 Box::new(IR::Variable("printf".to_string())),
                 vec![
-                    (IR::String("%g - %ld\\n".to_string()), Bit::Integer),
+                    (IR::String("%g - %ld\\n".to_string()), Bit::F64),
                     (
                         IR::Call(
                             Box::new(IR::Variable("inc".to_string())),
-                            vec![(IR::Float(5.3), Bit::Integer)],
+                            vec![(IR::Float(5.3), Bit::F64)],
                         ),
-                        Bit::Float,
+                        Bit::F64,
                     ),
-                    (IR::Integer(35), Bit::Integer),
+                    (IR::Integer(35), Bit::I64),
                 ],
             ),
             IR::Div(
-                Bit::Integer,
+                Bit::I64,
                 Box::new(IR::Integer(35)),
                 Box::new(IR::Integer(5)),
             ),
