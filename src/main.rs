@@ -17,7 +17,6 @@ pub enum Expr {
 #[derive(Clone, Debug)]
 pub struct Context {
     scope: IndexMap<String, Type>,
-    alias: IndexMap<String, Type>,
 }
 
 #[derive(Clone, Debug)]
