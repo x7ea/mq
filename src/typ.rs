@@ -23,3 +23,13 @@ pub enum CompileError {
     Undefined(String),
     Duplicate(String),
 }
+
+#[macro_export]
+macro_rules! transaction {
+    ($ctx: expr, $inner_process: block) => {{
+        let temp = $ctx.clone();
+        let ret = (|| Ok::<_, String>($inner_process))();
+        $ctx = temp;
+        ret
+    }};
+}
