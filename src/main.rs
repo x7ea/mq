@@ -15,5 +15,9 @@ fn main() {
         body: add,
         scope: indexmap! {},
     };
-    println!("{}", a);
+    let asm = Assembly {
+        extrn: vec![],
+        funcs: vec![main],
+    };
+    println!("{}", asm.emit());
 }
