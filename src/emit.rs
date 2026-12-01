@@ -4,8 +4,13 @@ pub const ABI: [&str; 6] = ["rdi", "rsi", "rdx", "rcx", "r8", "r9"];
 
 pub struct Context {
     data: String,
-    scope: IndexMap<String, Type>,
+    frame: Frame,
     idx: usize,
+}
+
+pub struct Frame {
+    argc: usize,
+    scope: IndexMap<String, Type>,
 }
 
 pub enum IR {
@@ -23,6 +28,45 @@ pub enum IR {
 pub enum Type {
     Integer,
     Float,
+}
+
+fn emit(&self, ctx: &mut Context) -> String {
+    let Define::Function((Generic(name, params), args), (body, _)) = self else {
+        return String::default();
+    };
+    if !params.is_empty() || !ctx.global.used.contains(name) {
+        return String::default();
+    }
+    ctx.local = ctx.table[name].clone();
+    let (mut ptr, mut alloc) = (8, String::new());
+    let (mut idx, mut xmm) = (0, 0);
+    for (arg, (_, typ)) in args.iter().enumerate() {
+        let arg = (arg as isize - 4) * 8;
+        if typ == &Type::Float {
+            if xmm < 8 {
+                alloc += &format!("\tmovsd [rbp-{ptr}], xmm{xmm}\n")
+            } else {
+                alloc += &format!("\tmovsd xmm0, [rbp+{arg}]\n\tmovsd [rbp-{ptr}], xmm0\n")
+            };
+            xmm += 1;
+        } else {
+            match Define::ABI.get(idx) {
+                Some(reg) => alloc += &format!("\tmov [rbp-{ptr}], {reg}\n"),
+                None => alloc += &format!("\tmov rax, [rbp+{arg}]\n\tmov [rbp-{ptr}], rax\n"),
+            }
+            idx += 1;
+        }
+        ptr += 8;
+    }
+    let body = body.emit(ctx);
+    ctx.table.insert(name.clone(), ctx.local.clone());
+
+    let size = ctx.local.var.len() * 8;
+    let frame = format!(
+        "\tpush rbp\n\tmov rbp, rsp\n\tsub rsp, {}\n",
+        if size % 16 == 0 { size } else { size + 8 }
+    );
+    format!("{name}:\n{frame}{alloc}{body}\tleave\n\tret\n\n")
 }
 
 impl IR {
@@ -65,17 +109,17 @@ impl IR {
             IR::Add(typ @ Type::Integer, n, m) => spill!(typ, n, m) + "add rax, r10",
             IR::Add(typ @ Type::Float, n, m) => spill!(typ, n, m) + "addsd xmm0, xmm1",
             IR::Variable(name) => {
-                let Some(addr) = ctx.scope.get_index_of(name) else {
+                let Some(addr) = ctx.frame.scope.get_index_of(name) else {
                     return format!("\tlea rax, [{name}]\n");
                 };
-                match (ctx.scope[name].clone(), (addr + 1) * 8) {
+                match (ctx.frame.scope[name].clone(), (addr + 1) * 8) {
                     (Type::Integer, addr) => format!("\tmov rax, [rbp-{addr}]\n"),
                     (Type::Float, addr) => format!("\tmovsd xmm0, [rbp-{addr}]\n"),
                 }
             }
             IR::Local(name, val) => {
-                let idx = ctx.scope.get_index_of(name).unwrap();
-                match (ctx.scope[name], val.emit(ctx), (idx + 1) * 8) {
+                let idx = ctx.frame.scope.get_index_of(name).unwrap();
+                match (ctx.frame.scope[name], val.emit(ctx), (idx + 1) * 8) {
                     (Type::Integer, val, addr) => format!("{val}\tmov [rbp-{addr}], rax\n"),
                     (Type::Float, val, addr) => format!("{val}\tmovsd [rbp-{addr}], xmm0\n"),
                 }
