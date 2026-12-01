@@ -45,12 +45,8 @@ pub enum Type {
 impl Assembly {
     fn emit(&self) -> String {
         let ctx = &mut Context::default();
-        let lib: String = self
-            .extrn
-            .iter()
-            .map(|lib| format!("\textern {lib}\n"))
-            .collect();
-
+        let ext = |lib| format!("\textern {lib}\n");
+        let lib: String = self.extrn.iter().map(ext).collect();
         let data = format!("section .data\n{}\n", ctx.data);
         let asm: String = self.funcs.iter().map(|func| func.emit(ctx)).collect();
         format!("{data}section .text\n\tglobal main\n{lib}\n{asm}")
