@@ -21,7 +21,7 @@ impl Expr {
                     ctx.scope.insert(name, typ);
                     expr.infer(ctx)?
                 }),
-                _ => Err(CompileError::Unknown),
+                _ => Err(CompileError::InvalidBind),
             },
         }
     }
@@ -30,7 +30,7 @@ impl Expr {
 pub enum CompileError {
     Undefined(String),
     Duplicate(String),
-    Unknown,
+    InvalidBind,
 }
 
 #[macro_export]
