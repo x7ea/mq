@@ -1,5 +1,7 @@
 pub mod emit;
+pub mod parse;
 pub mod typ;
+
 pub use emit::{Assembly, Frame, IR, Type as BasicType};
 pub use indexmap::{IndexMap, IndexSet, indexmap};
 
@@ -72,7 +74,7 @@ fn test() {
     };
     let asm = Assembly {
         extrn: vec!["printf".to_owned()],
-        funcs: vec![main, inc],
+        define: vec![main, inc],
     };
     println!("{}", asm.emit());
 }
