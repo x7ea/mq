@@ -36,6 +36,7 @@ pub enum Type {
 
 impl Frame {
     fn emit(&self, ctx: &mut Context) -> String {
+        ctx.frame = self.clone();
         let (mut ptr, mut alloc) = (8, String::new());
         let (mut idx, mut xmm) = (0, 0);
         for (arg, (_, typ)) in self.scope.iter().enumerate() {
@@ -52,9 +53,7 @@ impl Frame {
             }
             ptr += 8;
         }
-        ctx.frame = self.clone();
         let body = self.body.emit(ctx);
-
         let size = self.scope.len() * 8;
         let frame = format!(
             "\tpush rbp\n\tmov rbp, rsp\n\tsub rsp, {}\n",
