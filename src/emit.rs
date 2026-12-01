@@ -36,6 +36,8 @@ pub enum IR {
     NotEqual(Type, Box<IR>, Box<IR>),
     LessThan(Type, Box<IR>, Box<IR>),
     LessThanEqual(Type, Box<IR>, Box<IR>),
+    GreaterThan(Type, Box<IR>, Box<IR>),
+    GreaterThanEqual(Type, Box<IR>, Box<IR>),
     If(Box<IR>, Box<IR>, Option<Box<IR>>),
     While(Box<IR>, Box<IR>),
     Variable(String),
