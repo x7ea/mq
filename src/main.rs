@@ -53,7 +53,10 @@ fn test() {
             IR::Call(
                 Box::new(IR::Variable("printf".to_string())),
                 vec![
-                    (IR::String("%g - %ld\\n".to_string()), BasicType::Integer),
+                    (
+                        IR::String("Hello, %g - %ld\\n".to_string()),
+                        BasicType::Integer,
+                    ),
                     (
                         IR::Call(
                             Box::new(IR::Variable("inc".to_string())),
