@@ -44,8 +44,8 @@ impl Frame {
                 break;
             }
             alloc += &match ((i as isize - 4) * 8, typ) {
-                (i, Type::Float) if xmm < 8 => format!("\tmovsd [rbp-{ptr}], xmm{xmm}\n"),
-                (i, Type::Integer) if idx < 6 => format!("\tmov [rbp-{ptr}], {}\n", ABI[idx]),
+                (_, Type::Float) if xmm < 8 => format!("\tmovsd [rbp-{ptr}], xmm{xmm}\n"),
+                (_, Type::Integer) if idx < 6 => format!("\tmov [rbp-{ptr}], {}\n", ABI[idx]),
                 (i, Type::Float) => format!("\tmovsd xmm0, [rbp+{i}]\n\tmovsd [rbp-{ptr}], xmm0\n"),
                 (i, Type::Integer) => format!("\tmov rax, [rbp+{i}]\n\tmov [rbp-{ptr}], rax\n"),
             };
