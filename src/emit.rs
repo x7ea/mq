@@ -34,6 +34,8 @@ pub enum IR {
     Sub(Type, Box<IR>, Box<IR>),
     Mul(Type, Box<IR>, Box<IR>),
     Div(Type, Box<IR>, Box<IR>),
+    Eql(Type, Box<IR>, Box<IR>),
+    Neq(Type, Box<IR>, Box<IR>),
     If(Box<IR>, Box<IR>, Option<Box<IR>>),
     While(Box<IR>, Box<IR>),
     Variable(String),
@@ -122,12 +124,22 @@ impl IR {
             }};
         }
         macro_rules! op {
-            ($op: literal, $typ: expr, $n: expr, $m: expr) => {
+            ($op: expr, $typ: expr, $n: expr, $m: expr) => {
                 match $typ {
                     Type::Integer => spill!($typ, $n, $m) + &format!("\t{} rax, r10\n", $op),
                     Type::Float => spill!($typ, $n, $m) + &format!("\t{} xmm0, xmm1\n", $op),
                 }
             };
+        }
+        macro_rules! cmp {
+            ($op: expr, $typ: expr, $n: expr , $m: expr) => {{
+                let cmp = match $typ {
+                    Type::Integer => "cmp",
+                    Type::Float => "comisd",
+                };
+                let [test, op] = [op!(cmp, $typ, $n, $m), $op.to_string()];
+                format!("{test}\tset{op} al\n\tmovzx rax, al\n")
+            }};
         }
 
         match self {
@@ -160,6 +172,8 @@ impl IR {
             IR::Sub(typ @ Type::Integer, n, m) => op!("sub", typ, n, m),
             IR::Mul(typ @ Type::Integer, n, m) => op!("imul", typ, n, m),
             IR::Div(typ @ _, n, m) => spill!(typ, n, m) + "\tmov rsi, r10\n\tcqo\n\tidiv rsi\n",
+            IR::Eql(typ, n, m) => cmp!("e", typ, n, m),
+            IR::Neq(typ, n, m) => cmp!("ne", typ, n, m),
             IR::If(cond, then, None) => {
                 let (l1, cond, then) = (label!(), cond.emit(ctx), then.emit(ctx));
                 format!("{cond}\tcmp rax, 0\n\tje {l1}\n{then}{l1}:\n")
