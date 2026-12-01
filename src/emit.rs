@@ -12,6 +12,7 @@ struct Frame {
 }
 
 pub enum IR {
+    Add(Type, Box<IR>, Box<IR>),
     Integer(i64),
     Float(f64),
     Variable(String),
@@ -34,6 +35,12 @@ impl IR {
                 let unique = ctx.idx;
                 ctx.idx += 1;
                 format!(".L{unique}")
+            }};
+        }
+        macro_rules! spill {
+            ($n: expr, $m: expr) => {{
+                let (n, m) = ($n.emit(ctx), $m.emit(ctx));
+                format!("{n}\tpush rax\n{m}\tmov r10, rax\n\tpop rax\n")
             }};
         }
         match self {
