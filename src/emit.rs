@@ -28,7 +28,7 @@ pub enum IR {
     Call(Box<IR>, Vec<(IR, Type)>),
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Copy, Debug)]
 pub enum Type {
     Integer,
     Float,
