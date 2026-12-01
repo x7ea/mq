@@ -3,12 +3,14 @@ use crate::*;
 impl Expr {
     fn parse(src: &str) -> Result<Expr, ParseError> {
         if let Ok(int) = src.parse() {
-            
+            Ok(Expr::Integer(int))
+        } else {
+            Err(ParseError::NotClosed(src.to_string()))
         }
     }
 }
 
-pub fn lexer(src: &str, del: &str) -> Result<Vec<String>, ParseError> {
+fn lexer(src: &str, del: &str) -> Result<Vec<String>, ParseError> {
     let chars = src.chars().collect::<Vec<char>>();
 
     let mut depth = 0;
