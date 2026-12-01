@@ -1,2 +1,4 @@
 /target
 main.asm
+main
+main.o
