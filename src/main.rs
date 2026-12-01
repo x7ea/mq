@@ -11,7 +11,7 @@ fn main() {
     );
     let call = IR::Call(
         Box::new(IR::Variable("inc".to_string())),
-        vec![IR::Integer(3)],
+        vec![(IR::Integer(3), Type::Integer)],
     );
     let main = Frame {
         name: "main".to_string(),
