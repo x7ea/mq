@@ -93,9 +93,9 @@ impl IR {
                 let mut push = String::new();
                 for (arg, typ) in args.iter().rev() {
                     push += &arg.emit(ctx);
-                    push += match typ {
-                        Type::Integer => "\tpush rax\n",
-                        Type::Float => fpush!("xmm0").as_str(),
+                    push += &match typ {
+                        Type::Integer => String::from("\tpush rax\n"),
+                        Type::Float => fpush!("xmm0"),
                     };
                 }
                 let mut mov = String::new();
