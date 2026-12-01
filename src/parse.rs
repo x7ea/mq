@@ -1,4 +1,14 @@
-pub fn lexer(src: &str, del: &str) -> Result<Vec<String>, String> {
+use crate::*;
+
+impl Expr {
+    fn parse(src: &str) -> Result<Expr, ParseError> {
+        if let Ok(int) = src.parse() {
+            
+        }
+    }
+}
+
+pub fn lexer(src: &str, del: &str) -> Result<Vec<String>, ParseError> {
     let chars = src.chars().collect::<Vec<char>>();
 
     let mut depth = 0;
@@ -53,11 +63,15 @@ pub fn lexer(src: &str, del: &str) -> Result<Vec<String>, String> {
         idx += 1
     }
     if esc || quote || depth != 0 {
-        return Err(format!("not closed: {current}"));
+        return Err(ParseError::NotClosed(current));
     }
     if !current.is_empty() {
         tokens.push(current.clone());
         current.clear();
     }
     Ok(tokens)
+}
+
+enum ParseError {
+    NotClosed(String),
 }
