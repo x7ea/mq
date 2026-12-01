@@ -8,6 +8,7 @@ struct Context {
     frame: Frame,
 }
 
+#[derive(Clone, Debug)]
 pub struct Frame {
     name: String,
     argc: usize,
@@ -15,6 +16,7 @@ pub struct Frame {
     body: IR,
 }
 
+#[derive(Clone, Debug)]
 pub enum IR {
     Add(Type, Box<IR>, Box<IR>),
     Integer(i64),
@@ -26,14 +28,14 @@ pub enum IR {
     Call(Box<IR>, Vec<(IR, Type)>),
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Debug)]
 pub enum Type {
     Integer,
     Float,
 }
 
 impl Frame {
-    fn emit(&self) -> String {
+    fn emit(&self, ctx: &mut Context) -> String {
         let (mut ptr, mut alloc) = (8, String::new());
         let (mut idx, mut xmm) = (0, 0);
         for (arg, (_, typ)) in self.scope.iter().enumerate() {
@@ -50,6 +52,7 @@ impl Frame {
             }
             ptr += 8;
         }
+        ctx.frame = self.clone();
         let body = self.body.emit(ctx);
 
         let size = self.scope.len() * 8;
