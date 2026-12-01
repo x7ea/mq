@@ -3,9 +3,9 @@ pub use emit::*;
 use indexmap::indexmap;
 pub use indexmap::{IndexMap, IndexSet};
 
-
-
-fn main() {}
+fn main() {
+    test();
+}
 
 fn test() {
     let inc = Frame {
