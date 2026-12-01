@@ -26,6 +26,7 @@ pub struct Frame {
 pub enum IR {
     Integer(i64),
     Float(f64),
+    String(String),
     Add(Type, Box<IR>, Box<IR>),
     Variable(String),
     Local(String, Box<IR>),
@@ -120,6 +121,17 @@ impl IR {
                 let name = format!("Float{}", label!());
                 ctx.data += &format!("\t{name} dq {val:?}\n");
                 format!("\tmovsd xmm0, [{name}]\n")
+            }
+            IR::String(val) => {
+                let val = format!("\"{val}\", 0")
+                    .replace("\\t", "\", 9, \"")
+                    .replace("\\n", "\", 10, \"")
+                    .replace("\\r", "\", 13, \"")
+                    .replace("\\\"", "\", 34, \"")
+                    .replace("\"\", ", "");
+                let name = format!("S{}", label!());
+                ctx.data += &format!("\t{name} db {val}\n");
+                format!("\tmov rax, {name}\n")
             }
             IR::Add(typ @ Type::Integer, n, m) => spill!(typ, n, m) + "\tadd rax, r10\n",
             IR::Add(typ @ Type::Float, n, m) => spill!(typ, n, m) + "\taddsd xmm0, xmm1\n",
