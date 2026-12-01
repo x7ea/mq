@@ -2,6 +2,11 @@ use crate::*;
 
 pub const ABI: [&str; 6] = ["rdi", "rsi", "rdx", "rcx", "r8", "r9"];
 
+pub struct Assembly {
+    extrn: Vec<String>,
+    funcs: Vec<Frame>,
+}
+
 pub struct Context {
     idx: usize,
     data: String,
