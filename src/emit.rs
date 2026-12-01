@@ -38,8 +38,8 @@ impl Frame {
             let arg = (arg as isize - 4) * 8;
             alloc += &match typ {
                 Type::Float if xmm < 8 => format!("\tmovsd [rbp-{ptr}], xmm{xmm}\n"),
-                Type::Float => format!("\tmovsd xmm0, [rbp+{arg}]\n\tmovsd [rbp-{ptr}], xmm0\n"),
                 Type::Integer if idx < 6 => format!("\tmov [rbp-{ptr}], {}\n", ABI[idx]),
+                Type::Float => format!("\tmovsd xmm0, [rbp+{arg}]\n\tmovsd [rbp-{ptr}], xmm0\n"),
                 Type::Integer => format!("\tmov rax, [rbp+{arg}]\n\tmov [rbp-{ptr}], rax\n"),
             };
             match typ {
