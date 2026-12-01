@@ -47,7 +47,7 @@ impl Assembly {
         let ctx = &mut Context::default();
         let lib = map!(ext, |lib| format!("\textern {lib}\n")).concat();
 
-        let data = format!("section .data\n{}\n", ctx.global.data);
+        let data = format!("section .data\n{}\n", ctx.data);
         let asm: String = self.funcs.iter().map(|func| func.emit(ctx)).collect();
         format!("{data}section .text\n\tglobal main\n{lib}\n{asm}")
     }
