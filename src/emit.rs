@@ -36,6 +36,10 @@ pub enum IR {
     Div(Type, Box<IR>, Box<IR>),
     Eql(Type, Box<IR>, Box<IR>),
     Neq(Type, Box<IR>, Box<IR>),
+    LessThan(Type, Box<IR>, Box<IR>),
+    LessThanEq(Type, Box<IR>, Box<IR>),
+    GreaterThan(Type, Box<IR>, Box<IR>),
+    GreaterThanEq(Type, Box<IR>, Box<IR>),
     If(Box<IR>, Box<IR>, Option<Box<IR>>),
     While(Box<IR>, Box<IR>),
     Variable(String),
@@ -174,6 +178,10 @@ impl IR {
             IR::Div(typ @ _, n, m) => spill!(typ, n, m) + "\tmov rsi, r10\n\tcqo\n\tidiv rsi\n",
             IR::Eql(typ, n, m) => cmp!("e", typ, n, m),
             IR::Neq(typ, n, m) => cmp!("ne", typ, n, m),
+            IR::LessThan(typ, lhs, rhs) => cmp!("l", typ, lhs, rhs),
+            IR::GreaterThan(typ, lhs, rhs) => cmp!("g", typ, lhs, rhs),
+            IR::LessThanEq(typ, lhs, rhs) => cmp!("le", typ, lhs, rhs),
+            IR::GreaterThanEq(typ, lhs, rhs) => cmp!("ge", typ, lhs, rhs),
             IR::If(cond, then, None) => {
                 let (l1, cond, then) = (label!(), cond.emit(ctx), then.emit(ctx));
                 format!("{cond}\tcmp rax, 0\n\tje {l1}\n{then}{l1}:\n")
