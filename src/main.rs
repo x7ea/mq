@@ -4,8 +4,12 @@ pub use indexmap::{IndexMap, IndexSet, indexmap};
 
 pub enum Expr {
     Integer(i64),
+    Variable(String),
+    Bind(Box<Expr>, Box<Expr>),
     Block(Vec<Expr>),
 }
+
+pub enum Context {}
 
 pub enum Type {
     Integer,
