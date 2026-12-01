@@ -4,13 +4,25 @@ use indexmap::indexmap;
 pub use indexmap::{IndexMap, IndexSet};
 
 fn main() {
-    let x = Box::new(IR::Variable("x".to_string()));
-    let add = IR::Add(Type::Integer, Box::new(IR::Integer(1)), x);
-    let int = IR::Cast(Type::Integer, Box::new(IR::Float(25.9)));
+    let add = IR::Add(
+        Type::Integer,
+        Box::new(IR::Integer(1)),
+        Box::new(IR::Variable("x".to_string())),
+    );
+    let call = IR::Call(
+        Box::new(IR::Variable("inc".to_string())),
+        vec![IR::Integer(3)],
+    );
     let main = Frame {
         name: "main".to_string(),
         argc: 0,
         body: int,
+        scope: indexmap! {},
+    };
+    let main = Frame {
+        name: "inc".to_string(),
+        argc: 1,
+        body: add,
         scope: indexmap! { "x".to_string() => Type::Integer },
     };
     let asm = Assembly {
