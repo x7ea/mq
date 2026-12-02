@@ -2,8 +2,14 @@ use crate::*;
 
 pub const ABI: [&str; 6] = ["rdi", "rsi", "rdx", "rcx", "r8", "r9"];
 
+#[derive(Builder, Default)]
+#[builder(setter(into))]
 pub struct Assembly {
     pub extrn: Vec<String>,
+    pub define: Vec<Frame>,
+}
+
+pub struct ABIConfig {
     pub define: Vec<Frame>,
 }
 

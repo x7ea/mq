@@ -5,7 +5,11 @@ pub mod typ;
 
 pub use emit::{Assembly, Frame, IR, Type as BasicType};
 pub use err::{CompileError, ParseError};
+
+pub use derive_builder::Builder;
 pub use indexmap::{IndexMap, IndexSet, indexmap};
+
+use crate::emit::AssemblyBuilder;
 
 #[derive(Clone, Debug)]
 pub enum Expr {
@@ -87,9 +91,10 @@ fn test() {
         ]),
         var: indexmap! {},
     };
-    let asm = Assembly {
-        extrn: vec!["printf".to_owned()],
-        define: vec![main, inc],
-    };
+    let asm = AssemblyBuilder::default()
+        .define(vec![main, inc])
+        .extrn(vec!["printf".to_owned()])
+        .build()
+        .unwrap();
     println!("{}", asm.emit());
 }
