@@ -64,8 +64,8 @@ impl Expr {
                 let init = IR::Call(
                     ptr!(IR::Variable(String::from("calloc"))),
                     vec![
-                        (Type::Integer, IR::Integer(dict.len() as i64)),
-                        (Type::Integer, IR::Integer(8)),
+                        (BasicType::Integer, IR::Integer(dict.len() as i64)),
+                        (BasicType::Integer, IR::Integer(8)),
                     ],
                 );
                 let ir = count!(dict, |(offset, (key, (typ, val)))| IR::Write(
