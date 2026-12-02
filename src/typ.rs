@@ -48,6 +48,11 @@ impl Expr {
                 (None, None) => Err(CompileError::Undefined(name.clone())),
             },
             Expr::Bind(name, value, expr) => match (*name, *value) {
+                (Expr::Variable(name), Expr::Type(bind)) => match ctx.local.scope.get(&name) {
+                    Some((typ, _)) if &bind != typ => Err(CompileError::Type(bind, typ.clone())),
+                    None => Err(CompileError::Undefined(name.clone())),
+                    _ => expr.infer(ctx),
+                },
                 (Expr::Variable(name), value) => transaction!(ctx.local.scope, {
                     let (typ, value_ir) = value.infer(ctx)?;
 
