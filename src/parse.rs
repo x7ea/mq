@@ -70,7 +70,7 @@ fn lexer(src: &str, del: &str) -> Result<Vec<String>, ParseError> {
             continue;
         }
         match c {
-            '<' | '(' | '{' | '[' if !quote => {
+            '(' | '{' | '[' if !quote => {
                 if c.to_string() == del && depth == 0 {
                     tokens.push(current.clone());
                     current.clear();
@@ -78,7 +78,7 @@ fn lexer(src: &str, del: &str) -> Result<Vec<String>, ParseError> {
                 current.push(c);
                 depth += 1;
             }
-            '>' | ')' | '}' | ']' if !quote => {
+            ')' | '}' | ']' if !quote => {
                 current.push(c);
                 depth -= 1;
             }
