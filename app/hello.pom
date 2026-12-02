@@ -1,2 +1,2 @@
-let x = (let y = 1 in y + 1) in
+let x = (let y = 1 in y + (1.5 + 1.5)) in
 let z = x + 1 in z + x
