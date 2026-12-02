@@ -51,15 +51,15 @@ fn test() {
         ]))
         .build()
         .unwrap();
-    let main = Frame {
-        name: "main".to_string(),
-        argc: 0,
-        body: IR::Block(vec![
+    let main = FrameBuilder::default()
+        .name(String::from("main"))
+        .argc(0)
+        .body(IR::Block(vec![
             IR::Call(
-                Box::new(IR::Variable("printf".to_string())),
+                Box::new(IR::Variable(String::from("printf")))),
                 vec![
                     (
-                        IR::String("Hello, %g - %ld\\n".to_string()),
+                        IR::String(String::from("Hello, %g - %ld\\n")),
                         BasicType::Integer,
                     ),
                     (
@@ -89,9 +89,10 @@ fn test() {
                     Box::new(IR::Integer(5)),
                 )),
             ),
-        ]),
-        var: indexmap! {},
-    };
+        ]))
+        .var(indexmap! {})
+        .build()
+        .unwrap();
     let asm = AssemblyBuilder::default()
         .define(vec![main, inc])
         .extrn(vec!["printf".to_owned()])
