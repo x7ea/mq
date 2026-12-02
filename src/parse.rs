@@ -7,7 +7,7 @@ impl Expr {
             Ok(Expr::Type(Type::Integer))
         } else if src == "Float" {
             Ok(Expr::Type(Type::Float))
-        } else if src == "String" {
+        } else if src == "Str" {
             Ok(Expr::Type(Type::String))
         } else if src == "None" {
             Ok(Expr::Type(Type::None))
