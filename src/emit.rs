@@ -97,6 +97,7 @@ impl Frame {
     fn emit(&self, ctx: &mut Context) -> String {
         log::info!("Function @{}({}) {:?}", self.name, self.argc, self.var);
         ctx.frame = self.clone();
+
         let (mut ptr, mut alloc) = (8, String::new());
         let (mut idx, mut xmm) = (0, 0);
         for (i, (_, typ)) in self.var.iter().enumerate() {
@@ -120,8 +121,7 @@ impl Frame {
             ptr += 8;
         }
         let body = self.body.emit(ctx);
-        let size = self.var.len() * 8;
-        let size = size.div_ceil(ctx.abi.align) * ctx.abi.align;
+        let size = (self.var.len() * 8).div_ceil(ctx.abi.align) * ctx.abi.align;
         let frame = format!("\tpush rbp\n\tmov rbp, rsp\n\tsub rsp, {size}\n");
         format!("{}:\n{frame}{alloc}{body}\tleave\n\tret\n\n", self.name)
     }
