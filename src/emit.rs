@@ -121,8 +121,10 @@ impl Frame {
             ptr += 8;
         }
         let body = self.body.emit(ctx);
-        let size = (self.var.len() * 8).div_ceil(ctx.abi.align) * ctx.abi.align;
-        let frame = format!("\tpush rbp\n\tmov rbp, rsp\n\tsub rsp, {size}\n");
+        let frame = format!(
+            "\tpush rbp\n\tmov rbp, rsp\n\tsub rsp, {}\n",
+            (self.var.len() * 8).div_ceil(ctx.abi.align) * ctx.abi.align
+        );
         format!("{}:\n{frame}{alloc}{body}\tleave\n\tret\n\n", self.name)
     }
 }
