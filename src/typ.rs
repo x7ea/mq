@@ -95,14 +95,10 @@ impl Expr {
                     (Type::Lambda(name), func_ir) => {
                         let (params, body) = ctx.lambda[&(name.clone(), args.len())].clone();
                         let mangle: String = args.iter().map(|(t, _)| format!("{t:?}")).collect();
-                        let a = transaction!(ctx.mangle, {
-                            transaction!(ctx.scope, {
-                                transaction!(ctx.lib, {
-                                    for param in params {
-                                        param.mangle
-                                    }
-                                })
-                            })
+                        let a = transaction!(ctx.mangle, ctx.lib, ctx.scope, => {
+                            for param in params {
+                                param.mangle
+                            }
                         });
                         FrameBuilder::default()
                             .name(format!("{name}_{mangle}"))
