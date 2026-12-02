@@ -34,38 +34,35 @@ fn main() {
 }
 
 fn test() {
-    let inc = FrameBuilder::default()
+    let inc = IR::Block(vec![
+        IR::Local("y".to_string(), Box::new(IR::Float(0.1))),
+        IR::Add(
+            BasicType::Float,
+            Box::new(IR::Variable("y".to_string())),
+            Box::new(IR::Variable("x".to_string())),
+        ),
+    ]);
+    let func = FrameBuilder::default()
         .name(String::from("inc"))
         .argc(1)
         .var(indexmap! {
             String::from("x") => BasicType::Float,
             String::from("y") => BasicType::Float,
         })
-        .body(IR::Block(vec![
-            IR::Local("y".to_string(), Box::new(IR::Float(0.1))),
-            IR::Add(
-                BasicType::Float,
-                Box::new(IR::Variable("y".to_string())),
-                Box::new(IR::Variable("x".to_string())),
-            ),
-        ]))
+        .body(inc)
         .build()
         .unwrap();
+    let str = IR::String(String::from("Hello, %g - %ld\\n"));
+    let inc = IR::Call(
+        Box::new(IR::Variable(String::from("inc"))),
+        vec![(BasicType::Integer, IR::Float(5.3))],
+    );
     let hello = IR::Call(
         Box::new(IR::Variable(String::from("printf"))),
         vec![
-            (
-                IR::String(String::from("Hello, %g - %ld\\n")),
-                BasicType::Integer,
-            ),
-            (
-                IR::Call(
-                    Box::new(IR::Variable(String::from("inc"))),
-                    vec![(IR::Float(5.3), BasicType::Integer)],
-                ),
-                BasicType::Float,
-            ),
-            (IR::Integer(35), BasicType::Integer),
+            (BasicType::Integer, str),
+            (BasicType::Float, inc),
+            (BasicType::Integer, IR::Integer(35)),
         ],
     );
     let add = IR::If(
@@ -96,9 +93,8 @@ fn test() {
         .var(indexmap! {})
         .build()
         .unwrap();
-
     let asm = AssemblyBuilder::default()
-        .define(vec![main, inc])
+        .define(vec![main, func])
         .extrn(vec!["printf".to_owned()])
         .build()
         .unwrap();
