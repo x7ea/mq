@@ -103,8 +103,7 @@ impl Frame {
                 break;
             }
             let abi = (ctx.abi.reg.args.get(idx), ctx.abi.xmm.args.get(xmm));
-            let (rax, rdx) = (ctx.abi.reg.ret.clone(), ctx.abi.reg.sub.clone());
-            let (xmm0, xmm1) = (ctx.abi.xmm.ret.clone(), ctx.abi.xmm.sub.clone());
+            let (rax, xmm0) = (ctx.abi.reg.ret.clone(), ctx.abi.xmm.ret.clone());
             alloc += &match ((i as isize - 4) * 8, typ, abi) {
                 (_, Type::Integer, (Some(reg), _)) => format!("\tmov [rbp-{ptr}], {reg}\n"),
                 (_, Type::Float, (_, Some(xmm))) => format!("\tmovsd [rbp-{ptr}], {xmm}\n"),
