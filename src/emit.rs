@@ -79,7 +79,7 @@ pub enum Type {
 
 impl Assembly {
     pub fn emit(&self) -> String {
-        log::info!("Compile \"{}\" on {}", self.abi.name, self.abi.arch);
+        log::info!("Compile with \"{}\" for {}", self.abi.name, self.abi.arch);
 
         let ctx = &mut Context::default();
         ctx.abi = self.abi.clone();
