@@ -239,7 +239,7 @@ impl Display for Type {
                 write!(f, "Dict{}", typ.concat())
             }
             Type::Extern(typ) => write!(f, "Extern{typ}"),
-            Type::Lambda(name) => write!(f, "Lambda{name}"),
+            Type::Lambda(name) => write!(f, "Lambda{}", name.to_uppercase()),
             typ => write!(f, "{typ:?}"),
         }
     }
