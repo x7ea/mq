@@ -68,8 +68,7 @@ fn test() {
             (IR::Integer(35), BasicType::Integer),
         ],
     );
-    let add = IR::Add(
-        BasicType::Integer,
+    let add = IR::If(
         Box::new(IR::Eql(
             BasicType::Float,
             Box::new(IR::Div(
@@ -84,6 +83,11 @@ fn test() {
             Box::new(IR::Integer(35)),
             Box::new(IR::Integer(5)),
         )),
+        Some(Box::new(IR::Mul(
+            BasicType::Integer,
+            Box::new(IR::Integer(5)),
+            Box::new(IR::Integer(5)),
+        ))),
     );
     let main = FrameBuilder::default()
         .name(String::from("main"))
