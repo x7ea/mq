@@ -1,5 +1,3 @@
-use std::vec;
-
 use crate::*;
 
 impl Expr {
@@ -57,6 +55,15 @@ impl Expr {
             Expr::Geq(lhs, rhs) => operator!(Geq, Some(Type::Bool), lhs, rhs),
             Expr::Les(lhs, rhs) => operator!(Les, Some(Type::Bool), lhs, rhs),
             Expr::Leq(lhs, rhs) => operator!(Leq, Some(Type::Bool), lhs, rhs),
+            Expr::If(cond, then, els) => {
+                match (cond.infer(ctx)?, then.infer(ctx)?, els.infer(ctx)?) {
+                    ((Type::Bool, cond), (n, then), (m, els)) if n == m => Ok((
+                        n,
+                        IR::If(Box::new(cond), Box::new(then), Some(Box::new(els))),
+                    )),
+                    _ => Err(CompileError::Invalid),
+                }
+            }
             Expr::Variable(name) => match (ctx.local.scope.get(&name), ctx.local.lib.get(&name)) {
                 (Some((typ, id)), _) => Ok((typ.clone(), IR::Variable(id.to_string()))),
                 (_, Some(typ)) if !ctx.extrn.contains(&name) => Ok((typ.clone(), IR::Null)),
