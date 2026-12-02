@@ -23,5 +23,5 @@ let _ = (
 ) in
 let y = plus(x) in
 
-let puts = print
+let puts = print in
 puts(y)
