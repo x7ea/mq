@@ -66,7 +66,9 @@ impl Expr {
                     *typ,
                     IR::Call(
                         Box::new(func_ir),
-                        args.iter().map(|x| x.infer(ctx)).collect()?,
+                        args.iter()
+                            .map(|x| x.infer(ctx).map(|(t, x)| (t.to_basic(), x)))
+                            .collect::<Result<_, _>>()?,
                     ),
                 )),
                 _ => Err(CompileError::Invalid),
