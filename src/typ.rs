@@ -29,19 +29,25 @@ impl Expr {
         macro_rules! remap {
             ($value: expr, $lambda: expr) => {{ $value.iter().map($lambda).collect::<Result<_, _>>()? }};
         }
+        macro_rules! operator {
+            ($op: ident, $lhs: expr, $rhs: expr) => {
+                match ($lhs.infer(ctx)?, $rhs.infer(ctx)?) {
+                    ((typ @ Type::Integer, ir_n), (Type::Integer, ir_m))
+                    | ((typ @ Type::Float, ir_n), (Type::Float, ir_m)) => Ok((
+                        typ.clone(),
+                        IR::$op(typ.to_basic(), Box::new(ir_n), Box::new(ir_m)),
+                    )),
+                    ((n, _), (m, _)) if n != m => Err(CompileError::Type(n, m)),
+                    _ => Err(CompileError::Invalid),
+                }
+            };
+        }
         match self.clone() {
             Expr::Integer(i) => Ok((Type::Integer, IR::Integer(i))),
             Expr::Float(i) => Ok((Type::Float, IR::Float(i))),
             Expr::String(i) => Ok((Type::String, IR::String(i))),
-            Expr::Add(lhs, rhs) => match (lhs.infer(ctx)?, rhs.infer(ctx)?) {
-                ((typ @ Type::Integer, ir_n), (Type::Integer, ir_m))
-                | ((typ @ Type::Float, ir_n), (Type::Float, ir_m)) => Ok((
-                    typ.clone(),
-                    IR::Add(typ.to_basic(), Box::new(ir_n), Box::new(ir_m)),
-                )),
-                ((n, _), (m, _)) if n != m => Err(CompileError::Type(n, m)),
-                _ => Err(CompileError::Invalid),
-            },
+            Expr::Add(lhs, rhs) => operator!(Add, lhs, rhs),
+            Expr::Eql(lhs, rhs) => operator!(Eql, lhs, rhs),
             Expr::Variable(name) => match (ctx.local.scope.get(&name), ctx.local.lib.get(&name)) {
                 (Some((typ, id)), _) => Ok((typ.clone(), IR::Variable(id.to_string()))),
                 (_, Some(typ)) if !ctx.extrn.contains(&name) => Ok((typ.clone(), IR::Null)),
