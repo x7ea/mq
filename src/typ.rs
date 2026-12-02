@@ -111,11 +111,20 @@ impl Expr {
                             }
                             body.infer(ctx)?
                         })?;
+                        let name = format!("{name}_{mangle}");
                         FrameBuilder::default()
-                            .name(format!("{name}_{mangle}"))
+                            .name(name.clone())
                             .argc(args.len())
                             .body(func_ir);
-                        todo!()
+                        Ok((
+                            typ,
+                            IR::Call(
+                                Box::new(IR::Variable(name)),
+                                args.iter()
+                                    .map(|(t, x)| (t.to_basic(), x.clone()))
+                                    .collect(),
+                            ),
+                        ))
                     }
                     _ => Err(CompileError::Invalid),
                 }
