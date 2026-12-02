@@ -73,7 +73,7 @@ impl Expr {
                     });
                     ctx.lib.insert(name.clone(), Type::Lambda(name.clone()));
                     ctx.lambda
-                        .insert(name, (args.collect::<Result<_, _>>()?, *value));
+                        .insert((name, args.collect::<Result<_, _>>()?), *value);
                     expr.infer(ctx)?
                 }),
                 Expr::String(name) => transaction!(ctx.lib, {
@@ -92,7 +92,11 @@ impl Expr {
                     .collect::<Result<_, _>>()?;
                 match func.infer(ctx)? {
                     (Type::Extern(typ), func_ir) => Ok((*typ, IR::Call(Box::new(func_ir), args))),
-                    (Type::Lambda, func_ir) => {}
+                    (Type::Lambda(name), func_ir) => {
+                        let (params, body) = ctx.lambda[&name].clone();
+
+                        todo!()
+                    }
                     _ => Err(CompileError::Invalid),
                 }
             }
