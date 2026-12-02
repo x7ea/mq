@@ -48,7 +48,7 @@ pub enum IR {
     Local(String, Box<IR>),
     Read(Type, Box<IR>),
     Write(Type, Box<IR>, Box<IR>),
-    Call(Box<IR>, Vec<(IR, Type)>),
+    Call(Box<IR>, Vec<(Type, IR)>),
     Block(Vec<IR>),
     #[default]
     Null,
@@ -219,7 +219,7 @@ impl IR {
             IR::Write(typ @ Type::Float, n, m) => spill!(typ, m, n) + "\tmovsd [r10], xmm0\n",
             IR::Call(func, args) => {
                 let mut push = String::new();
-                for (arg, typ) in args.iter().rev() {
+                for (typ, arg) in args.iter().rev() {
                     push += &arg.emit(ctx);
                     push += &match typ {
                         Type::Integer => String::from("\tpush rax\n"),
@@ -228,7 +228,7 @@ impl IR {
                 }
                 let mut mov = String::new();
                 let (mut idx, mut xmm) = (0, 0);
-                for (_, typ) in args.iter() {
+                for (typ, _) in args.iter() {
                     match typ {
                         Type::Float if xmm < 8 => mov += &fpop!(format!("xmm{xmm}")),
                         Type::Integer if idx < 6 => mov += &format!("\tpop {}\n", ABI[idx]),
