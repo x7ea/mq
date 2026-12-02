@@ -1,4 +1,4 @@
-use crate::{IR::Variable, *};
+use crate::*;
 
 impl Expr {
     pub fn compile(&self) -> Result<String, CompileError> {
