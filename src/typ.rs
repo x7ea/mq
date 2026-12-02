@@ -164,6 +164,7 @@ impl Expr {
                 }
             }
             Expr::Type(typ) => Ok((typ, IR::Null)),
+            _ => Err(CompileError::Invalid),
         }
     }
 }
