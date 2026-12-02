@@ -56,6 +56,12 @@ impl Expr {
                     _ => Err(CompileError::Invalid),
                 }
             }
+            Expr::Dict(value) => {
+                let dict: Vec<(String, (Type, IR))> =
+                    remap!(value, |(k, v)| Ok((k.to_owned(), v.infer(ctx)?)));
+                let layout = count!(dict, |(_, (k, (v, _)))| (k.to_string(), v.to_owned()));
+                Ok((Type::Dict(layout), todo!()))
+            }
             Expr::Variable(name) => match (ctx.local.scope.get(&name), ctx.local.lib.get(&name)) {
                 (Some((typ, id)), _) => Ok((typ.clone(), IR::Variable(id.to_string()))),
                 (_, Some(typ)) if !ctx.extrn.contains(&name) => Ok((typ.clone(), IR::Null)),
@@ -228,7 +234,7 @@ macro_rules! map {
 }
 #[macro_export]
 macro_rules! remap {
-    ($value: expr, $lambda: expr) => {{ $value.iter().map($lambda).collect::<Result<_, _>>()? }};
+    ($value: expr, $lambda: expr) => {{ $value.iter().map($lambda).collect::<Result<Vec<_>, _>>()? }};
 }
 #[macro_export]
 macro_rules! filter {
