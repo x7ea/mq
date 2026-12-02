@@ -131,7 +131,10 @@ impl Expr {
                             let mangle: String = map!(args, |(t, _)| format!("_{t:?}")).concat();
                             let (name, emit) = (format!("{name}{mangle}"), ctx.emitted.clone());
                             let codegen = || {
-                                ctx.emitted.insert(name.clone(), Type::Any);
+                                if name == ctx.focus {
+                                    ctx.emitted.insert(name.clone(), Type::Any);
+                                }
+                                ctx.focus = name.clone();
                                 let ((typ, func_ir), scope) = transaction!(ctx.local, {
                                     (ctx.local.scope.clear(), ctx.local.mangle.clear());
                                     for (id, (param, (typ, _))) in
