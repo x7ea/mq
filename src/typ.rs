@@ -87,18 +87,26 @@ impl Expr {
                 _ => Err(CompileError::Invalid),
             },
             Expr::Apply(func, args) => {
-                let args: Vec<(BasicType, IR)> = args
+                let args: Vec<(Type, IR)> = args
                     .iter()
-                    .map(|x| x.infer(ctx).map(|(t, x)| (t.to_basic(), x)))
+                    .map(|x| x.infer(ctx))
                     .collect::<Result<_, _>>()?;
                 match func.infer(ctx)? {
-                    (Type::Extern(typ), func_ir) => Ok((*typ, IR::Call(Box::new(func_ir), args))),
+                    (Type::Extern(typ), func_ir) => Ok((
+                        *typ,
+                        IR::Call(
+                            Box::new(func_ir),
+                            args.iter()
+                                .map(|(t, x)| (t.to_basic(), x.clone()))
+                                .collect(),
+                        ),
+                    )),
                     (Type::Lambda(name), func_ir) => {
                         let (params, body) = ctx.lambda[&(name.clone(), args.len())].clone();
                         let mangle: String = args.iter().map(|(t, _)| format!("{t:?}")).collect();
                         let a = transaction!(ctx.local, {
-                            for param in params {
-                                param.mangle;
+                            for (id, (param, (typ, _))) in params.iter().zip(args).enumerate() {
+                                ctx.local.scope.insert(param.clone(), (typ, id));
                             }
                         });
                         FrameBuilder::default()
