@@ -39,7 +39,7 @@ fn test() {
         .argc(1)
         .var(indexmap! {
             String::from("x") => BasicType::Float,
-            String::from ("y") => BasicType::Float,
+            String::from("y") => BasicType::Float,
         })
         .body(IR::Block(vec![
             IR::Local("y".to_string(), Box::new(IR::Float(0.1))),
