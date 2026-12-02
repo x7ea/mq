@@ -1,3 +1,5 @@
+use std::vec;
+
 use crate::*;
 
 impl Expr {
@@ -14,11 +16,19 @@ impl Expr {
             .extrn(vec![String::from("printf")])
             .build()
             .unwrap();
-
         Ok(asm.emit())
     }
 
     pub fn infer(&self, ctx: &mut Context) -> Result<(Type, IR), CompileError> {
+        macro_rules! count {
+            ($value: expr, $lambda: expr) => {{ $value.iter().enumerate().map($lambda).collect() }};
+        }
+        macro_rules! map {
+            ($value: expr, $lambda: expr) => {{ $value.iter().map($lambda).collect::<Vec<_>>() }};
+        }
+        macro_rules! remap {
+            ($value: expr, $lambda: expr) => {{ $value.iter().map($lambda).collect::<Result<_, _>>()? }};
+        }
         match self.clone() {
             Expr::Integer(i) => Ok((Type::Integer, IR::Integer(i))),
             Expr::Float(i) => Ok((Type::Float, IR::Float(i))),
@@ -80,14 +90,8 @@ impl Expr {
                 _ => Err(CompileError::Invalid),
             },
             Expr::Apply(func, args) => {
-                let args: Vec<(Type, IR)> = args
-                    .iter()
-                    .map(|x| x.infer(ctx))
-                    .collect::<Result<_, _>>()?;
-                let args_ir = args
-                    .iter()
-                    .map(|(t, x)| (t.to_basic(), x.clone()))
-                    .collect();
+                let args: Vec<(Type, IR)> = remap!(args, |x| x.infer(ctx));
+                let args_ir = map!(args, |(t, x)| (t.to_basic(), x.clone()));
                 match func.infer(ctx)? {
                     (Type::Extern(typ), func_ir) => {
                         Ok((*typ, IR::Call(Box::new(func_ir), args_ir)))
@@ -98,10 +102,8 @@ impl Expr {
                             return Err(CompileError::Undefined(name));
                         };
                         let compile = |(params, body): &(Vec<String>, Expr)| {
-                            let mangle: String =
-                                args.iter().map(|(t, _)| format!("_{t:?}")).collect();
+                            let mangle: String = map!(args, |(t, _)| format!("_{t:?}")).concat();
                             let (name, emit) = (format!("{name}{mangle}"), ctx.emit.clone());
-
                             let codegen = || {
                                 let ((typ, func_ir), scope) = transaction!(ctx.local, {
                                     ctx.local.scope.clear();
@@ -113,9 +115,8 @@ impl Expr {
                                         ctx.local.mangle.push(typ.clone());
                                     }
                                     let ret = body.infer(ctx)?;
-                                    let scope = ctx.local.mangle.iter().enumerate();
-                                    let scope = scope.map(|(i, x)| (i.to_string(), x.to_basic()));
-                                    (ret, scope.collect())
+                                    let ls = |(i, x): (usize, &Type)| (i.to_string(), x.to_basic());
+                                    (ret, count!(ctx.local.mangle, ls))
                                 })?;
                                 let func = FrameBuilder::default()
                                     .name(name.clone())
