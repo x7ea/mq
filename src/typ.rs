@@ -27,7 +27,7 @@ impl Expr {
             Expr::Integer(i) => Ok((Type::Integer, IR::Integer(i))),
             Expr::Add(lhs, rhs) => match (lhs.infer(ctx)?, rhs.infer(ctx)?) {
                 ((typ @ Type::Integer, ir_n), (Type::Integer, ir_m)) => {
-                    Ok((typ, IR::Add(typ.to_basic(), Box::new(ir_m), Box::new(ir_m))))
+                    Ok((typ, IR::Add(typ.to_basic(), Box::new(ir_n), Box::new(ir_m))))
                 }
                 _ => Err(CompileError::Invalid),
             },
