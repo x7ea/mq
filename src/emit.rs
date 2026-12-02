@@ -189,7 +189,7 @@ impl IR {
                     .replace("\\r", "\", 13, \"")
                     .replace("\\\"", "\", 34, \"")
                     .replace("\"\", ", "");
-                let name = format!("String{}", label!());
+                let name = format!("Str{}", label!());
                 ctx.data += &format!("\t{name} db {val}\n");
                 format!("\tmov {rax}, {name}\n")
             }
