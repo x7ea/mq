@@ -73,6 +73,7 @@ impl Expr {
                     _ => Err(CompileError::Invalid),
                 }
             }
+            Expr::Type(typ) => Ok((typ, IR::Null)),
         }
     }
 }
