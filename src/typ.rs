@@ -25,7 +25,8 @@ impl Expr {
     pub fn infer(&self, ctx: &mut Context) -> Result<(Type, IR), CompileError> {
         match self.clone() {
             Expr::Integer(i) => Ok((Type::Integer, IR::Integer(i))),
-            Expr::Float(i) => Ok((Type::Integer, IR::Float(i))),
+            Expr::Float(i) => Ok((Type::Float, IR::Float(i))),
+            Expr::String(i) => Ok((Type::String, IR::String(i))),
             Expr::Add(lhs, rhs) => match (lhs.infer(ctx)?, rhs.infer(ctx)?) {
                 ((typ @ Type::Integer, ir_n), (Type::Integer, ir_m))
                 | ((typ @ Type::Float, ir_n), (Type::Float, ir_m)) => Ok((
