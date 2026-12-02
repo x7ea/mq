@@ -123,14 +123,14 @@ impl Expr {
                         };
                         let compile = |(params, body): &(Vec<String>, Expr)| {
                             let mangle: String = map!(args, |(t, _)| format!("_{t:?}")).concat();
-                            let (name, emit) = (format!("{name}{mangle}"), ctx.emitted.clone());
+                            let (name, emit) = (format!("{name}{mangle}"), ctx.used.clone());
                             let ir = IR::Call(ptr!(IR::Variable(name.clone())), args_ir.clone());
                             if let Some(typ) = emit.get(&name) {
                                 return Ok((typ.clone(), ir));
                             }
                             transaction!(ctx.focus, {
                                 if name == ctx.focus {
-                                    ctx.emitted.insert(name.clone(), Type::Any);
+                                    ctx.used.insert(name.clone(), Type::Any);
                                 }
                                 ctx.focus = name.clone();
                                 let ((typ, func_ir), scope) = transaction!(ctx.local, {
@@ -155,7 +155,7 @@ impl Expr {
                                     .build()
                                     .unwrap();
                                 ctx.frame.push(func);
-                                ctx.emitted.insert(name.clone(), typ.clone());
+                                ctx.used.insert(name.clone(), typ.clone());
                                 (typ, ir)
                             })
                         };
