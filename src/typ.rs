@@ -11,7 +11,7 @@ impl Expr {
         let asm = AssemblyBuilder::default()
             .abi(abi.clone())
             .define(ctx.frame.clone())
-            .extrn(vec![String::from("printf")])
+            .extrn(ctx.extrn.clone().into_iter().collect())
             .build()
             .unwrap();
         Ok(asm.emit())
