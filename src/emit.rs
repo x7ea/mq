@@ -174,9 +174,9 @@ impl IR {
         }
 
         match self {
-            IR::Integer(0) => String::from("\txor rax, rax\n"),
-            IR::Integer(value) => format!("\tmov rax, {value}\n"),
-            IR::Float(0.0) => String::from("\tpxor xmm0, xmm0\n"),
+            IR::Integer(0) => format!("\txor {rax}, {rax}\n"),
+            IR::Integer(value) => format!("\tmov {rax}, {value}\n"),
+            IR::Float(0.0) => format!("\tpxor {xmm0}, {xmm0}\n"),
             IR::Float(value) => {
                 let name = format!("Float{}", label!());
                 ctx.data += &format!("\t{name} dq {value:?}\n");
