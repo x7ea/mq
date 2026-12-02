@@ -1,6 +1,6 @@
 let "printf" = Int in
 
-let print(x) = printf("x = %g\n", x) in
+let print(x) = printf("x = %lf\n", x) in
 let print(x, y) = printf("x = %ld, y = %ld\n", x, y) in
 
 let add(n, m) = n + m in
@@ -11,8 +11,7 @@ let _ = print(x) in
 
 let x = 5 in
 let y = (
-    let x = 6.3 in
-    let _ = print(x) in
-    inc(x)
+    let z = 6.3 in
+    print(inc(z))
 ) in
-print(x, y)
+print(3,x)
