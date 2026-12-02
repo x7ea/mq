@@ -9,7 +9,7 @@ use derive_builder::Builder;
 use env_logger;
 use indexmap::IndexMap;
 use serde::Deserialize;
-use std::io::{Read, Write, stdin, stdout};
+use std::{fs::File, io::Write, path::PathBuf};
 
 #[derive(Clone, Debug)]
 pub enum Expr {
@@ -65,19 +65,18 @@ pub enum ParseError {
 #[derive(Parser, Debug)]
 #[command(version, about, long_about = None)]
 struct Args {
-    /// 処理対象のファイル名（位置引数）
     name: String,
-
-    /// 繰り返し回数（--count / -c）
-    #[arg(short, long, default_value_t = 1)]
-    count: u8,
-
-    /// 詳細ログを表示（--verbose / -v）
     #[arg(short, long)]
-    verbose: bool,
+    abi: String,
 }
 fn main() {
     env_logger::init();
+    let args = Args::parse();
+    use std::fs::read_to_string;
+    let Ok(src) = read_to_string(args.name.clone()) else {
+        eprintln!("undefined file: {}", args.name);
+        return;
+    };
     macro_rules! ok {
         ($val: expr) => {
             match $val {
@@ -86,11 +85,11 @@ fn main() {
             }
         };
     }
-    let src = {
-        let mut buffer = String::new();
-        ok!(stdin().read_to_string(&mut buffer));
-        buffer.trim().to_owned()
-    };
     let asm = ok!(ok!(Expr::parse(&src)).compile());
-    ok!(stdout().write_all(asm.as_bytes()));
+    let mut path = PathBuf::from(&args.name);
+    path.set_extension(".asm");
+    File::create(path)
+        .unwrap()
+        .write_all(asm.as_bytes())
+        .unwrap();
 }
