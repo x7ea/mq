@@ -166,8 +166,8 @@ impl Expr {
                                     let ret = body.infer(ctx)?;
                                     let into: fn((usize, &Type)) -> (String, BasicType) =
                                         |(i, typ)| (i.to_string(), typ.to_basic());
-                                    let ls = count!(ctx.local.mangle, into);
-                                    (ret.clone(), ls)
+                                    let mut scope = count!(ctx.local.mangle, into);
+                                    (ret.clone(), scope)
                                 })?;
                                 let func = FrameBuilder::default()
                                     .name(name.clone())
