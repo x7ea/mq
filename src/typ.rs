@@ -56,46 +56,6 @@ impl Expr {
                     _ => Err(CompileError::Invalid),
                 }
             }
-            Expr::Dict(value) => {
-                let dict: Vec<(String, (Type, IR))> =
-                    remap!(value, |(k, v)| Ok((k.to_owned(), v.infer(ctx)?)));
-                let layout: IndexMap<String, Type> =
-                    count!(dict, |(_, (k, (v, _)))| (k.to_string(), v.to_owned()));
-
-                let id = ctx.local.mangle.len();
-                ctx.local.mangle.push(Type::Dict(layout.clone()));
-
-                let size = vec![
-                    (BasicType::Integer, IR::Integer(dict.len() as i64)),
-                    (BasicType::Integer, IR::Integer(8)),
-                ];
-                let call = ptr!(IR::Call(ptr!(IR::Variable(String::from("calloc"))), size));
-                let init = IR::Local(id.to_string(), call);
-                let ir: Vec<IR> = count!(dict, |(offset, (_, (typ, val)))| {
-                    let addr = ptr!(IR::Add(
-                        typ.to_basic(),
-                        ptr!(IR::Variable(id.to_string())),
-                        ptr!(IR::Integer(offset as i64 * 8))
-                    ));
-                    IR::Write(typ.to_basic(), addr, ptr!(val.clone()))
-                });
-                Ok((Type::Dict(layout), IR::Block([vec![init], ir].concat())))
-            }
-            Expr::Member(value, key) => match value.infer(ctx)? {
-                (Type::Dict(layout), value_ir) => match layout.get_index_of(&key) {
-                    Some(offset) => {
-                        let typ = layout[&key].clone();
-                        let addr = ptr!(IR::Add(
-                            typ.to_basic(),
-                            ptr!(value_ir),
-                            ptr!(IR::Integer(offset as i64 * 8))
-                        ));
-                        Ok((typ.clone(), IR::Read(typ.to_basic(), addr)))
-                    }
-                    None => Err(CompileError::Undefined(key)),
-                },
-                (typ, _) => Err(CompileError::Type(Type::Dict(IndexMap::new()), typ)),
-            },
             Expr::Variable(name) => match (ctx.local.scope.get(&name), ctx.local.lib.get(&name)) {
                 (Some((typ, id)), _) => Ok((typ.clone(), IR::Variable(id.to_string()))),
                 (_, Some(typ)) if !ctx.extrn.contains(&name) => Ok((typ.clone(), IR::Null)),
@@ -208,6 +168,46 @@ impl Expr {
                     _ => unreachable!(),
                 }
             }
+            Expr::Dict(value) => {
+                let dict: Vec<(String, (Type, IR))> =
+                    remap!(value, |(k, v)| Ok((k.to_owned(), v.infer(ctx)?)));
+                let layout: IndexMap<String, Type> =
+                    count!(dict, |(_, (k, (v, _)))| (k.to_string(), v.to_owned()));
+
+                let id = ctx.local.mangle.len();
+                ctx.local.mangle.push(Type::Dict(layout.clone()));
+
+                let size = vec![
+                    (BasicType::Integer, IR::Integer(dict.len() as i64)),
+                    (BasicType::Integer, IR::Integer(8)),
+                ];
+                let call = ptr!(IR::Call(ptr!(IR::Variable(String::from("calloc"))), size));
+                let init = IR::Local(id.to_string(), call);
+                let ir: Vec<IR> = count!(dict, |(offset, (_, (typ, val)))| {
+                    let addr = ptr!(IR::Add(
+                        typ.to_basic(),
+                        ptr!(IR::Variable(id.to_string())),
+                        ptr!(IR::Integer(offset as i64 * 8))
+                    ));
+                    IR::Write(typ.to_basic(), addr, ptr!(val.clone()))
+                });
+                Ok((Type::Dict(layout), IR::Block([vec![init], ir].concat())))
+            }
+            Expr::Member(value, key) => match value.infer(ctx)? {
+                (Type::Dict(layout), value_ir) => match layout.get_index_of(&key) {
+                    Some(offset) => {
+                        let typ = layout[&key].clone();
+                        let addr = ptr!(IR::Add(
+                            typ.to_basic(),
+                            ptr!(value_ir),
+                            ptr!(IR::Integer(offset as i64 * 8))
+                        ));
+                        Ok((typ.clone(), IR::Read(typ.to_basic(), addr)))
+                    }
+                    None => Err(CompileError::Undefined(key)),
+                },
+                (typ, _) => Err(CompileError::Type(Type::Dict(IndexMap::new()), typ)),
+            },
             Expr::Type(typ) => Ok((typ, IR::Null)),
             _ => Err(CompileError::Invalid),
         }
