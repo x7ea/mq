@@ -88,7 +88,6 @@ impl Expr {
                 }
                 (Expr::Variable(name), value) => transaction!(ctx.local.scope, {
                     let (typ, value_ir) = value.infer(ctx)?;
-
                     if name.starts_with("_") {
                         let (ret, expr_ir) = expr.infer(ctx)?;
                         return Ok((ret, IR::Block(vec![value_ir, expr_ir])));
@@ -96,7 +95,6 @@ impl Expr {
                     let id = ctx.local.mangle.len();
                     ctx.local.mangle.push(typ.clone());
                     ctx.local.scope.insert(name.clone(), (typ, id));
-
                     let (ret, expr_ir) = expr.infer(ctx)?;
                     let bind_ir = IR::Local(id.to_string(), ptr!(value_ir));
                     (ret, IR::Block(vec![bind_ir, expr_ir]))
