@@ -202,7 +202,9 @@ impl IR {
             IR::Add(typ @ Type::Integer, n, m) => op!("add", typ, n, m),
             IR::Sub(typ @ Type::Integer, n, m) => op!("sub", typ, n, m),
             IR::Mul(typ @ Type::Integer, n, m) => op!("imul", typ, n, m),
-            IR::Div(typ @ _, n, m) => spill!(typ, n, m) + "\tmov rsi, {rdx}\n\tcqo\n\tidiv rsi\n",
+            IR::Div(typ, n, m) => {
+                spill!(typ, n, m) + &format!("\tmov rsi, {rdx}\n\tcqo\n\tidiv rsi\n")
+            }
             IR::Eql(typ, n, m) => cmp!("e", typ, n, m),
             IR::Neq(typ, n, m) => cmp!("ne", typ, n, m),
             IR::Les(typ, lhs, rhs) => cmp!("l", typ, lhs, rhs),
@@ -211,7 +213,7 @@ impl IR {
             IR::Geq(typ, lhs, rhs) => cmp!("ge", typ, lhs, rhs),
             IR::If(cond, then, None) => {
                 let (l1, cond, then) = (label!(), cond.emit(ctx), then.emit(ctx));
-                format!("{cond}\tcmp rax, 0\n\tje {l1}\n{then}{l1}:\n")
+                format!("{cond}\tcmp {rax}, 0\n\tje {l1}\n{then}{l1}:\n")
             }
             IR::If(cond, then, Some(els)) => {
                 let (l1, l2) = (label!(), label!());
