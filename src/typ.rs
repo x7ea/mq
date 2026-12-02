@@ -126,10 +126,10 @@ impl Expr {
                             return Err(CompileError::Undefined(name));
                         };
                         let compile = |(params, body): &(Vec<String>, Expr)| {
-                            ctx.emit.insert(name.clone(), Type::Any);
                             let mangle: String = map!(args, |(t, _)| format!("_{t:?}")).concat();
                             let (name, emit) = (format!("{name}{mangle}"), ctx.emit.clone());
                             let codegen = || {
+                                ctx.emit.insert(name.clone(), Type::Any);
                                 let ((typ, func_ir), scope) = transaction!(ctx.local, {
                                     (ctx.local.scope.clear(), ctx.local.mangle.clear());
                                     for (id, (param, (typ, _))) in
@@ -161,7 +161,7 @@ impl Expr {
                         let failed: Vec<_> = tried.iter().filter(|x| x.is_err()).collect();
                         unify.first().map_or_else(|| failed[0], |v| v).clone()
                     }
-                    _ => Err(CompileError::Invalid),
+                    _ => unreachable!(),
                 }
             }
             Expr::Type(typ) => Ok((typ, IR::Null)),
