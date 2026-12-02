@@ -7,7 +7,8 @@ pub use emit::{Assembly, AssemblyBuilder, Frame, FrameBuilder, IR, Type as Basic
 pub use derive_builder::Builder;
 pub use env_logger;
 pub use indexmap::{IndexMap, IndexSet, indexmap};
-use serde::Deserialize;
+pub use serde::Deserialize;
+pub use std::io::{Read, Write, stdin, stdout};
 
 #[derive(Clone, Debug)]
 pub enum Expr {
@@ -42,7 +43,19 @@ pub enum ParseError {
 }
 
 fn main() {
-    env_logger::init();
-    let ast = Expr::parse(include_str!("../app/hello.pom")).unwrap();
-    println!("{}", ast.compile().unwrap());
+    macro_rules! ok {
+        ($val: expr) => {
+            match $val {
+                Ok(val) => val.clone(),
+                Err(err) => panic!("Error! {err:?}"),
+            }
+        };
+    }
+    let src = {
+        let mut buffer = String::new();
+        ok!(stdin().read_to_string(&mut buffer));
+        buffer.trim().to_owned()
+    };
+    let asm = ok!(ok!(Expr::parse(&src)).compile());
+    ok!(stdout().write_all(asm.as_bytes()));
 }
