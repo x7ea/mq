@@ -37,7 +37,7 @@ pub struct LocalContext {
     mangle: Vec<Type>,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum Type {
     Integer,
     Float,
@@ -50,6 +50,7 @@ pub enum Type {
 pub enum CompileError {
     Undefined(String),
     Duplicate(String),
+    Type(Type, Type),
     Invalid,
 }
 
