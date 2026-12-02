@@ -1,0 +1,6 @@
+let "printf" = None in
+let "calloc" = None in
+
+let print(x) = (let x = Str in printf("%s\n", x)) in
+let print(x) = (let x = Int in printf("%ld\n", x)) in
+let print(x) = (let x = Float in printf("%g\n", x)) in
