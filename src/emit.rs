@@ -142,7 +142,10 @@ impl IR {
             ($typ: expr, $n: expr, $m: expr) => {{
                 let (n, m) = ($n.emit(ctx), $m.emit(ctx));
                 match $typ {
-                    Type::Integer => format!("{n}\tpush rax\n{m}\tmov r10, rax\n\tpop rax\n"),
+                    Type::Integer => {
+                        let (ret, sub) = (ctx.abi.reg.ret.clone(), ctx.abi.reg.sub.clone());
+                        format!("{n}\tpush {ret}\n{m}\tmov {sub}, {ret}\n\tpop {ret}\n")
+                    }
                     Type::Float => {
                         let (ret, sub) = (ctx.abi.xmm.ret.clone(), ctx.abi.xmm.sub.clone());
                         let (push, pop) = (fpush!(ret), fpop!(ret));
