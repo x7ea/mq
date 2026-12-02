@@ -27,22 +27,16 @@ impl Expr {
         macro_rules! remap {
             ($value: expr, $lambda: expr) => {{ $value.iter().map($lambda).collect::<Result<_, _>>()? }};
         }
-        macro_rules! cmp {
-            ($n: expr, $m: expr) => {
-                match ($n, $m) {
-                    (Type::Any, typ) | (typ, Type::Any) => typ,
-                    (n, m) if n == m => n,
-                }
-            };
-        }
         macro_rules! operator {
             ($op: ident, $ret: expr, $lhs: expr, $rhs: expr) => {
                 match ($lhs.infer(ctx)?, $rhs.infer(ctx)?) {
-                    ((n, ir_n), (m, ir_m)) | ((n, ir_n), (m, ir_m)) if n != m => Ok((
-                        $ret.unwrap_or(typ.clone()),
-                        IR::$op(typ.to_basic(), Box::new(ir_n), Box::new(ir_m)),
-                    )),
-                    ((n, _), (m, _)) => Err(CompileError::Type(n, m)),
+                    ((n, ir_n), (m, ir_m)) => match n.unify(&m) {
+                        Some(typ) => Ok((
+                            $ret.unwrap_or(typ.clone()),
+                            IR::$op(typ.to_basic(), Box::new(ir_n), Box::new(ir_m)),
+                        )),
+                        None => Err(CompileError::Type(n, m)),
+                    },
                 }
             };
         }
