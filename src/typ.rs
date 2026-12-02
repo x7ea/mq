@@ -235,7 +235,7 @@ impl Display for Type {
     fn fmt(&self, f: &mut Formatter<'_>) -> DisplayResult {
         match self {
             Type::Dict(layout) => {
-                let typ = map!(layout, |(_, x)| format!("_{x}"));
+                let typ = map!(layout, |(_, x)| format!("{x}"));
                 write!(f, "Dict{}", typ.concat())
             }
             Type::Extern(typ) => write!(f, "Extern_{typ}"),
