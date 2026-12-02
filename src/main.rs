@@ -25,6 +25,7 @@ pub enum Expr {
 #[derive(Clone, Debug, Default)]
 pub struct Context {
     local: LocalContext,
+    emit: IndexMap<String, Type>,
     lambda: IndexMap<(String, usize), (Vec<String>, Expr)>,
     frame: Vec<Frame>,
 }
