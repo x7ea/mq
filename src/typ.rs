@@ -4,7 +4,7 @@ impl Expr {
     pub fn compile(&self) -> Result<String, CompileError> {
         let ctx = &mut Context::default();
         let (_, ir) = self.infer(ctx)?;
-        let scope = ctx.mangle.iter().enumerate();
+        let scope = ctx.local.mangle.iter().enumerate();
         let frame = FrameBuilder::default()
             .name(String::from("main"))
             .argc(0)
@@ -44,24 +44,24 @@ impl Expr {
                 )),
                 _ => Err(CompileError::Invalid),
             },
-            Expr::Variable(name) => match (ctx.scope.get(&name), ctx.lib.get(&name)) {
+            Expr::Variable(name) => match (ctx.local.scope.get(&name), ctx.local.lib.get(&name)) {
                 (Some((typ, id)), _) => Ok((typ.clone(), IR::Variable(id.to_string()))),
                 (_, Some(typ)) => Ok((typ.clone(), IR::Variable(name))),
                 (None, None) => Err(CompileError::Undefined(name.clone())),
             },
             Expr::Bind(name, value, expr) => match *name {
-                Expr::Variable(name) => transaction!(ctx.scope, {
+                Expr::Variable(name) => transaction!(ctx.local, {
                     let (typ, value_ir) = value.infer(ctx)?;
 
-                    let id = ctx.mangle.len();
-                    ctx.mangle.push(typ.clone());
-                    ctx.scope.insert(name.clone(), (typ, id));
+                    let id = ctx.local.mangle.len();
+                    ctx.local.mangle.push(typ.clone());
+                    ctx.local.scope.insert(name.clone(), (typ, id));
 
                     let (ret, expr_ir) = expr.infer(ctx)?;
                     let bind_ir = IR::Local(id.to_string(), Box::new(value_ir));
                     (ret, IR::Block(vec![bind_ir, expr_ir]))
                 }),
-                Expr::Apply(name, args) => transaction!(ctx.lib, {
+                Expr::Apply(name, args) => transaction!(ctx.local, {
                     let Expr::Variable(name) = *name else {
                         return Err(CompileError::Invalid);
                     };
@@ -72,11 +72,12 @@ impl Expr {
                         Ok(arg.to_owned())
                     });
                     let args: Vec<String> = args.collect::<Result<_, _>>()?;
-                    ctx.lib.insert(name.clone(), Type::Lambda(name.clone()));
-                    ctx.lambda.insert((name, args.len()), (args, *value));
+                    ctx.lambda
+                        .insert((name.clone(), args.len()), (args, *value));
+                    ctx.local.lib.insert(name, Type::Lambda(name.clone()));
                     expr.infer(ctx)?
                 }),
-                Expr::String(name) => transaction!(ctx.lib, {
+                Expr::String(name) => transaction!(ctx.local, {
                     let Expr::Type(typ) = *value else {
                         return Err(CompileError::Invalid);
                     };
@@ -95,7 +96,7 @@ impl Expr {
                     (Type::Lambda(name), func_ir) => {
                         let (params, body) = ctx.lambda[&(name.clone(), args.len())].clone();
                         let mangle: String = args.iter().map(|(t, _)| format!("{t:?}")).collect();
-                        let a = transaction!(ctx.mangle, ctx.lib, ctx.scope, => {
+                        let a = transaction!(ctx.local, {
                             for param in params {
                                 param.mangle
                             }
