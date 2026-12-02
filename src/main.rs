@@ -14,6 +14,7 @@ pub use std::io::{Read, Write, stdin, stdout};
 pub enum Expr {
     Integer(i64),
     Float(f64),
+    String(String),
     Variable(String),
     Apply(Box<Expr>, Vec<Expr>),
     Add(Box<Expr>, Box<Expr>),
