@@ -185,7 +185,7 @@ impl Expr {
                 let init = IR::Local(id.to_string(), call);
                 let ir: Vec<IR> = count!(dict, |(offset, (_, (typ, val)))| {
                     let addr = ptr!(IR::Add(
-                        typ.to_basic(),
+                        BasicType::Integer,
                         ptr!(IR::Variable(id.to_string())),
                         ptr!(IR::Integer(offset as i64 * 8))
                     ));
@@ -198,7 +198,7 @@ impl Expr {
                     Some(offset) => {
                         let typ = layout[&key].clone();
                         let addr = ptr!(IR::Add(
-                            typ.to_basic(),
+                            BasicType::Integer,
                             ptr!(value_ir),
                             ptr!(IR::Integer(offset as i64 * 8))
                         ));
