@@ -79,7 +79,7 @@ impl Expr {
                 (None, None) => Err(CompileError::Undefined(name.clone())),
             },
             Expr::Bind(name, value, expr) => match (*name, *value) {
-                (value, Expr::Type(bind)) => match value.infer(ctx) {
+                (Expr::Type(bind), value) => match value.infer(ctx) {
                     Ok((typ, _)) if bind != typ => Err(CompileError::Type(bind, typ.clone())),
                     Ok(_) => expr.infer(ctx),
                     err => err,
