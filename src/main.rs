@@ -22,6 +22,7 @@ pub enum Expr {
 
 #[derive(Clone, Debug, Default)]
 pub struct Context {
+    lib: IndexMap<String, Type>,
     scope: IndexMap<String, (Type, usize)>,
     mangle: Vec<Type>,
 }
