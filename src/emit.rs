@@ -146,7 +146,7 @@ impl IR {
                     Type::Float => {
                         let (ret, sub) = (ctx.abi.xmm.ret.clone(), ctx.abi.xmm.sub.clone());
                         let (push, pop) = (fpush!(ret), fpop!(ret));
-                        format!("{n}{push}{m}\tmovsd xmm1, xmm0\n{pop}")
+                        format!("{n}{push}{m}\tmovsd {sub}, {ret}\n{pop}")
                     }
                 }
             }};
