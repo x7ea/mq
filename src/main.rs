@@ -88,7 +88,7 @@ fn test() {
     let main = FrameBuilder::default()
         .name(String::from("main"))
         .argc(0)
-        .body(IR::Block(vec![hello]))
+        .body(IR::Block(vec![hello, add]))
         .var(indexmap! {})
         .build()
         .unwrap();
