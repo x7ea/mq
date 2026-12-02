@@ -1,4 +1,4 @@
-name = "System V AMD64"
+name = "System V ABI"
 architecture = "x86_64"
 stack_alignment = 16
 
