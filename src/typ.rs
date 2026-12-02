@@ -130,8 +130,8 @@ impl Expr {
                         let compile = |(params, body): &(Vec<String>, Expr)| {
                             let mangle: String = map!(args, |(t, _)| format!("_{t:?}")).concat();
                             let (name, emit) = (format!("{name}{mangle}"), ctx.emitted.clone());
-                            let ir =
-                                IR::Call(Box::new(IR::Variable(name.clone())), args_ir.clone());
+                            let func_ptr = Box::new(IR::Variable(name.clone()));
+                            let ir = IR::Call(func_ptr, args_ir.clone());
                             if let Some(typ) = emit.get(&name) {
                                 return Ok((typ.clone(), ir));
                             }
