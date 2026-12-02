@@ -24,9 +24,9 @@ pub struct ABIConfig {
     arch: String,
     #[serde(rename = "stack_alignment")]
     align: usize,
-    #[serde(rename = "register.general")]
+    #[serde(rename = "general")]
     reg: Register,
-    #[serde(rename = "register.float")]
+    #[serde(rename = "float")]
     xmm: Register,
 }
 
