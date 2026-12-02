@@ -7,7 +7,7 @@ pub use emit::{ABIConfig, Assembly, AssemblyBuilder, Frame, FrameBuilder, IR, Ty
 use clap::Parser;
 use derive_builder::Builder;
 use env_logger;
-use indexmap::IndexMap;
+use indexmap::{IndexMap, IndexSet};
 use serde::Deserialize;
 use std::{
     fs::{File, read_to_string},
@@ -29,10 +29,11 @@ pub enum Expr {
 
 #[derive(Clone, Debug, Default)]
 pub struct Context {
+    extrn: IndexSet<String>,
+    frame: Vec<Frame>,
     local: LocalContext,
     emit: IndexMap<String, Type>,
-    lambda: IndexMap<(String, usize), Vec<(Vec<String>, Expr)>>,
-    frame: Vec<Frame>,
+    define: IndexMap<(String, usize), Vec<(Vec<String>, Expr)>>,
 }
 
 #[derive(Clone, Debug, Default)]
