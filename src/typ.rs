@@ -43,9 +43,10 @@ impl Expr {
                 )),
                 _ => Err(CompileError::Invalid),
             },
-            Expr::Variable(name) => match ctx.scope.get(&name) {
-                Some((typ, id)) => Ok((typ.clone(), IR::Variable(id.to_string()))),
-                None => Err(CompileError::Undefined(name.clone())),
+            Expr::Variable(name) => match (ctx.scope.get(&name), ctx.lib.get(&name)) {
+                (Some((typ, id)), _) => Ok((typ.clone(), IR::Variable(id.to_string()))),
+                (_, Some(typ)) => Ok((typ.clone(), IR::Variable(name))),
+                (None, None) => Err(CompileError::Undefined(name.clone())),
             },
             Expr::Bind(name, value, expr) => match *name {
                 Expr::Variable(name) => transaction!(ctx.scope, {
