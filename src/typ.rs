@@ -61,7 +61,7 @@ impl Expr {
                 }),
                 _ => Err(CompileError::Invalid),
             },
-            Expr::Apply(func, args) => match *func.infer(ctx)? {
+            Expr::Apply(func, args) => match func.infer(ctx)? {
                 (Type::Extern(typ), func_ir) => Ok((
                     *typ,
                     IR::Call(func_ir, args.iter().map(|x| x.infer(ctx)).collect()?),
