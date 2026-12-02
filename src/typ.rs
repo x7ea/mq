@@ -73,9 +73,9 @@ impl Expr {
 
                     let signature = (name.clone(), args.len());
                     if let Some(lambda) = ctx.lambda.get_mut(&signature) {
-                        *lambda = vec![(args, *value)];
+                        *lambda = vec![(args, value)];
                     } else {
-                        ctx.lambda.insert(signature, vec![(args, *value)]);
+                        ctx.lambda.insert(signature, vec![(args, value)]);
                     }
                     ctx.local.lib.insert(name.clone(), Type::Lambda(name));
                     expr.infer(ctx)?
