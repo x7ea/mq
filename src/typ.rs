@@ -160,7 +160,6 @@ impl Expr {
                                         .unwrap();
                                     ctx.frame.push(func);
                                     ctx.emitted.insert(name.clone(), typ.clone());
-                                    dbg!(&ctx.emitted);
                                     typ
                                 })
                             };
