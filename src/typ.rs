@@ -1,5 +1,3 @@
-use clap::builder::Str;
-
 use crate::*;
 
 impl Expr {
@@ -132,41 +130,42 @@ impl Expr {
                         let compile = |(params, body): &(Vec<String>, Expr)| {
                             let mangle: String = map!(args, |(t, _)| format!("_{t:?}")).concat();
                             let (name, emit) = (format!("{name}{mangle}"), ctx.emitted.clone());
-                            let codegen = || {
-                                transaction!(ctx.focus, {
-                                    if name == ctx.focus {
-                                        ctx.emitted.insert(name.clone(), Type::Any);
+                            let ir =
+                                IR::Call(Box::new(IR::Variable(name.clone())), args_ir.clone());
+                            if let Some(typ) = emit.get(&name) {
+                                return Ok((typ.clone(), ir));
+                            }
+                            transaction!(ctx.focus, {
+                                if name == ctx.focus {
+                                    ctx.emitted.insert(name.clone(), Type::Any);
+                                }
+                                ctx.focus = name.clone();
+                                let ((typ, func_ir), scope) = transaction!(ctx.local, {
+                                    (ctx.local.scope.clear(), ctx.local.mangle.clear());
+                                    for (id, (param, (typ, _))) in
+                                        params.iter().zip(&args).enumerate()
+                                    {
+                                        let arg = (typ.clone(), id);
+                                        ctx.local.scope.insert(param.clone(), arg);
+                                        ctx.local.mangle.push(typ.clone());
                                     }
-                                    ctx.focus = name.clone();
-                                    let ((typ, func_ir), scope) = transaction!(ctx.local, {
-                                        (ctx.local.scope.clear(), ctx.local.mangle.clear());
-                                        for (id, (param, (typ, _))) in
-                                            params.iter().zip(&args).enumerate()
-                                        {
-                                            let arg = (typ.clone(), id);
-                                            ctx.local.scope.insert(param.clone(), arg);
-                                            ctx.local.mangle.push(typ.clone());
-                                        }
-                                        let ret = body.infer(ctx)?;
-                                        let a: fn((usize, &Type)) -> (String, BasicType) =
-                                            |(i, typ)| (i.to_string(), typ.to_basic());
-                                        let ls = count!(ctx.local.mangle, a);
-                                        (ret, ls)
-                                    })?;
-                                    let func = FrameBuilder::default()
-                                        .name(name.clone())
-                                        .argc(args.len())
-                                        .body(func_ir)
-                                        .var(scope)
-                                        .build()
-                                        .unwrap();
-                                    ctx.frame.push(func);
-                                    ctx.emitted.insert(name.clone(), typ.clone());
-                                    typ
-                                })
-                            };
-                            let typ = emit.get(&name).map_or_else(codegen, |x| Ok(x.clone()))?;
-                            Ok((typ, IR::Call(Box::new(IR::Variable(name)), args_ir.clone())))
+                                    let ret = body.infer(ctx)?;
+                                    let into: fn((usize, &Type)) -> (String, BasicType) =
+                                        |(i, typ)| (i.to_string(), typ.to_basic());
+                                    let ls = count!(ctx.local.mangle, into);
+                                    (ret.clone(), ls)
+                                })?;
+                                let func = FrameBuilder::default()
+                                    .name(name.clone())
+                                    .argc(args.len())
+                                    .body(func_ir)
+                                    .var(scope)
+                                    .build()
+                                    .unwrap();
+                                ctx.frame.push(func);
+                                ctx.emitted.insert(name.clone(), typ.clone());
+                                (typ, ir)
+                            })
                         };
                         let tried: Vec<_> = define.iter().map(compile).collect();
                         let unify: Vec<_> = tried.iter().filter(|x| x.is_ok()).collect();
