@@ -3,9 +3,7 @@ use crate::*;
 impl Expr {
     pub fn parse(src: &str) -> Result<Expr, ParseError> {
         let src = src.trim().to_string();
-        macro_rules! parse {
-            ($src: expr) => {{ (Box::new(Expr::parse(&$src)?)) }};
-        }
+
         if let Ok(int) = src.parse() {
             Ok(Expr::Integer(int))
         } else if let Ok(float) = src.parse() {
@@ -101,6 +99,11 @@ fn lexer(src: &str, del: &str) -> Result<Vec<String>, ParseError> {
         current.clear();
     }
     Ok(tokens)
+}
+
+#[macro_export]
+macro_rules! parse {
+    ($src: expr) => {{ (Box::new(Expr::parse(&$src)?)) }};
 }
 
 #[macro_export]
