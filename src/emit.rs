@@ -139,13 +139,13 @@ impl IR {
             ($reg: expr) => {{ format!("\tmovsd {}, [rsp]\n\tadd rsp, 8\n", $reg) }};
         }
         macro_rules! spill {
-            ($typ: expr, $lhs: expr, $rhs: expr) => {{
-                let (lhs, rhs) = ($lhs.emit(ctx), $rhs.emit(ctx));
+            ($typ: expr, $n: expr, $m: expr) => {{
+                let (n, m) = ($n.emit(ctx), $m.emit(ctx));
                 match $typ {
-                    Type::Integer => format!("{lhs}\tpush rax\n{rhs}\tmov r10, rax\n\tpop rax\n"),
+                    Type::Integer => format!("{n}\tpush rax\n{m}\tmov r10, rax\n\tpop rax\n"),
                     Type::Float => {
                         let (push, pop) = (fpush!("xmm0"), fpop!("xmm0"));
-                        format!("{lhs}{push}{rhs}\tmovsd xmm1, xmm0\n{pop}")
+                        format!("{b}{push}{m}\tmovsd xmm1, xmm0\n{pop}")
                     }
                 }
             }};
