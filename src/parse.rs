@@ -2,6 +2,25 @@ use crate::*;
 
 impl Expr {
     pub fn parse(src: &str) -> Result<Expr, ParseError> {
+        macro_rules! prefix {
+            ($x: literal) => {{ src.strip_prefix(&format!("{} ", $x)) }};
+        }
+        macro_rules! serial {
+            ($arr: expr, $lambda: expr) => {{
+                lexer($arr, ",")?
+                    .iter()
+                    .map(|x| $lambda(&x))
+                    .collect::<Result<_, _>>()?
+            }};
+        }
+        macro_rules! surround {
+            ($ls: literal, $x: expr, $rs: literal) => {{ $x.strip_prefix($ls).and_then(|x| x.strip_suffix($rs)) }};
+            ($ls: literal, $rs: literal, $x: expr) => {{ $x.trim().strip_suffix($rs).and_then(|x| x.split_once($ls)) }};
+            ($src: expr, $ls: literal, $rs: literal) => {{
+                rsplit!($src, &$ls)
+                    .and_then(|(f, args)| Ok((f, args[1..args.len() - 1].to_string())))
+            }};
+        }
         let src = src.trim().to_string();
         macro_rules! parse {
             ($src: expr) => {{ (Box::new(Expr::parse(&$src)?)) }};
@@ -10,10 +29,12 @@ impl Expr {
             Ok(Expr::Integer(int))
         } else if let Ok(float) = src.parse() {
             Ok(Expr::Float(float))
-        } else if let Some(src) = src.strip_prefix("let ") {
+        } else if let Some(src) = prefix!("let") {
             let (bind, expr) = split!(src, "in")?;
             let (name, value) = split!(&bind, "=")?;
             Ok(Expr::Bind(parse!(name), parse!(value), parse!(expr)))
+        } else if let Ok((func, args)) = surround!(&src, "(", ")") {
+            Ok(Expr::Apply(parse!(&func), serial!(&args, Expr::parse)))
         } else if let Some(src) = surround!("(", src, ")") {
             Expr::parse(src)
         } else if let Ok(tokens) = lexer(&src, " ")
@@ -99,23 +120,6 @@ fn lexer(src: &str, del: &str) -> Result<Vec<String>, ParseError> {
         current.clear();
     }
     Ok(tokens)
-}
-
-#[macro_export]
-macro_rules! surround {
-    ($ls: literal, $x: expr, $rs: literal) => {{ $x.strip_prefix($ls).and_then(|x| x.strip_suffix($rs)) }};
-    ($ls: literal, $rs: literal, $x: expr) => {{ $x.trim().strip_suffix($rs).and_then(|x| x.split_once($ls)) }};
-    ($src: expr, $ls: literal, $rs: literal) => {{ rsplit!($src, &$ls).and_then(|(f, args)| Ok((f, args[1..args.len() - 1].to_string()))) }};
-}
-
-#[macro_export]
-macro_rules! prefix {
-    ($x: literal) => {{ src.strip_prefix(&format!("{} ", $x)) }};
-}
-
-#[macro_export]
-macro_rules! serial {
-    ($arr: expr, $lambda: expr) => {{ map!({ lexer($arr, ",")? }, |x| $lambda(&x))? }};
 }
 
 #[macro_export]
