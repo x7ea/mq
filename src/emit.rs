@@ -157,8 +157,8 @@ impl IR {
         macro_rules! op {
             ($op: expr, $typ: expr, $n: expr, $m: expr) => {
                 match $typ {
-                    Type::Integer => spill!($typ, $n, $m) + &format!("\t{} rax, r10\n", $op),
-                    Type::Float => spill!($typ, $n, $m) + &format!("\t{} xmm0, xmm1\n", $op),
+                    Type::Integer => spill!($typ, $n, $m) + &format!("\t{} {rax}, {rdx}\n", $op),
+                    Type::Float => spill!($typ, $n, $m) + &format!("\t{} {xmm0}, {xmm1}\n", $op),
                 }
             };
         }
