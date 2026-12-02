@@ -113,9 +113,8 @@ impl Expr {
                                 }
                                 let ret = body.infer(ctx)?;
                                 let scope = ctx.local.mangle.iter().enumerate();
-                                let scope =
-                                    scope.map(|(i, x)| (i.to_string(), x.to_basic())).collect();
-                                (ret, scope)
+                                let scope = scope.map(|(i, x)| (i.to_string(), x.to_basic()));
+                                (ret, scope.collect())
                             })?;
                             let func = FrameBuilder::default()
                                 .name(name.clone())
