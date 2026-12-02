@@ -236,7 +236,7 @@ impl Display for Type {
         match self {
             Type::Dict(layout) => {
                 let args: String = layout.values().map(|x| format!("_{x}")).collect();
-                write!(f, "Dict_{}", args)
+                write!(f, "Dict{}", args)
             }
             Type::Extern(typ) => write!(f, "Extern_{typ}"),
             Type::Lambda(name) => write!(f, "Lambda_{name}"),
