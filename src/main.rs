@@ -87,16 +87,15 @@ fn main() {
     macro_rules! ok {
         ($val: expr) => {
             match $val {
-                Ok(val) => val.clone(),
+                Ok(val) => val,
                 Err(err) => panic!("Error! {err:?}"),
             }
         };
     }
     let asm = ok!(ok!(Expr::parse(&src)).compile(&abi));
+
     let mut path = PathBuf::from(&args.name);
     path.set_extension("asm");
-    File::create(path)
-        .unwrap()
-        .write_all(asm.as_bytes())
-        .unwrap();
+
+    ok!(ok!(File::create(path)).write_all(asm.as_bytes()));
 }
