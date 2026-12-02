@@ -32,6 +32,7 @@ pub struct Context {
 pub enum Type {
     Integer,
     Float,
+    String,
     Extern(Box<Type>),
     Lambda,
 }
