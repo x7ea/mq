@@ -3,11 +3,11 @@ use crate::*;
 impl Expr {
     pub fn compile(&self, abi: &ABIConfig) -> Result<String, CompileError> {
         let ctx = &mut Context::default();
-        let main = Box::new(Expr::Apply(
-            Box::new(Expr::Variable(String::from("main"))),
+        let main = ptr!(Expr::Apply(
+            ptr!(Expr::Variable(String::from("main"))),
             vec![],
         ));
-        Expr::Bind(main.clone(), Box::new(self.clone()), main).infer(ctx)?;
+        Expr::Bind(main.clone(), ptr!(self.clone()), main).infer(ctx)?;
         let asm = AssemblyBuilder::default()
             .abi(abi.clone())
             .define(ctx.frame.clone())
@@ -39,7 +39,7 @@ impl Expr {
                 match n.unify(&m) {
                     Some(typ) => Ok((
                         $ret.unwrap_or(typ.clone()),
-                        IR::$op(typ.to_basic(), Box::new(ir_n), Box::new(ir_m)),
+                        IR::$op(typ.to_basic(), ptr!(ir_n), ptr!(ir_m)),
                     )),
                     None => Err(CompileError::Type(n, m)),
                 }
@@ -95,7 +95,7 @@ impl Expr {
                     ctx.local.scope.insert(name.clone(), (typ, id));
 
                     let (ret, expr_ir) = expr.infer(ctx)?;
-                    let bind_ir = IR::Local(id.to_string(), Box::new(value_ir));
+                    let bind_ir = IR::Local(id.to_string(), ptr!(value_ir));
                     (ret, IR::Block(vec![bind_ir, expr_ir]))
                 }),
                 (Expr::Apply(name, args), value) => transaction!(ctx.local.scope, {
@@ -139,8 +139,7 @@ impl Expr {
                         let compile = |(params, body): &(Vec<String>, Expr)| {
                             let mangle: String = map!(args, |(t, _)| format!("_{t:?}")).concat();
                             let (name, emit) = (format!("{name}{mangle}"), ctx.emitted.clone());
-                            let func_ptr = Box::new(IR::Variable(name.clone()));
-                            let ir = IR::Call(func_ptr, args_ir.clone());
+                            let ir = IR::Call(ptr!(IR::Variable(name.clone())), args_ir.clone());
                             if let Some(typ) = emit.get(&name) {
                                 return Ok((typ.clone(), ir));
                             }
