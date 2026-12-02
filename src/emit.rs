@@ -145,8 +145,7 @@ impl IR {
                 let (n, m) = ($n.emit(ctx), $m.emit(ctx));
                 match $typ {
                     Type::Integer => {
-                        let (ret, sub) = (&ctx.abi.reg.ret, &ctx.abi.reg.sub);
-                        format!("{n}\tpush {ret}\n{m}\tmov {sub}, {ret}\n\tpop {ret}\n")
+                        format!("{n}\tpush {rax}\n{m}\tmov {rdx}, {rax}\n\tpop {rax}\n")
                     }
                     Type::Float => {
                         let (ret, sub) = (&ctx.abi.xmm.ret, &ctx.abi.xmm.sub);
