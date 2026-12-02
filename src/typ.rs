@@ -3,7 +3,7 @@ use std::vec;
 use crate::*;
 
 impl Expr {
-    pub fn compile(&self, abi: &str) -> Result<String, CompileError> {
+    pub fn compile(&self, abi: &ABIConfig) -> Result<String, CompileError> {
         let ctx = &mut Context::default();
         let main = Box::new(Expr::Apply(
             Box::new(Expr::Variable(String::from("main"))),
@@ -11,7 +11,7 @@ impl Expr {
         ));
         Expr::Bind(main.clone(), Box::new(self.clone()), main).infer(ctx)?;
         let asm = AssemblyBuilder::default()
-            .abi(toml::from_str(abi).unwrap())
+            .abi(abi.clone())
             .define(ctx.frame.clone())
             .extrn(vec![String::from("printf")])
             .build()
