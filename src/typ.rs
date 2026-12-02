@@ -229,6 +229,20 @@ impl Expr {
     }
 }
 
+use std::fmt::{Display, Formatter, Result as DisplayResult};
+
+impl Display for Type {
+    fn fmt(&self, f: &mut Formatter<'_>) -> DisplayResult {
+        let display: String = match self {
+            Type::Dict(layout) => layout.values().map(|x| format!("_{x}")).collect(),
+            Type::Extern(typ) => format!("Extern_{typ}"),
+            Type::Lambda(name) => format!("Lambda_{name}"),
+            typ => format!("{typ:?}"),
+        };
+        write!(f, "{display}")
+    }
+}
+
 impl PartialEq for Type {
     fn eq(&self, other: &Type) -> bool {
         match (self, other) {
