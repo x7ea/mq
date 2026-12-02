@@ -56,7 +56,7 @@ pub struct LocalContext {
     mangle: Vec<Type>,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub enum Type {
     Integer,
     Float,
@@ -66,6 +66,7 @@ pub enum Type {
     Dict(IndexMap<String, Type>),
     Lambda(String),
     None,
+    Any,
 }
 
 #[derive(Clone, Debug)]
