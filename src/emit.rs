@@ -2,14 +2,11 @@ use crate::*;
 
 pub const ABI: [&str; 6] = ["rdi", "rsi", "rdx", "rcx", "r8", "r9"];
 
-#[derive(Builder, Default)]
-#[builder(setter(into))]
+#[derive(Clone, Debug, Builder, Default)]
 pub struct Assembly {
     extrn: Vec<String>,
     define: Vec<Frame>,
 }
-
-type Scope = IndexMap<String, Type>;
 
 #[derive(Clone, Debug, Default, Builder)]
 pub struct Frame {
@@ -18,6 +15,20 @@ pub struct Frame {
     var: Scope,
     body: IR,
 }
+
+#[derive(Clone, Debug, Default, Builder)]
+pub struct ABIConfig {
+    ret: String,
+    sub: String,
+}
+
+pub struct Register {
+    ret: String,
+    sub: String,
+    args: Vec<String>,
+}
+
+type Scope = IndexMap<String, Type>;
 
 #[derive(Clone, Debug, Default)]
 struct Context {
