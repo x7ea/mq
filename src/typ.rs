@@ -29,15 +29,7 @@ impl Expr {
                     typ.clone(),
                     IR::Add(typ.to_basic(), Box::new(ir_n), Box::new(ir_m)),
                 )),
-                ((typ @ Type::Integer, ir_n), (Type::Float, ir_m))
-                | ((typ @ Type::Float, ir_n), (Type::Integer, ir_m)) => Ok((
-                    typ.clone(),
-                    IR::Add(
-                        typ.to_basic(),
-                        Box::new(ir_n),
-                        Box::new(IR::Cast(typ.to_basic(), Box::new(ir_m))),
-                    ),
-                )),
+                ((n, _), (m, _)) if n != m => Err(CompileError::Type(n, m)),
                 _ => Err(CompileError::Invalid),
             },
             Expr::Variable(name) => match (ctx.local.scope.get(&name), ctx.local.lib.get(&name)) {
@@ -101,41 +93,48 @@ impl Expr {
                         Ok((*typ, IR::Call(Box::new(func_ir), args_ir)))
                     }
                     (Type::Lambda(name), _) => {
-                        let Some((params, body)) =
-                            ctx.lambda.get(&(name.clone(), args.len())).cloned()
+                        let Some(define) = ctx.lambda.get(&(name.clone(), args.len())).cloned()
                         else {
                             return Err(CompileError::Undefined(name));
                         };
-                        let mangle: String = args.iter().map(|(t, _)| format!("_{t:?}")).collect();
-                        let (name, emit) = (format!("{name}{mangle}"), ctx.emit.clone());
+                        let compile = |(params, body): &(Vec<String>, Expr)| {
+                            let mangle: String =
+                                args.iter().map(|(t, _)| format!("_{t:?}")).collect();
+                            let (name, emit) = (format!("{name}{mangle}"), ctx.emit.clone());
 
-                        let codegen = || {
-                            let ((typ, func_ir), scope) = transaction!(ctx.local, {
-                                ctx.local.scope.clear();
-                                ctx.local.mangle.clear();
-                                for (id, (param, (typ, _))) in params.iter().zip(&args).enumerate()
-                                {
-                                    ctx.local.scope.insert(param.clone(), (typ.clone(), id));
-                                    ctx.local.mangle.push(typ.clone());
-                                }
-                                let ret = body.infer(ctx)?;
-                                let scope = ctx.local.mangle.iter().enumerate();
-                                let scope = scope.map(|(i, x)| (i.to_string(), x.to_basic()));
-                                (ret, scope.collect())
-                            })?;
-                            let func = FrameBuilder::default()
-                                .name(name.clone())
-                                .argc(args.len())
-                                .body(func_ir)
-                                .var(scope)
-                                .build()
-                                .unwrap();
-                            ctx.frame.push(func);
-                            ctx.emit.insert(name.clone(), typ.clone());
-                            Ok(typ)
+                            let codegen = || {
+                                let ((typ, func_ir), scope) = transaction!(ctx.local, {
+                                    ctx.local.scope.clear();
+                                    ctx.local.mangle.clear();
+                                    for (id, (param, (typ, _))) in
+                                        params.iter().zip(&args).enumerate()
+                                    {
+                                        ctx.local.scope.insert(param.clone(), (typ.clone(), id));
+                                        ctx.local.mangle.push(typ.clone());
+                                    }
+                                    let ret = body.infer(ctx)?;
+                                    let scope = ctx.local.mangle.iter().enumerate();
+                                    let scope = scope.map(|(i, x)| (i.to_string(), x.to_basic()));
+                                    (ret, scope.collect())
+                                })?;
+                                let func = FrameBuilder::default()
+                                    .name(name.clone())
+                                    .argc(args.len())
+                                    .body(func_ir)
+                                    .var(scope)
+                                    .build()
+                                    .unwrap();
+                                ctx.frame.push(func);
+                                ctx.emit.insert(name.clone(), typ.clone());
+                                Ok(typ)
+                            };
+                            let typ = emit.get(&name).map_or_else(codegen, |x| Ok(x.clone()))?;
+                            Ok((typ, IR::Call(Box::new(IR::Variable(name)), args_ir.clone())))
                         };
-                        let typ = emit.get(&name).map_or_else(codegen, |x| Ok(x.clone()))?;
-                        Ok((typ, IR::Call(Box::new(IR::Variable(name)), args_ir)))
+                        let tried: Vec<_> = define.iter().map(compile).collect();
+                        let failed: Vec<_> = tried.iter().filter(|x| x.is_ok()).collect();
+                        let unify: Vec<_> = tried.iter().filter(|x| x.is_err()).collect();
+                        unify.first().map_or(failed[0], |v| v).clone()
                     }
                     _ => Err(CompileError::Invalid),
                 }
