@@ -10,6 +10,8 @@ let _ = print(dict.nest.inner) in
 let dict.msg = "Good" in
 let _ = print(dict.msg) in
 
-let dict.nest.inner = 53 in
-let _ = print(dict.nest.inner) in
-3
+let dict.date = dict.date * 2.5 in
+let _ = print(dict.date) in
+
+let dict.nest.inner = 1956 in
+print(dict.nest.inner)
