@@ -44,6 +44,7 @@ impl Expr {
         }
         match self.clone() {
             Expr::Integer(i) => Ok((Type::Integer, IR::Integer(i))),
+            Expr::Bool(i) => Ok((Type::Bool, IR::Integer(if i { 1 } else { 0 }))),
             Expr::Float(i) => Ok((Type::Float, IR::Float(i))),
             Expr::String(i) => Ok((Type::String, IR::String(i))),
             Expr::Add(lhs, rhs) => operator!(Add, None, lhs, rhs),
