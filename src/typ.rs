@@ -27,16 +27,22 @@ impl Expr {
         macro_rules! remap {
             ($value: expr, $lambda: expr) => {{ $value.iter().map($lambda).collect::<Result<_, _>>()? }};
         }
+        macro_rules! cmp {
+            ($n: expr, $m: expr) => {
+                match ($n, $m) {
+                    (Type::Any, typ) | (typ, Type::Any) => typ,
+                    (n, m) if n == m => n,
+                }
+            };
+        }
         macro_rules! operator {
             ($op: ident, $ret: expr, $lhs: expr, $rhs: expr) => {
                 match ($lhs.infer(ctx)?, $rhs.infer(ctx)?) {
-                    ((typ @ Type::Integer, ir_n), (Type::Integer, ir_m))
-                    | ((typ @ Type::Float, ir_n), (Type::Float, ir_m)) => Ok((
+                    ((n, ir_n), (m, ir_m)) | ((n, ir_n), (m, ir_m)) if n != m => Ok((
                         $ret.unwrap_or(typ.clone()),
                         IR::$op(typ.to_basic(), Box::new(ir_n), Box::new(ir_m)),
                     )),
-                    ((n, _), (m, _)) if n != m => Err(CompileError::Type(n, m)),
-                    _ => Err(CompileError::Invalid),
+                    ((n, _), (m, _)) => Err(CompileError::Type(n, m)),
                 }
             };
         }
@@ -61,7 +67,10 @@ impl Expr {
                         let ir = IR::If(Box::new(cond), Box::new(then), Some(Box::new(els)));
                         Ok((n, ir))
                     }
-                    _ => Err(CompileError::Invalid),
+                    a => {
+                        dbg!(a);
+                        Err(CompileError::Invalid)
+                    }
                 }
             }
             Expr::Variable(name) => match (ctx.local.scope.get(&name), ctx.local.lib.get(&name)) {
@@ -171,7 +180,7 @@ impl Expr {
 }
 
 impl PartialEq for Type {
-    fn eq(&self, other: &Self) -> bool {
+    fn eq(&self, other: &Type) -> bool {
         match (self, other) {
             (Type::Integer, Type::Integer)
             | (Type::Bool, Type::Bool)
@@ -190,6 +199,15 @@ impl Type {
         match self {
             Type::Float => BasicType::Float,
             _ => BasicType::Integer,
+        }
+    }
+
+    fn unify(&self, other: &Type) -> Option<Type> {
+        match (self, other) {
+            (Type::Any, Type::Any) => None,
+            (Type::Any, typ) | (typ, Type::Any) => Some(typ.clone()),
+            (n, m) if n == m => Some(n.clone()),
+            _ => None,
         }
     }
 }
