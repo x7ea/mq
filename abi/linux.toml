@@ -2,7 +2,7 @@ name = "System V AMD64"
 architecture = "x86_64"
 stack_alignment = 16
 
-[general]
+[integer]
 acumulator = "rax"
 data_sub = "r10"
 args = [
