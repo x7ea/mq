@@ -11,10 +11,6 @@ impl Expr {
             let (bind, expr) = split!(src, "in")?;
             let (name, value) = split!(&bind, "=")?;
             Ok(Expr::Bind(parse!(name), parse!(value), parse!(expr)))
-        } else if let Ok((func, args)) = surround!(&src, "(", ")") {
-            Ok(Expr::Apply(parse!(&func), serial!(&args, Expr::parse)))
-        } else if let Some(src) = surround!("(", src, ")") {
-            Expr::parse(src)
         } else if let Ok(tokens) = lexer(&src, " ")
             && tokens.len() >= 3
         {
@@ -30,6 +26,10 @@ impl Expr {
                 };
             }
             op!("+" => Add,)
+        } else if let Some(src) = surround!("(", src, ")") {
+            Expr::parse(src)
+        } else if let Ok((func, args)) = surround!(&src, "(", ")") {
+            Ok(Expr::Apply(parse!(&func), serial!(&args, Expr::parse)))
         } else {
             Ok(Expr::Variable(src.clone()))
         }
