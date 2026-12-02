@@ -125,6 +125,8 @@ impl Frame {
 
 impl IR {
     fn emit(&self, ctx: &mut Context) -> String {
+        let (rax, rdx) = (&ctx.abi.reg.ret, &ctx.abi.reg.sub);
+        let (xmm0, xmm1) = (&ctx.abi.xmm.ret, &ctx.abi.xmm.sub);
         macro_rules! label {
             () => {{
                 let unique = ctx.idx;
