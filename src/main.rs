@@ -18,7 +18,7 @@ pub enum Expr {
     Bind(Box<Expr>, Box<Expr>, Box<Expr>),
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 pub struct Context {
     scope: IndexMap<String, (Type, usize)>,
     mangle: Vec<Type>,
