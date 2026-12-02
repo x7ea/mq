@@ -51,45 +51,44 @@ fn test() {
         ]))
         .build()
         .unwrap();
+    let hello = IR::Call(
+        Box::new(IR::Variable(String::from("printf"))),
+        vec![
+            (
+                IR::String(String::from("Hello, %g - %ld\\n")),
+                BasicType::Integer,
+            ),
+            (
+                IR::Call(
+                    Box::new(IR::Variable(String::from("inc"))),
+                    vec![(IR::Float(5.3), BasicType::Integer)],
+                ),
+                BasicType::Float,
+            ),
+            (IR::Integer(35), BasicType::Integer),
+        ],
+    );
+    let add = IR::Add(
+        BasicType::Integer,
+        Box::new(IR::Eql(
+            BasicType::Float,
+            Box::new(IR::Div(
+                BasicType::Float,
+                Box::new(IR::Float(1.)),
+                Box::new(IR::Float(2.)),
+            )),
+            Box::new(IR::Float(0.5)),
+        )),
+        Box::new(IR::Div(
+            BasicType::Integer,
+            Box::new(IR::Integer(35)),
+            Box::new(IR::Integer(5)),
+        )),
+    );
     let main = FrameBuilder::default()
         .name(String::from("main"))
         .argc(0)
-        .body(IR::Block(vec![
-            IR::Call(
-                Box::new(IR::Variable(String::from("printf"))),
-                vec![
-                    (
-                        IR::String(String::from("Hello, %g - %ld\\n")),
-                        BasicType::Integer,
-                    ),
-                    (
-                        IR::Call(
-                            Box::new(IR::Variable(String::from("inc"))),
-                            vec![(IR::Float(5.3), BasicType::Integer)],
-                        ),
-                        BasicType::Float,
-                    ),
-                    (IR::Integer(35), BasicType::Integer),
-                ],
-            ),
-            IR::Add(
-                BasicType::Integer,
-                Box::new(IR::Eql(
-                    BasicType::Float,
-                    Box::new(IR::Div(
-                        BasicType::Float,
-                        Box::new(IR::Float(1.)),
-                        Box::new(IR::Float(2.)),
-                    )),
-                    Box::new(IR::Float(0.5)),
-                )),
-                Box::new(IR::Div(
-                    BasicType::Integer,
-                    Box::new(IR::Integer(35)),
-                    Box::new(IR::Integer(5)),
-                )),
-            ),
-        ]))
+        .body(IR::Block(vec![hello]))
         .var(indexmap! {})
         .build()
         .unwrap();
