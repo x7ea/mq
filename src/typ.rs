@@ -241,7 +241,7 @@ impl Display for Type {
             Type::Extern(typ) => write!(f, "Extern_{typ}"),
             Type::Lambda(name) => write!(f, "Lambda_{name}"),
             typ => write!(f, "{typ:?}"),
-        };
+        }
     }
 }
 
