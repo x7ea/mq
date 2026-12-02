@@ -7,6 +7,7 @@ pub use emit::{Assembly, AssemblyBuilder, Frame, FrameBuilder, IR, Type as Basic
 pub use err::{CompileError, ParseError};
 
 pub use derive_builder::Builder;
+pub use env_logger;
 pub use indexmap::{IndexMap, IndexSet, indexmap};
 
 #[derive(Clone, Debug)]
@@ -28,6 +29,7 @@ pub enum Type {
 }
 
 fn main() {
+    env_logger::init();
     test();
 }
 
