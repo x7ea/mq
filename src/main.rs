@@ -32,7 +32,7 @@ pub enum Type {
 
 fn main() {
     env_logger::init();
-    test();
+    dbg!(Expr::parse(include_str!("../app/hello.pom")));
 }
 
 fn test() {
@@ -98,7 +98,7 @@ fn test() {
     let asm = AssemblyBuilder::default()
         .define(vec![main, func])
         .extrn(vec!["printf".to_owned()])
-        .abi(toml::from_str(include_str!("../abi/linux.toml")).unwrap())
+        .abi(toml::from_str(include_str!("../config/linux.abi.toml")).unwrap())
         .build()
         .unwrap();
 
