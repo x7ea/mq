@@ -23,5 +23,7 @@ let _ = (
 ) in
 let y = plus(x) in
 
+let x = Int in
+
 let puts = print in
 puts(y)
