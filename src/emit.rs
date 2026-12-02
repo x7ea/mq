@@ -148,9 +148,8 @@ impl IR {
                         format!("{n}\tpush {rax}\n{m}\tmov {rdx}, {rax}\n\tpop {rax}\n")
                     }
                     Type::Float => {
-                        let (ret, sub) = (&ctx.abi.xmm.ret, &ctx.abi.xmm.sub);
-                        let (push, pop) = (fpush!(ret), fpop!(ret));
-                        format!("{n}{push}{m}\tmovsd {sub}, {ret}\n{pop}")
+                        let (push, pop) = (fpush!(xmm0), fpop!(xmm0));
+                        format!("{n}{push}{m}\tmovsd {xmm1}, {xmm0}\n{pop}")
                     }
                 }
             }};
