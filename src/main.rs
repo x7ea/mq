@@ -46,7 +46,7 @@ pub struct Context {
     extrn: IndexSet<String>,
     frame: Vec<Frame>,
     local: LocalContext,
-    emitted: IndexMap<String, Type>,
+    used: IndexMap<String, Type>,
     define: IndexMap<(String, usize), Vec<(Vec<String>, Expr)>>,
 }
 
