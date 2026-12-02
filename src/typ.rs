@@ -129,9 +129,9 @@ impl Expr {
                         };
                         let compile = |(params, body): &(Vec<String>, Expr)| {
                             let mangle: String = map!(args, |(t, _)| format!("_{t:?}")).concat();
-                            let (name, emit) = (format!("{name}{mangle}"), ctx.emit.clone());
+                            let (name, emit) = (format!("{name}{mangle}"), ctx.emitted.clone());
                             let codegen = || {
-                                ctx.emit.insert(name.clone(), Type::Any);
+                                ctx.emitted.insert(name.clone(), Type::Any);
                                 let ((typ, func_ir), scope) = transaction!(ctx.local, {
                                     (ctx.local.scope.clear(), ctx.local.mangle.clear());
                                     for (id, (param, (typ, _))) in
@@ -152,7 +152,8 @@ impl Expr {
                                     .build()
                                     .unwrap();
                                 ctx.frame.push(func);
-                                ctx.emit.insert(name.clone(), typ.clone());
+                                ctx.emitted.insert(name.clone(), typ.clone());
+                                dbg!(&ctx.emitted);
                                 Ok(typ)
                             };
                             let typ = emit.get(&name).map_or_else(codegen, |x| Ok(x.clone()))?;
