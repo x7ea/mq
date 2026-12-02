@@ -81,7 +81,7 @@ impl Expr {
                     let Expr::Type(typ) = *value else {
                         return Err(CompileError::Invalid);
                     };
-                    ctx.lib.insert(name, Type::Extern(Box::new(typ.clone())));
+                    ctx.local.lib.insert(name, Type::Extern(Box::new(typ)));
                     expr.infer(ctx)?
                 }),
                 _ => Err(CompileError::Invalid),
@@ -98,7 +98,7 @@ impl Expr {
                         let mangle: String = args.iter().map(|(t, _)| format!("{t:?}")).collect();
                         let a = transaction!(ctx.local, {
                             for param in params {
-                                param.mangle
+                                param.mangle;
                             }
                         });
                         FrameBuilder::default()
