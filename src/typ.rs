@@ -61,12 +61,15 @@ impl Expr {
                     remap!(value, |(k, v)| Ok((k.to_owned(), v.infer(ctx)?)));
                 let layout = count!(dict, |(_, (k, (v, _)))| (k.to_string(), v.to_owned()));
 
-                let init = IR::Call(
-                    ptr!(IR::Variable(String::from("calloc"))),
-                    vec![
-                        (BasicType::Integer, IR::Integer(dict.len() as i64)),
-                        (BasicType::Integer, IR::Integer(8)),
-                    ],
+                let init = IR::Local(
+                    String::from("init"),
+                    ptr!(IR::Call(
+                        ptr!(IR::Variable(String::from("calloc"))),
+                        vec![
+                            (BasicType::Integer, IR::Integer(dict.len() as i64)),
+                            (BasicType::Integer, IR::Integer(8)),
+                        ],
+                    )),
                 );
                 let ir = count!(dict, |(offset, (key, (typ, val)))| IR::Write(
                     typ.to_basic(),
