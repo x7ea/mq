@@ -3,7 +3,7 @@ let plus(i) = add(i, 0.1) in
 let plus(i) = add(i, 1) in
 
 let x = 4.3 in
-let x = Float in
+let Float = x in
 let _ = print(x) in
 
 let x = 5 in
