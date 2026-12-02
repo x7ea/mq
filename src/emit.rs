@@ -18,10 +18,12 @@ pub struct Frame {
 
 #[derive(Clone, Debug, Default, Builder)]
 pub struct ABIConfig {
-    ret: String,
-    sub: String,
+    stack_alignment: usize,
+    general: Register,
+    xmm: Register,
 }
 
+#[derive(Clone, Debug, Default, Builder)]
 pub struct Register {
     ret: String,
     sub: String,
