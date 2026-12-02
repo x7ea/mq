@@ -14,6 +14,7 @@ pub use std::io::{Read, Write, stdin, stdout};
 pub enum Expr {
     Integer(i64),
     Variable(String),
+    Add(Box<Expr>, Box<Expr>),
     Bind(Box<Expr>, Box<Expr>, Box<Expr>),
 }
 
@@ -40,6 +41,7 @@ pub enum CompileError {
 pub enum ParseError {
     NotClosed(String),
     Expected(String),
+    Operator(String),
 }
 
 fn main() {
