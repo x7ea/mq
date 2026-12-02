@@ -1,5 +1,3 @@
-
-
 let dict = {
     msg: "Hello",
     date: 3.14,
@@ -10,4 +8,5 @@ let _ = print(dict.date) in
 let _ = print(dict.nest.inner) in
 
 let dict.nest.inner = 53 in
-dict.nest.inner
+let _ = print(dict.nest.inner + 0) in
+3
