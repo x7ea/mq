@@ -1,4 +1,4 @@
-cargo run > main.asm
+cat $1 | cargo run > main.asm
 nasm -w-implicit-abs-deprecated -f elf64 -g -F dwarf -o main.o main.asm
 gcc main.o -no-pie -z noexecstack -O3 -rdynamic -pthread -o main
 ./main
