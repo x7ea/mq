@@ -27,6 +27,9 @@ impl Expr {
         macro_rules! remap {
             ($value: expr, $lambda: expr) => {{ $value.iter().map($lambda).collect::<Result<_, _>>()? }};
         }
+        macro_rules! filter {
+            ($value: expr, $lambda: expr) => {{ $value.iter().filter($lambda).collect::<Vec<_>>() }};
+        }
         macro_rules! operator {
             ($op: ident, $ret: expr, $lhs: expr, $rhs: expr) => {{
                 let ((n, ir_n), (m, ir_m)) = ($lhs.infer(ctx)?, $rhs.infer(ctx)?);
@@ -170,9 +173,11 @@ impl Expr {
                                 (typ, ir)
                             })
                         };
-                        let tried: Vec<_> = define.iter().map(compile).collect();
-                        let unify: Vec<_> = tried.iter().filter(|x| x.is_ok()).collect();
-                        let failed: Vec<_> = tried.iter().filter(|x| x.is_err()).collect();
+                        let tried = map!(define, compile);
+                        let (unify, failed) = (
+                            filter!(tried, |x| x.is_ok()),
+                            filter!(tried, |x| x.is_err()),
+                        );
                         unify.first().map_or_else(|| failed[0], |v| v).clone()
                     }
                     _ => unreachable!(),
