@@ -101,18 +101,20 @@ impl Expr {
                                 .collect(),
                         ),
                     )),
-                    (Type::Lambda(name), func_ir) => {
+                    (Type::Lambda(name), _) => {
                         let (params, body) = ctx.lambda[&(name.clone(), args.len())].clone();
                         let mangle: String = args.iter().map(|(t, _)| format!("{t:?}")).collect();
-                        let a = transaction!(ctx.local, {
+                        let (typ, func_ir) = transaction!(ctx.local, {
                             for (id, (param, (typ, _))) in params.iter().zip(&args).enumerate() {
                                 ctx.local.scope.insert(param.clone(), (typ.clone(), id));
                                 ctx.local.mangle.push(typ.clone());
                             }
-                        });
+                            body.infer(ctx)?
+                        })?;
                         FrameBuilder::default()
                             .name(format!("{name}_{mangle}"))
-                            .argc(args.len());
+                            .argc(args.len())
+                            .body(func_ir);
                         todo!()
                     }
                     _ => Err(CompileError::Invalid),
