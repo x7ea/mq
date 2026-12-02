@@ -79,14 +79,15 @@ pub enum Type {
 
 impl Assembly {
     pub fn emit(&self) -> String {
+        log::info!("Compile \"{}\" on {}", self.abi.name, self.abi.arch);
+
         let ctx = &mut Context::default();
         ctx.abi = self.abi.clone();
-
-        log::info!("Compile \"{}\" on {}", self.abi.name, self.abi.arch);
 
         let ext = |lib| format!("\textern {lib}\n");
         let lib: String = self.extrn.iter().map(ext).collect();
         let asm: String = self.define.iter().map(|i| i.emit(ctx)).collect();
+
         let data = format!("section .data\n{}\n", ctx.data);
         format!("{data}section .text\n\tglobal main\n{lib}\n{asm}")
     }
