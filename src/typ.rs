@@ -25,6 +25,7 @@ impl Expr {
     pub fn infer(&self, ctx: &mut Context) -> Result<(Type, IR), CompileError> {
         match self.clone() {
             Expr::Integer(i) => Ok((Type::Integer, IR::Integer(i))),
+            Expr::Float(i) => Ok((Type::Integer, IR::Float(i))),
             Expr::Add(lhs, rhs) => match (lhs.infer(ctx)?, rhs.infer(ctx)?) {
                 ((typ @ Type::Integer, ir_n), (Type::Integer, ir_m)) => Ok((
                     typ.clone(),
@@ -58,7 +59,7 @@ impl Type {
     fn to_basic(&self) -> BasicType {
         match self {
             Type::Integer => BasicType::Integer,
-            Type::Class(_) => BasicType::Integer,
+            Type::Float => BasicType::Float,
         }
     }
 }
