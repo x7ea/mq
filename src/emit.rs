@@ -45,6 +45,7 @@ struct Context {
     data: String,
     frame: Frame,
     abi: ABIConfig,
+    emitted: IndexSet<String>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -100,6 +101,10 @@ impl Assembly {
 impl Frame {
     fn emit(&self, ctx: &mut Context) -> String {
         log::info!("Function @{}({}) {:?}", self.name, self.argc, self.var);
+        if ctx.emitted.contains(&self.name) {
+            return String::default();
+        }
+        ctx.emitted.insert(self.name.clone());
         ctx.frame = self.clone();
 
         let (mut ptr, mut alloc) = (8, String::new());
