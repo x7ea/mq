@@ -64,7 +64,7 @@ fn test() {
                     ),
                     (
                         IR::Call(
-                            Box::new(IR::Variable("inc".to_string())),
+                            Box::new(IR::Variable(String::from("inc"))),
                             vec![(IR::Float(5.3), BasicType::Integer)],
                         ),
                         BasicType::Float,
