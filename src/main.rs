@@ -2,7 +2,7 @@ pub mod emit;
 pub mod parse;
 pub mod typ;
 
-pub use emit::{ABIConfig, Assembly, AssemblyBuilder, Frame, FrameBuilder, IR, Type as BasicType};
+use emit::{ABIConfig, AssemblyBuilder, Frame, FrameBuilder, IR, Type as BasicType};
 
 use clap::Parser;
 use derive_builder::Builder;
