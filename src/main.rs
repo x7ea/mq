@@ -43,10 +43,10 @@ pub enum Expr {
 #[derive(Clone, Debug, Default)]
 pub struct Context {
     focus: String,
-    extrn: IndexSet<String>,
-    frame: Vec<Frame>,
-    local: LocalContext,
     used: IndexMap<String, Type>,
+    extrn: IndexSet<String>,
+    local: LocalContext,
+    frame: Vec<Frame>,
     define: IndexMap<(String, usize), Vec<(Vec<String>, Expr)>>,
 }
 
