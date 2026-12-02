@@ -14,6 +14,21 @@ impl Expr {
             Ok(Expr::Bind(parse!(name), parse!(value), parse!(expr)))
         } else if let Some(src) = surround!("(", src, ")") {
             Expr::parse(src)
+        } else if let Ok(tokens) = lexer(&src, " ")
+            && tokens.len() >= 3
+        {
+            let pos: usize = tokens.len() - 2;
+            let lhs = parse!(&tokens[..pos].join(" "));
+            let rhs = parse!(&tokens[pos + 1]);
+            macro_rules! op {
+                ($($op: pat => $expr: ident ,)*) => {
+                    match tokens[pos].as_str() {
+                        $($op => Ok(Expr::$expr(lhs, rhs)),)*
+                        op => Err(ParseError::Operator(op.to_string()))
+                    }
+                };
+            }
+            op!("+" => Add,)
         } else {
             Ok(Expr::Variable(src.clone()))
         }
