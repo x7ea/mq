@@ -9,7 +9,11 @@ use derive_builder::Builder;
 use env_logger;
 use indexmap::IndexMap;
 use serde::Deserialize;
-use std::{fs::File, io::Write, path::PathBuf};
+use std::{
+    fs::{File, read_to_string},
+    io::Write,
+    path::PathBuf,
+};
 
 #[derive(Clone, Debug)]
 pub enum Expr {
@@ -72,7 +76,6 @@ struct Args {
 fn main() {
     env_logger::init();
     let args = Args::parse();
-    use std::fs::read_to_string;
     let Ok(src) = read_to_string(args.name.clone()) else {
         eprintln!("Error! no source file: {}", args.name);
         return;
