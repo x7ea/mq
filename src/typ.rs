@@ -1,4 +1,4 @@
-use crate::*;
+use crate::{IR::Variable, *};
 
 impl Expr {
     pub fn compile(&self) -> Result<String, CompileError> {
@@ -60,6 +60,21 @@ impl Expr {
                     let (ret, expr_ir) = expr.infer(ctx)?;
                     let bind_ir = IR::Local(id.to_string(), Box::new(value_ir));
                     (ret, IR::Block(vec![bind_ir, expr_ir]))
+                }),
+                Expr::Apply(name, args) => transaction!(ctx.lib, {
+                    let Expr::Variable(name) = *name else {
+                        return Err(CompileError::Invalid);
+                    };
+                    let args = args.iter().map(|arg| {
+                        let Expr::Variable(arg) = arg else {
+                            return Err(CompileError::Invalid);
+                        };
+                        Ok(arg.to_owned())
+                    });
+                    ctx.lambda
+                        .insert(name, (args.collect::<Result<_, _>>()?, *value));
+                    ctx.lib.insert(name, Type::Lambda);
+                    expr.infer(ctx)?
                 }),
                 Expr::String(name) => transaction!(ctx.lib, {
                     let Expr::Type(typ) = *value else {
