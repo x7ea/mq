@@ -3,7 +3,15 @@ use crate::*;
 impl Expr {
     pub fn parse(src: &str) -> Result<Expr, ParseError> {
         let src = src.trim().to_string();
-        if let Ok(int) = src.parse() {
+        if src == "Int" {
+            Ok(Expr::Type(Type::Integer))
+        } else if src == "Float" {
+            Ok(Expr::Type(Type::Float))
+        } else if src == "Lambda" {
+            Ok(Expr::Type(Type::Lambda))
+        } else if src == "String" {
+            Ok(Expr::Type(Type::String))
+        } else if let Ok(int) = src.parse() {
             Ok(Expr::Integer(int))
         } else if let Ok(float) = src.parse() {
             Ok(Expr::Float(float))
