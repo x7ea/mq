@@ -9,7 +9,7 @@ pub use err::{CompileError, ParseError};
 pub use derive_builder::Builder;
 pub use indexmap::{IndexMap, IndexSet, indexmap};
 
-use crate::emit::AssemblyBuilder;
+use crate::emit::{AssemblyBuilder, FrameBuilder};
 
 #[derive(Clone, Debug)]
 pub enum Expr {
@@ -34,22 +34,23 @@ fn main() {
 }
 
 fn test() {
-    let inc = Frame {
-        name: "inc".to_string(),
-        argc: 1,
-        body: IR::Block(vec![
+    let inc = FrameBuilder::default()
+        .name(String::from("inc"))
+        .argc(1)
+        .var(indexmap! {
+            String::from("x") => BasicType::Float,
+            String::from ("y") => BasicType::Float,
+        })
+        .body(IR::Block(vec![
             IR::Local("y".to_string(), Box::new(IR::Float(0.1))),
             IR::Add(
                 BasicType::Float,
                 Box::new(IR::Variable("y".to_string())),
                 Box::new(IR::Variable("x".to_string())),
             ),
-        ]),
-        var: indexmap! {
-            "x".to_string() => BasicType::Float,
-            "y".to_string() => BasicType::Float,
-        },
-    };
+        ]))
+        .build()
+        .unwrap();
     let main = Frame {
         name: "main".to_string(),
         argc: 0,
