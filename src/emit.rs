@@ -255,7 +255,7 @@ impl IR {
                         Type::Float => xmm += 1,
                     }
                 }
-                let (func, len) = (func.emit(ctx), IR::Integer(xmm).emit(ctx));
+                let (func, len) = (func.emit(ctx), IR::Integer(xmm as i64).emit(ctx));
                 format!("{push}{mov}{func}\tmov r10, rax\n{len}\tcall r10\n")
             }
             IR::Block(line) => line.iter().map(|x| x.emit(ctx)).collect(),
