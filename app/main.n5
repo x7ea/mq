@@ -22,4 +22,6 @@ let _ = (
     print(plus(x))
 ) in
 let y = plus(x) in
-print(y)
+
+let puts = print
+puts(y)
