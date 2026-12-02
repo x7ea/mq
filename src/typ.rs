@@ -71,9 +71,9 @@ impl Expr {
                         };
                         Ok(arg.to_owned())
                     });
+                    ctx.lib.insert(name.clone(), Type::Lambda);
                     ctx.lambda
                         .insert(name, (args.collect::<Result<_, _>>()?, *value));
-                    ctx.lib.insert(name, Type::Lambda);
                     expr.infer(ctx)?
                 }),
                 Expr::String(name) => transaction!(ctx.lib, {
