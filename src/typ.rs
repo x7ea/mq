@@ -68,8 +68,13 @@ impl Expr {
                         Ok(arg.to_owned())
                     });
                     let args: Vec<String> = args.collect::<Result<_, _>>()?;
-                    ctx.lambda
-                        .insert((name.clone(), args.len()), (args, *value));
+
+                    let signature = (name.clone(), args.len());
+                    if let Some(lambda) = ctx.lambda.get_mut(&signature) {
+                        *lambda = vec![(args, *value)];
+                    } else {
+                        ctx.lambda.insert(signature, vec![(args, *value)]);
+                    }
                     ctx.local.lib.insert(name.clone(), Type::Lambda(name));
                     expr.infer(ctx)?
                 }),
