@@ -1,6 +1,10 @@
-n5ml $1 --abi ./config/Linux.toml
-nasm -w-implicit-abs-deprecated -f elf64 -g -F dwarf -o "${1%.*}.o" "${1%.*}.asm"
-gcc "${1%.*}.o" -no-pie -z noexecstack -O3 -rdynamic -pthread -o "${1%.*}"
-./"${1%.*}"
+cat ./lib/std.n5 $1 > main.n5
+n5ml ./main.n5 --abi ./config/Linux.toml
+
+nasm -w-implicit-abs-deprecated -f elf64 -g -F dwarf -o main.o main.asm
+gcc main.o -no-pie -z noexecstack -O3 -rdynamic -pthread -o main
+
+./main
 echo $?
-rm "${1%.*}" "${1%.*}.asm" "${1%.*}.o"
+
+rm main.o main.asm main.n5 main
