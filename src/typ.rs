@@ -62,18 +62,16 @@ impl Expr {
                 }),
                 _ => Err(CompileError::Invalid),
             },
-            Expr::Apply(func, args) => match func.infer(ctx)? {
-                (Type::Extern(typ), func_ir) => Ok((
-                    *typ,
-                    IR::Call(
-                        Box::new(func_ir),
-                        args.iter()
-                            .map(|x| x.infer(ctx).map(|(t, x)| (t.to_basic(), x)))
-                            .collect::<Result<_, _>>()?,
-                    ),
-                )),
-                _ => Err(CompileError::Invalid),
-            },
+            Expr::Apply(func, args) => {
+                let args: Vec<(BasicType, IR)> = args
+                    .iter()
+                    .map(|x| x.infer(ctx).map(|(t, x)| (t.to_basic(), x)))
+                    .collect::<Result<_, _>>()?;
+                match func.infer(ctx)? {
+                    (Type::Extern(typ), func_ir) => Ok((*typ, IR::Call(Box::new(func_ir), args))),
+                    _ => Err(CompileError::Invalid),
+                }
+            }
         }
     }
 }
