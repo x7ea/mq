@@ -238,8 +238,8 @@ impl Display for Type {
                 let typ = map!(layout, |(_, x)| format!("{x}"));
                 write!(f, "Dict{}", typ.concat())
             }
-            Type::Extern(typ) => write!(f, "Extern_{typ}"),
-            Type::Lambda(name) => write!(f, "Lambda_{name}"),
+            Type::Extern(typ) => write!(f, "Extern{typ}"),
+            Type::Lambda(name) => write!(f, "Lambda{name}"),
             typ => write!(f, "{typ:?}"),
         }
     }
