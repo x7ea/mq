@@ -7,6 +7,9 @@ let _ = print(dict.msg) in
 let _ = print(dict.date) in
 let _ = print(dict.nest.inner) in
 
+let dict.msg = "Good" in
+let _ = print(dict.msg) in
+
 let dict.nest.inner = 53 in
-let _ = print(dict.nest.inner + 0) in
+let _ = print(dict.nest.inner) in
 3
