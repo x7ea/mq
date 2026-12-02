@@ -57,10 +57,10 @@ impl Expr {
             Expr::Leq(lhs, rhs) => operator!(Leq, Some(Type::Bool), lhs, rhs),
             Expr::If(cond, then, els) => {
                 match (cond.infer(ctx)?, then.infer(ctx)?, els.infer(ctx)?) {
-                    ((Type::Bool, cond), (n, then), (m, els)) if n == m => Ok((
-                        n,
-                        IR::If(Box::new(cond), Box::new(then), Some(Box::new(els))),
-                    )),
+                    ((Type::Bool, cond), (n, then), (m, els)) if n == m => {
+                        let ir = IR::If(Box::new(cond), Box::new(then), Some(Box::new(els)));
+                        Ok((n, ir))
+                    }
                     _ => Err(CompileError::Invalid),
                 }
             }
