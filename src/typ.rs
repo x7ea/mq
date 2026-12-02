@@ -75,7 +75,7 @@ impl Expr {
                         ],
                     )),
                 );
-                let ir: Vec<IR> = count!(dict, |(offset, (key, (typ, val)))| IR::Write(
+                let ir: Vec<IR> = count!(dict, |(offset, (_, (typ, val)))| IR::Write(
                     typ.to_basic(),
                     ptr!(IR::Add(
                         typ.to_basic(),
@@ -174,8 +174,7 @@ impl Expr {
                                     let ret = body.infer(ctx)?;
                                     let into: fn((usize, &Type)) -> (String, BasicType) =
                                         |(i, typ)| (i.to_string(), typ.to_basic());
-                                    let mut scope = count!(ctx.local.mangle, into);
-                                    (ret.clone(), scope)
+                                    (ret.clone(), count!(ctx.local.mangle, into))
                                 })?;
                                 let func = FrameBuilder::default()
                                     .name(name.clone())
