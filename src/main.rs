@@ -19,6 +19,7 @@ pub enum Expr {
     Apply(Box<Expr>, Vec<Expr>),
     Add(Box<Expr>, Box<Expr>),
     Bind(Box<Expr>, Box<Expr>, Box<Expr>),
+    Type(Type),
 }
 
 #[derive(Clone, Debug, Default)]
