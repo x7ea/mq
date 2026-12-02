@@ -1,3 +1,5 @@
+use clap::builder::Str;
+
 use crate::*;
 
 impl Expr {
@@ -146,9 +148,10 @@ impl Expr {
                                             ctx.local.mangle.push(typ.clone());
                                         }
                                         let ret = body.infer(ctx)?;
-                                        let ls =
-                                            |(i, x): (usize, &Type)| (i.to_string(), x.to_basic());
-                                        (ret, count!(ctx.local.mangle, ls))
+                                        let a: fn((usize, &Type)) -> (String, BasicType) =
+                                            |(i, typ)| (i.to_string(), typ.to_basic());
+                                        let ls = count!(ctx.local.mangle, a);
+                                        (ret, ls)
                                     })?;
                                     let func = FrameBuilder::default()
                                         .name(name.clone())
