@@ -83,6 +83,10 @@ impl Expr {
                     let bind_ir = IR::Local(id.to_string(), ptr!(value_ir));
                     (ret, IR::Block(vec![bind_ir, expr_ir]))
                 }),
+                (Expr::Member(name, key), value) => {
+                    Expr::Member(name, key).infer(ctx)?;
+                    todo!()
+                }
                 (Expr::Apply(name, args), value) => transaction!(ctx.local.scope, {
                     let Expr::Variable(name) = *name else {
                         return Err(CompileError::Invalid);
