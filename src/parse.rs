@@ -151,7 +151,7 @@ macro_rules! args {
         let mut map = IndexMap::new();
         for arg in lexer($args, ",")? {
             let (name, typ) = split!(&arg, ":")?;
-            map.insert(name, Expr::parse(&typ)?);
+            map.insert(name.trim().to_string(), Expr::parse(&typ)?);
         }
         map
     }};
