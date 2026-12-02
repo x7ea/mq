@@ -245,9 +245,9 @@ impl IR {
                 let mut mov = String::new();
                 let (mut idx, mut xmm) = (0, 0);
                 for (typ, _) in args.iter() {
-                    match typ {
-                        Type::Float if xmm < 8 => mov += &fpop!(format!("xmm{xmm}")),
-                        Type::Integer if idx < 6 => mov += &format!("\tpop {}\n", ABI[idx]),
+                    match (typ, (ctx.abi.reg.args.get(idx), ctx.abi.xmm.args.get(xmm))) {
+                        (Type::Float, (_, Some(xmm))) => mov += &fpop!(xmm),
+                        (Type::Integer, (Some(reg), _)) => mov += &format!("\tpop {reg}\n"),
                         _ => (),
                     }
                     match typ {
