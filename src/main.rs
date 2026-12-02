@@ -26,7 +26,7 @@ pub enum Expr {
 pub struct Context {
     lib: IndexMap<String, Type>,
     scope: IndexMap<String, (Type, usize)>,
-    lambda: IndexMap<(String, Vec<String>), Expr>,
+    lambda: IndexMap<(String, usize), (Vec<String>, Expr)>,
     mangle: Vec<Type>,
     frame: Vec<Frame>,
 }
