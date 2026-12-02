@@ -131,33 +131,38 @@ impl Expr {
                             let mangle: String = map!(args, |(t, _)| format!("_{t:?}")).concat();
                             let (name, emit) = (format!("{name}{mangle}"), ctx.emitted.clone());
                             let codegen = || {
-                                if name == ctx.focus {
-                                    ctx.emitted.insert(name.clone(), Type::Any);
-                                }
-                                ctx.focus = name.clone();
-                                let ((typ, func_ir), scope) = transaction!(ctx.local, {
-                                    (ctx.local.scope.clear(), ctx.local.mangle.clear());
-                                    for (id, (param, (typ, _))) in
-                                        params.iter().zip(&args).enumerate()
-                                    {
-                                        ctx.local.scope.insert(param.clone(), (typ.clone(), id));
-                                        ctx.local.mangle.push(typ.clone());
+                                transaction!(ctx.focus, {
+                                    if name == ctx.focus {
+                                        ctx.emitted.insert(name.clone(), Type::Any);
                                     }
-                                    let ret = body.infer(ctx)?;
-                                    let ls = |(i, x): (usize, &Type)| (i.to_string(), x.to_basic());
-                                    (ret, count!(ctx.local.mangle, ls))
-                                })?;
-                                let func = FrameBuilder::default()
-                                    .name(name.clone())
-                                    .argc(args.len())
-                                    .body(func_ir)
-                                    .var(scope)
-                                    .build()
-                                    .unwrap();
-                                ctx.frame.push(func);
-                                ctx.emitted.insert(name.clone(), typ.clone());
-                                dbg!(&ctx.emitted);
-                                Ok(typ)
+                                    ctx.focus = name.clone();
+                                    let ((typ, func_ir), scope) = transaction!(ctx.local, {
+                                        (ctx.local.scope.clear(), ctx.local.mangle.clear());
+                                        for (id, (param, (typ, _))) in
+                                            params.iter().zip(&args).enumerate()
+                                        {
+                                            ctx.local
+                                                .scope
+                                                .insert(param.clone(), (typ.clone(), id));
+                                            ctx.local.mangle.push(typ.clone());
+                                        }
+                                        let ret = body.infer(ctx)?;
+                                        let ls =
+                                            |(i, x): (usize, &Type)| (i.to_string(), x.to_basic());
+                                        (ret, count!(ctx.local.mangle, ls))
+                                    })?;
+                                    let func = FrameBuilder::default()
+                                        .name(name.clone())
+                                        .argc(args.len())
+                                        .body(func_ir)
+                                        .var(scope)
+                                        .build()
+                                        .unwrap();
+                                    ctx.frame.push(func);
+                                    ctx.emitted.insert(name.clone(), typ.clone());
+                                    dbg!(&ctx.emitted);
+                                    typ
+                                })
                             };
                             let typ = emit.get(&name).map_or_else(codegen, |x| Ok(x.clone()))?;
                             Ok((typ, IR::Call(Box::new(IR::Variable(name)), args_ir.clone())))
