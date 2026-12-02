@@ -76,8 +76,11 @@ impl Expr {
                 );
                 let ir = count!(dict, |(offset, (key, (typ, val)))| IR::Write(
                     typ.to_basic(),
-                    ptr!(),
-                    ()
+                    ptr!(IR::Add(
+                        ptr!(IR::Variable(id.to_string())),
+                        ptr!(IR::Integer(offset * 8))
+                    )),
+                    ptr!(val.clone()),
                 ));
                 Ok((Type::Dict(layout), todo!()))
             }
