@@ -91,16 +91,14 @@ impl Expr {
                     .iter()
                     .map(|x| x.infer(ctx))
                     .collect::<Result<_, _>>()?;
+                let args_ir = args
+                    .iter()
+                    .map(|(t, x)| (t.to_basic(), x.clone()))
+                    .collect();
                 match func.infer(ctx)? {
-                    (Type::Extern(typ), func_ir) => Ok((
-                        *typ,
-                        IR::Call(
-                            Box::new(func_ir),
-                            args.iter()
-                                .map(|(t, x)| (t.to_basic(), x.clone()))
-                                .collect(),
-                        ),
-                    )),
+                    (Type::Extern(typ), func_ir) => {
+                        Ok((*typ, IR::Call(Box::new(func_ir), args_ir)))
+                    }
                     (Type::Lambda(name), _) => {
                         let (params, body) = ctx.lambda[&(name.clone(), args.len())].clone();
                         let mangle: String = args.iter().map(|(t, _)| format!("{t:?}")).collect();
@@ -116,15 +114,7 @@ impl Expr {
                             .name(name.clone())
                             .argc(args.len())
                             .body(func_ir);
-                        Ok((
-                            typ,
-                            IR::Call(
-                                Box::new(IR::Variable(name)),
-                                args.iter()
-                                    .map(|(t, x)| (t.to_basic(), x.clone()))
-                                    .collect(),
-                            ),
-                        ))
+                        Ok((typ, IR::Call(Box::new(IR::Variable(name)), args_ir)))
                     }
                     _ => Err(CompileError::Invalid),
                 }
