@@ -82,8 +82,10 @@ impl Expr {
                 Ok((Type::Dict(layout), IR::Block([vec![init], ir].concat())))
             }
             Expr::Member(value, key) => match value.infer(ctx)? {
-                Type::Dict((layout, ir)) => {}
-                (typ, _) => return Err(CompileError::Type(Type::Dict(IndexMap::new()), typ)),
+                (Type::Dict(layout), ir) => match layout.get(key) {
+                    None => Err(CompileError::Undefined(key)),
+                },
+                (typ, _) => Err(CompileError::Type(Type::Dict(IndexMap::new()), typ)),
             },
             Expr::Variable(name) => match (ctx.local.scope.get(&name), ctx.local.lib.get(&name)) {
                 (Some((typ, id)), _) => Ok((typ.clone(), IR::Variable(id.to_string()))),
