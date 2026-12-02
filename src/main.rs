@@ -4,11 +4,12 @@ pub mod typ;
 
 pub use emit::{Assembly, AssemblyBuilder, Frame, FrameBuilder, IR, Type as BasicType};
 
-pub use derive_builder::Builder;
-pub use env_logger;
-pub use indexmap::{IndexMap, IndexSet, indexmap};
-pub use serde::Deserialize;
-pub use std::io::{Read, Write, stdin, stdout};
+use clap::Parser;
+use derive_builder::Builder;
+use env_logger;
+use indexmap::IndexMap;
+use serde::Deserialize;
+use std::io::{Read, Write, stdin, stdout};
 
 #[derive(Clone, Debug)]
 pub enum Expr {
@@ -61,6 +62,20 @@ pub enum ParseError {
     Operator(String),
 }
 
+#[derive(Parser, Debug)]
+#[command(version, about, long_about = None)]
+struct Args {
+    /// 処理対象のファイル名（位置引数）
+    name: String,
+
+    /// 繰り返し回数（--count / -c）
+    #[arg(short, long, default_value_t = 1)]
+    count: u8,
+
+    /// 詳細ログを表示（--verbose / -v）
+    #[arg(short, long)]
+    verbose: bool,
+}
 fn main() {
     env_logger::init();
     macro_rules! ok {

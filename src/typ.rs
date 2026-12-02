@@ -11,7 +11,7 @@ impl Expr {
         ));
         Expr::Bind(main.clone(), Box::new(self.clone()), main).infer(ctx)?;
         let asm = AssemblyBuilder::default()
-            .abi(toml::from_str(include_str!("../config/Linux.abi.toml")).unwrap())
+            .abi(toml::from_str(include_str!("../config/Linux.toml")).unwrap())
             .define(ctx.frame.clone())
             .extrn(vec![String::from("printf")])
             .build()
