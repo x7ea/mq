@@ -31,7 +31,7 @@ pub struct ABIConfig {
 #[derive(Clone, Debug, Default, Builder, Deserialize)]
 pub struct Register {
     args: Vec<String>,
-    #[serde(rename = "acumulator")]
+    #[serde(rename = "accumulator")]
     ret: String,
     #[serde(rename = "data_sub")]
     sub: String,
