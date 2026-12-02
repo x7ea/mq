@@ -1,3 +1,5 @@
 /target
 *.asm
 *.o
+main
+main.n5
