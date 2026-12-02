@@ -96,7 +96,7 @@ fn test() {
     let asm = AssemblyBuilder::default()
         .define(vec![main, func])
         .extrn(vec!["printf".to_owned()])
-        .abi(toml::from_str(include_str!("abi/linux.toml")).unwrap())
+        .abi(toml::from_str(include_str!("../abi/linux.toml")).unwrap())
         .build()
         .unwrap();
 
