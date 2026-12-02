@@ -3,18 +3,14 @@ use crate::*;
 impl Expr {
     pub fn compile(&self) -> Result<String, CompileError> {
         let ctx = &mut Context::default();
-        let (_, ir) = self.infer(ctx)?;
-        let scope = ctx.local.mangle.iter().enumerate();
-        let frame = FrameBuilder::default()
-            .name(String::from("main"))
-            .argc(0)
-            .body(ir)
-            .var(scope.map(|(i, x)| (i.to_string(), x.to_basic())).collect())
-            .build()
-            .unwrap();
+        let main = Box::new(Expr::Apply(
+            Box::new(Expr::Variable(String::from("main"))),
+            vec![],
+        ));
+        Expr::Bind(main.clone(), Box::new(self.clone()), main).infer(ctx)?;
         let asm = AssemblyBuilder::default()
             .abi(toml::from_str(include_str!("../config/Linux.abi.toml")).unwrap())
-            .define(vec![frame])
+            .define(ctx.frame.clone())
             .extrn(vec![String::from("printf")])
             .build()
             .unwrap();
