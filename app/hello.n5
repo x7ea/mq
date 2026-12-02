@@ -1,1 +1,1 @@
-msgbox("Hello")
+print(if msgbox(3) then "Ok" else "No")
