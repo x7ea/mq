@@ -25,6 +25,12 @@ impl Expr {
     pub fn infer(&self, ctx: &mut Context) -> Result<(Type, IR), CompileError> {
         match self.clone() {
             Expr::Integer(i) => Ok((Type::Integer, IR::Integer(i))),
+            Expr::Add(lhs, rhs) => match (lhs.infer(ctx)?, rhs.infer(ctx)?) {
+                ((typ @ Type::Integer, ir_n), (Type::Integer, ir_m)) => {
+                    Ok((typ, IR::Add(typ.to_basic(), Box::new(ir_m), Box::new(ir_m))))
+                }
+                _ => Err(CompileError::Invalid),
+            },
             Expr::Variable(name) => match ctx.scope.get(&name) {
                 Some((typ, id)) => Ok((typ.clone(), IR::Variable(id.to_string()))),
                 None => Err(CompileError::Undefined(name.clone())),
@@ -41,7 +47,7 @@ impl Expr {
                     let bind_ir = IR::Local(id.to_string(), Box::new(value_ir));
                     (ret, IR::Block(vec![bind_ir, expr_ir]))
                 }),
-                _ => Err(CompileError::InvalidBind),
+                _ => Err(CompileError::Invalid),
             },
         }
     }
