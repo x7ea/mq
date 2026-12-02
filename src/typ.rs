@@ -46,7 +46,7 @@ impl Expr {
                 (None, None) => Err(CompileError::Undefined(name.clone())),
             },
             Expr::Bind(name, value, expr) => match *name {
-                Expr::Variable(name) => transaction!(ctx.local, {
+                Expr::Variable(name) => transaction!(ctx.local.scope, {
                     let (typ, value_ir) = value.infer(ctx)?;
 
                     let id = ctx.local.mangle.len();
@@ -57,7 +57,7 @@ impl Expr {
                     let bind_ir = IR::Local(id.to_string(), Box::new(value_ir));
                     (ret, IR::Block(vec![bind_ir, expr_ir]))
                 }),
-                Expr::Apply(name, args) => transaction!(ctx.local, {
+                Expr::Apply(name, args) => transaction!(ctx.local.scope, {
                     let Expr::Variable(name) = *name else {
                         return Err(CompileError::Invalid);
                     };
@@ -73,7 +73,7 @@ impl Expr {
                     ctx.local.lib.insert(name.clone(), Type::Lambda(name));
                     expr.infer(ctx)?
                 }),
-                Expr::String(name) => transaction!(ctx.local, {
+                Expr::String(name) => transaction!(ctx.local.lib, {
                     let Expr::Type(typ) = *value else {
                         return Err(CompileError::Invalid);
                     };
@@ -98,21 +98,23 @@ impl Expr {
                     (Type::Lambda(name), _) => {
                         let (params, body) = ctx.lambda[&(name.clone(), args.len())].clone();
                         let mangle: String = args.iter().map(|(t, _)| format!("{t:?}")).collect();
-                        let (typ, func_ir) = transaction!(ctx.local, {
+                        let ((typ, func_ir), scope) = transaction!(ctx.local, {
                             for (id, (param, (typ, _))) in params.iter().zip(&args).enumerate() {
                                 ctx.local.scope.insert(param.clone(), (typ.clone(), id));
                                 ctx.local.mangle.push(typ.clone());
                             }
-                            body.infer(ctx)?
+                            let ret = body.infer(ctx)?;
+                            let scope = ctx.local.mangle.iter().enumerate();
+                            let scope = scope.map(|(i, x)| (i.to_string(), x.to_basic())).collect();
+                            (ret, scope)
                         })?;
                         let name = format!("{name}_{mangle}");
-                        let scope = ctx.local.mangle.iter().enumerate();
                         ctx.frame.push(
                             FrameBuilder::default()
                                 .name(name.clone())
                                 .argc(args.len())
                                 .body(func_ir)
-                                .var(scope.map(|(i, x)| (i.to_string(), x.to_basic())).collect())
+                                .var(scope)
                                 .build()
                                 .unwrap(),
                         );
