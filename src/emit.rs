@@ -184,7 +184,6 @@ impl IR {
                 format!("{test}\tset{op} al\n\tmovzx {rax}, al\n")
             }};
         }
-
         match self {
             IR::Integer(0) => format!("\txor {rax}, {rax}\n"),
             IR::Integer(value) => format!("\tmov {rax}, {value}\n"),
