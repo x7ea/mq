@@ -63,7 +63,7 @@ impl Expr {
                         let ir = IR::If(Box::new(cond), Box::new(then), Some(Box::new(els)));
                         Ok((n, ir))
                     }
-                    a => Err(CompileError::Invalid),
+                    _ => Err(CompileError::Invalid),
                 }
             }
             Expr::Variable(name) => match (ctx.local.scope.get(&name), ctx.local.lib.get(&name)) {
