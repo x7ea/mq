@@ -15,7 +15,7 @@ impl Expr {
         let asm = AssemblyBuilder::default()
             .abi(toml::from_str(include_str!("../config/linux.abi.toml")).unwrap())
             .define(vec![frame])
-            .extrn(vec![])
+            .extrn(vec![String::from("printf")])
             .build()
             .unwrap();
 
