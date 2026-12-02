@@ -83,10 +83,25 @@ impl Expr {
                     let bind_ir = IR::Local(id.to_string(), ptr!(value_ir));
                     (ret, IR::Block(vec![bind_ir, expr_ir]))
                 }),
-                (Expr::Member(name, key), value) => {
-                    Expr::Member(name, key).infer(ctx)?;
-                    todo!()
-                }
+                (Expr::Member(value, key), update) => match value.infer(ctx)? {
+                    (Type::Dict(layout), value_ir) => match layout.get_index_of(&key) {
+                        Some(offset) => {
+                            let typ = layout[&key].clone();
+                            let (update, up_ir) = update.infer(ctx)?;
+                            let Some(typ) = typ.unify(&update) else {
+                                return Err(CompileError::Type(typ, update));
+                            };
+                            let addr = ptr!(IR::Add(
+                                BasicType::Integer,
+                                ptr!(value_ir),
+                                ptr!(IR::Integer(offset as i64 * 8))
+                            ));
+                            Ok((typ.clone(), IR::Write(typ.to_basic(), addr, ptr!(up_ir))))
+                        }
+                        None => Err(CompileError::Undefined(key)),
+                    },
+                    (typ, _) => Err(CompileError::Type(Type::Dict(IndexMap::new()), typ)),
+                },
                 (Expr::Apply(name, args), value) => transaction!(ctx.local.scope, {
                     let Expr::Variable(name) = *name else {
                         return Err(CompileError::Invalid);
