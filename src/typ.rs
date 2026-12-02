@@ -13,7 +13,7 @@ impl Expr {
             .build()
             .unwrap();
         let asm = AssemblyBuilder::default()
-            .abi(toml::from_str(include_str!("../abi/linux.toml")).unwrap())
+            .abi(toml::from_str(include_str!("../config/linux.abi.toml")).unwrap())
             .define(vec![frame])
             .extrn(vec![])
             .build()
