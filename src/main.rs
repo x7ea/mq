@@ -13,6 +13,7 @@ pub use std::io::{Read, Write, stdin, stdout};
 #[derive(Clone, Debug)]
 pub enum Expr {
     Integer(i64),
+    Float(f64),
     Variable(String),
     Add(Box<Expr>, Box<Expr>),
     Bind(Box<Expr>, Box<Expr>, Box<Expr>),
@@ -27,7 +28,7 @@ pub struct Context {
 #[derive(Clone, Debug)]
 pub enum Type {
     Integer,
-    Class(String),
+    Float,
 }
 
 #[derive(Clone, Debug)]
