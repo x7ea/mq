@@ -144,8 +144,9 @@ impl IR {
                 match $typ {
                     Type::Integer => format!("{n}\tpush rax\n{m}\tmov r10, rax\n\tpop rax\n"),
                     Type::Float => {
-                        let (push, pop) = (fpush!("xmm0"), fpop!("xmm0"));
-                        format!("{b}{push}{m}\tmovsd xmm1, xmm0\n{pop}")
+                        let (ret, sub) = (ctx.abi.xmm.ret.clone(), ctx.abi.xmm.sub.clone());
+                        let (push, pop) = (fpush!(ret), fpop!(ret));
+                        format!("{n}{push}{m}\tmovsd xmm1, xmm0\n{pop}")
                     }
                 }
             }};
