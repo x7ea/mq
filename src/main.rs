@@ -2,7 +2,7 @@ pub mod emit;
 pub mod parse;
 pub mod typ;
 
-pub use emit::{Assembly, AssemblyBuilder, Frame, FrameBuilder, IR, Type as BasicType};
+pub use emit::{ABIConfig, Assembly, AssemblyBuilder, Frame, FrameBuilder, IR, Type as BasicType};
 
 use clap::Parser;
 use derive_builder::Builder;
@@ -69,21 +69,11 @@ pub enum ParseError {
 #[derive(Parser, Debug)]
 #[command(version, about, long_about = None)]
 struct Args {
-    name: String,
-    #[arg(short, long)]
+    src: String,
+    #[arg(long)]
     abi: String,
 }
 fn main() {
-    env_logger::init();
-    let args = Args::parse();
-    let Ok(src) = read_to_string(args.name.clone()) else {
-        eprintln!("Error! no source file: {}", args.name);
-        return;
-    };
-    let Ok(abi) = read_to_string(args.abi.clone()) else {
-        eprintln!("Error! no ABI file: {}", args.abi);
-        return;
-    };
     macro_rules! ok {
         ($val: expr) => {
             match $val {
@@ -92,9 +82,16 @@ fn main() {
             }
         };
     }
+    env_logger::init();
+    let args = Args::parse();
+
+    let src = ok!(read_to_string(args.src.clone()));
+    let config = ok!(read_to_string(args.abi.clone()));
+    let abi = ok!(toml::from_str(&config));
+
     let asm = ok!(ok!(Expr::parse(&src)).compile(&abi));
 
-    let mut path = PathBuf::from(&args.name);
+    let mut path = PathBuf::from(&args.src);
     path.set_extension("asm");
 
     ok!(ok!(File::create(path)).write_all(asm.as_bytes()));
