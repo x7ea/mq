@@ -1,6 +1,6 @@
-use crate::*;
+use serde::Deserialize;
 
-pub const _ABI: [&str; 6] = ["rdi", "rsi", "rdx", "rcx", "r8", "r9"];
+use crate::*;
 
 #[derive(Clone, Debug, Builder, Default)]
 pub struct Assembly {
@@ -17,7 +17,7 @@ pub struct Frame {
     body: IR,
 }
 
-#[derive(Clone, Debug, Default, Builder)]
+#[derive(Clone, Debug, Default, Builder, Deserialize)]
 pub struct ABIConfig {
     name: String,
     arch: String,
@@ -26,7 +26,7 @@ pub struct ABIConfig {
     xmm: Register,
 }
 
-#[derive(Clone, Debug, Default, Builder)]
+#[derive(Clone, Debug, Default, Builder, Deserialize)]
 pub struct Register {
     ret: String,
     sub: String,
