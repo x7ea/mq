@@ -126,6 +126,7 @@ impl Expr {
                             return Err(CompileError::Undefined(name));
                         };
                         let compile = |(params, body): &(Vec<String>, Expr)| {
+                            ctx.emit.insert(name.clone(), Type::Any);
                             let mangle: String = map!(args, |(t, _)| format!("_{t:?}")).concat();
                             let (name, emit) = (format!("{name}{mangle}"), ctx.emit.clone());
                             let codegen = || {
@@ -165,6 +166,21 @@ impl Expr {
             }
             Expr::Type(typ) => Ok((typ, IR::Null)),
             _ => Err(CompileError::Invalid),
+        }
+    }
+}
+
+impl PartialEq for Type {
+    fn eq(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Type::Integer, Type::Integer)
+            | (Type::Bool, Type::Bool)
+            | (Type::String, Type::String)
+            | (Type::Float, Type::Float) => true,
+            (Type::Extern(n), Type::Extern(m)) => n == m,
+            (Type::Lambda(_), Type::Lambda(_)) => true,
+            (Type::Any, _) | (_, Type::Any) => true,
+            _ => false,
         }
     }
 }
