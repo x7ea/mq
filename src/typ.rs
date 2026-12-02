@@ -130,7 +130,4 @@ macro_rules! transaction {
         $ctx = temp;
         ret
     }};
-    ($($ctx: expr)*, => $inner_process: block) => {{
-        $( transaction!($ctx, $inner_process) )?
-    }};
 }
