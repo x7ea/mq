@@ -5,22 +5,18 @@ pub const ABI: [&str; 6] = ["rdi", "rsi", "rdx", "rcx", "r8", "r9"];
 #[derive(Builder, Default)]
 #[builder(setter(into))]
 pub struct Assembly {
-    pub extrn: Vec<String>,
-    pub define: Vec<Frame>,
-}
-
-pub struct ABIConfig {
-    pub define: Vec<Frame>,
+    extrn: Vec<String>,
+    define: Vec<Frame>,
 }
 
 type Scope = IndexMap<String, Type>;
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, Builder, Default)]
 pub struct Frame {
-    pub name: String,
-    pub argc: usize,
-    pub var: Scope,
-    pub body: IR,
+    name: String,
+    argc: usize,
+    var: Scope,
+    body: IR,
 }
 
 #[derive(Clone, Debug, Default)]
