@@ -31,5 +31,6 @@ let _ = (
 let _ = print(age(20)) in
 let _ = print(age(15)) in
 
-let dict = { a: 1, b: 2 } in
- dict.b
+let dict = { a: "jk", b: 2 } in
+
+print(dict.h)
