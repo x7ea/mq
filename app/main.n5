@@ -19,7 +19,7 @@ let _ = (
 ) in
 let y = plus(x) in
 
-let is_zero(n) = if n == 0 then "Zero" else "Non-zero" in
+let age(n) = if n >= 18 then "Adult" else "Child" in
 
 let puts = print in
-puts(is_zero(y))
+puts(age(y))
