@@ -65,7 +65,7 @@ impl Expr {
                     let Expr::Type(typ) = *value else {
                         return Err(CompileError::Invalid);
                     };
-                    ctx.lib.insert(name, typ.clone());
+                    ctx.lib.insert(name, Type::Extern(Box::new(typ.clone())));
                     expr.infer(ctx)?
                 }),
                 _ => Err(CompileError::Invalid),
