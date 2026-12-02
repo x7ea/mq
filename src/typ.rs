@@ -65,16 +65,12 @@ impl Expr {
                 let id = ctx.local.mangle.len();
                 ctx.local.mangle.push(Type::Dict(layout.clone()));
 
-                let init = IR::Local(
-                    id.to_string(),
-                    ptr!(IR::Call(
-                        ptr!(IR::Variable(String::from("calloc"))),
-                        vec![
-                            (BasicType::Integer, IR::Integer(dict.len() as i64)),
-                            (BasicType::Integer, IR::Integer(8)),
-                        ],
-                    )),
-                );
+                let size = vec![
+                    (BasicType::Integer, IR::Integer(dict.len() as i64)),
+                    (BasicType::Integer, IR::Integer(8)),
+                ];
+                let call = ptr!(IR::Call(ptr!(IR::Variable(String::from("calloc"))), size));
+                let init = IR::Local(id.to_string(), call);
                 let ir: Vec<IR> = count!(dict, |(offset, (_, (typ, val)))| {
                     let addr = ptr!(IR::Add(
                         typ.to_basic(),
