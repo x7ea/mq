@@ -34,7 +34,7 @@ let _ = print(age(15)) in
 let dict = {
     msg: "Hello",
     date: 3.14,
-    nest: { inner: 114514 }
+    nest: { inner: 1968 }
 } in
 let _ = print(dict.msg) in
 let _ = print(dict.date) in
