@@ -11,14 +11,15 @@ let print(x) = (
 
 let add(n, m) = n + m in
 let inc(i) = add(i, 0.1) in
+let inc(i) = add(i, 1) in
 
 let x = 4.3 in
 let _ = print(x) in
 
 let x = 5 in
 let _ = (
-    let x = 6.3 in
+    let x = 3.14 in
     print(inc(x))
 ) in
-let y = x + 2 in
-print(x)
+let y = (inc(x)) in
+print(y)
