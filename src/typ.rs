@@ -30,6 +30,25 @@ impl Expr {
                 }
             }};
         }
+        macro_rules! dict {
+            ($value: expr, $key: expr) => {
+                match $value.infer(ctx)? {
+                    (Type::Dict(layout), value_ir) => match layout.get_index_of(&$key) {
+                        Some(offset) => {
+                            let typ = layout[&$key].clone();
+                            let addr = ptr!(IR::Add(
+                                BasicType::Integer,
+                                ptr!(value_ir),
+                                ptr!(IR::Integer(offset as i64 * 8))
+                            ));
+                            (typ, addr)
+                        }
+                        None => return Err(CompileError::Undefined($key)),
+                    },
+                    (typ, _) => return Err(CompileError::Type(Type::Dict(IndexMap::new()), typ)),
+                }
+            };
+        }
         match self.clone() {
             Expr::Integer(i) => Ok((Type::Integer, IR::Integer(i))),
             Expr::Bool(i) => Ok((Type::Bool, IR::Integer(if i { 1 } else { 0 }))),
@@ -83,27 +102,16 @@ impl Expr {
                     let bind_ir = IR::Local(id.to_string(), ptr!(value_ir));
                     (ret, IR::Block(vec![bind_ir, expr_ir]))
                 }),
-                (Expr::Member(value, key), update) => match value.infer(ctx)? {
-                    (Type::Dict(layout), value_ir) => match layout.get_index_of(&key) {
-                        Some(offset) => {
-                            let typ = layout[&key].clone();
-                            let (update, up_ir) = update.infer(ctx)?;
-                            let Some(typ) = typ.unify(&update) else {
-                                return Err(CompileError::Type(typ, update));
-                            };
-                            let addr = ptr!(IR::Add(
-                                BasicType::Integer,
-                                ptr!(value_ir),
-                                ptr!(IR::Integer(offset as i64 * 8))
-                            ));
-                            let (ret, expr_ir) = expr.infer(ctx)?;
-                            let write_ir = IR::Write(typ.to_basic(), addr, ptr!(up_ir));
-                            Ok((ret, IR::Block(vec![write_ir, expr_ir])))
-                        }
-                        None => Err(CompileError::Undefined(key)),
-                    },
-                    (typ, _) => Err(CompileError::Type(Type::Dict(IndexMap::new()), typ)),
-                },
+                (Expr::Member(value, key), update) => {
+                    let (typ, addr) = dict!(value, key);
+                    let (update, up_ir) = update.infer(ctx)?;
+                    let Some(typ) = typ.unify(&update) else {
+                        return Err(CompileError::Type(typ, update));
+                    };
+                    let (ret, expr_ir) = expr.infer(ctx)?;
+                    let write_ir = IR::Write(typ.to_basic(), addr, ptr!(up_ir));
+                    Ok((ret, IR::Block(vec![write_ir, expr_ir])))
+                }
                 (Expr::Apply(name, args), value) => transaction!(ctx.local.scope, {
                     let Expr::Variable(name) = *name else {
                         return Err(CompileError::Invalid);
@@ -215,21 +223,10 @@ impl Expr {
                 let ir = IR::Block([vec![init], ir, vec![IR::Variable(id.to_string())]].concat());
                 Ok((Type::Dict(layout), ir))
             }
-            Expr::Member(value, key) => match value.infer(ctx)? {
-                (Type::Dict(layout), value_ir) => match layout.get_index_of(&key) {
-                    Some(offset) => {
-                        let typ = layout[&key].clone();
-                        let addr = ptr!(IR::Add(
-                            BasicType::Integer,
-                            ptr!(value_ir),
-                            ptr!(IR::Integer(offset as i64 * 8))
-                        ));
-                        Ok((typ.clone(), IR::Read(typ.to_basic(), addr)))
-                    }
-                    None => Err(CompileError::Undefined(key)),
-                },
-                (typ, _) => Err(CompileError::Type(Type::Dict(IndexMap::new()), typ)),
-            },
+            Expr::Member(value, key) => {
+                let (typ, addr) = dict!(value, key);
+                Ok((typ.clone(), IR::Read(typ.to_basic(), addr)))
+            }
             Expr::Type(typ) => Ok((typ, IR::Null)),
         }
     }
