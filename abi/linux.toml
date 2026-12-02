@@ -1,13 +1,13 @@
 name = "System V AMD64"
-arch = "x86_64"
-align = 16
+architecture = "x86_64"
+stack_alignment = 16
 
-[reg]
-ret = "rax"
-sub = "r10"
+[general]
+acumulator = "rax"
+data = "r10"
 args = ["rdi", "rsi", "rdx", "rcx", "r8", "r9"]
 
-[xmm]
-ret = "xmm0"
-sub = "xmm1"
+[float]
+acumulator = "xmm0"
+data = "xmm1"
 args = ["xmm0", "xmm1", "xmm2", "xmm3", "xmm4", "xmm5", "xmm6", "xmm7"]
