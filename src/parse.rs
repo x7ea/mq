@@ -30,6 +30,8 @@ impl Expr {
             Expr::parse(src)
         } else if let Ok((func, args)) = surround!(&src, "(", ")") {
             Ok(Expr::Apply(parse!(&func), serial!(&args, Expr::parse)))
+        } else if let Some(src) = surround!("\"", src, "\"") {
+            Ok(Expr::String(src.to_string()))
         } else {
             Ok(Expr::Variable(src.clone()))
         }
