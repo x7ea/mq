@@ -229,8 +229,8 @@ impl IR {
                     return format!("\tlea {rax}, [{name}]\n");
                 };
                 match (ctx.frame.var[name].clone(), (addr + 1) * 8) {
-                    (Type::Integer, addr) => format!("\tmov rax, [rbp-{addr}]\n"),
-                    (Type::Float, addr) => format!("\tmovsd xmm0, [rbp-{addr}]\n"),
+                    (Type::Integer, addr) => format!("\tmov {rax}, [rbp-{addr}]\n"),
+                    (Type::Float, addr) => format!("\tmovsd {xmm0}, [rbp-{addr}]\n"),
                 }
             }
             IR::Local(name, value) => {
