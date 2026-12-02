@@ -60,6 +60,19 @@ impl Expr {
                 let dict: Vec<(String, (Type, IR))> =
                     remap!(value, |(k, v)| Ok((k.to_owned(), v.infer(ctx)?)));
                 let layout = count!(dict, |(_, (k, (v, _)))| (k.to_string(), v.to_owned()));
+
+                let init = IR::Call(
+                    ptr!(IR::Variable(String::from("calloc"))),
+                    vec![
+                        (Type::Integer, IR::Integer(dict.len() as i64)),
+                        (Type::Integer, IR::Integer(8)),
+                    ],
+                );
+                let ir = count!(dict, |(offset, (key, (typ, val)))| IR::Write(
+                    typ.to_basic(),
+                    ptr!(),
+                    ()
+                ));
                 Ok((Type::Dict(layout), todo!()))
             }
             Expr::Variable(name) => match (ctx.local.scope.get(&name), ctx.local.lib.get(&name)) {
