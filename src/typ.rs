@@ -151,9 +151,9 @@ impl Expr {
                         };
                         let compile = |(params, body): &(Vec<String>, Expr)| {
                             let mangle: String = map!(args, |(typ, _)| format!("_{typ}")).concat();
-                            let (name, emit) = (format!("{name}{mangle}"), ctx.used.clone());
+                            let name = format!("{name}{mangle}");
                             let ir = IR::Call(ptr!(IR::Variable(name.clone())), args_ir.clone());
-                            if let Some(typ) = emit.get(&name) {
+                            if let Some(typ) = ctx.used.get(&name) {
                                 return Ok((typ.clone(), ir));
                             }
                             transaction!(ctx.focus, {
