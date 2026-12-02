@@ -36,11 +36,8 @@ impl Expr {
                     (Type::Dict(layout), value_ir) => match layout.get_index_of(&$key) {
                         Some(offset) => {
                             let typ = layout[&$key].clone();
-                            let addr = ptr!(IR::Add(
-                                BasicType::Integer,
-                                ptr!(value_ir),
-                                ptr!(IR::Integer(offset as i64 * 8))
-                            ));
+                            let offset = ptr!(IR::Integer(offset as i64 * 8));
+                            let addr = ptr!(IR::Add(BasicType::Integer, ptr!(value_ir), offset));
                             (typ, addr)
                         }
                         None => return Err(CompileError::Undefined($key)),
