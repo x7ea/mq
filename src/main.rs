@@ -22,6 +22,7 @@ pub enum Expr {
     Bool(bool),
     String(String),
     Dict(IndexMap<String, Expr>),
+    Dict(Box<Expr>, String),
     Variable(String),
     Apply(Box<Expr>, Vec<Expr>),
     Bind(Box<Expr>, Box<Expr>, Box<Expr>),
