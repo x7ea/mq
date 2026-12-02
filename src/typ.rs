@@ -78,7 +78,7 @@ impl Expr {
 
                     let signature = (name.clone(), args.len());
                     if let Some(lambda) = ctx.lambda.get_mut(&signature) {
-                        *lambda = vec![(args, value)];
+                        lambda.push((args, value));
                     } else {
                         ctx.lambda.insert(signature, vec![(args, value)]);
                     }
@@ -134,8 +134,8 @@ impl Expr {
                             Ok((typ, IR::Call(Box::new(IR::Variable(name)), args_ir.clone())))
                         };
                         let tried: Vec<_> = define.iter().map(compile).collect();
-                        let failed: Vec<_> = tried.iter().filter(|x| x.is_ok()).collect();
-                        let unify: Vec<_> = tried.iter().filter(|x| x.is_err()).collect();
+                        let unify: Vec<_> = tried.iter().filter(|x| x.is_ok()).collect();
+                        let failed: Vec<_> = tried.iter().filter(|x| x.is_err()).collect();
                         unify.first().map_or_else(|| failed[0], |v| v).clone()
                     }
                     _ => Err(CompileError::Invalid),
