@@ -41,7 +41,6 @@ impl Expr {
                         Box::new(IR::Cast(typ.to_basic(), Box::new(ir_m))),
                     ),
                 )),
-                _ => Err(CompileError::Invalid),
             },
             Expr::Variable(name) => match ctx.scope.get(&name) {
                 Some((typ, id)) => Ok((typ.clone(), IR::Variable(id.to_string()))),
