@@ -240,8 +240,8 @@ impl IR {
                     (Type::Float, val, addr) => format!("{val}\tmovsd [rbp-{addr}], xmm0\n"),
                 }
             }
-            IR::Read(Type::Integer, addr) => addr.emit(ctx) + "\tmov rax, [rax]\n",
-            IR::Read(Type::Float, addr) => addr.emit(ctx) + "\tmovsd xmm0, [rax]\n",
+            IR::Read(Type::Integer, addr) => addr.emit(ctx) + &format!("\tmov {rax}, [{rax}]\n"),
+            IR::Read(Type::Float, addr) => addr.emit(ctx) + &format!("\tmovsd {xmm0}, [{rax}]\n"),
             IR::Write(typ, n, m) => match typ {
                 Type::Integer => spill!(typ, m, n) + &format!("\tmov [{rdx}], {rax}\n"),
                 Type::Float => spill!(typ, m, n) + &format!("\tmovsd [{rdx}], {xmm0}\n"),
