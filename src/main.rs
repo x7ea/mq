@@ -1,10 +1,8 @@
 pub mod emit;
-pub mod err;
 pub mod parse;
 pub mod typ;
 
 pub use emit::{Assembly, AssemblyBuilder, Frame, FrameBuilder, IR, Type as BasicType};
-pub use err::{CompileError, ParseError};
 
 pub use derive_builder::Builder;
 pub use env_logger;
@@ -28,6 +26,19 @@ pub struct Context {
 pub enum Type {
     Integer,
     Class(String),
+}
+
+#[derive(Clone, Debug)]
+pub enum CompileError {
+    Undefined(String),
+    Duplicate(String),
+    InvalidBind,
+}
+
+#[derive(Clone, Debug)]
+pub enum ParseError {
+    NotClosed(String),
+    Expected(String),
 }
 
 fn main() {
