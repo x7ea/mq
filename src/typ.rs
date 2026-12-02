@@ -134,7 +134,7 @@ impl Expr {
                         let tried: Vec<_> = define.iter().map(compile).collect();
                         let failed: Vec<_> = tried.iter().filter(|x| x.is_ok()).collect();
                         let unify: Vec<_> = tried.iter().filter(|x| x.is_err()).collect();
-                        unify.first().map_or(failed[0], |v| v).clone()
+                        unify.first().map_or_else(|| failed[0], |v| v).clone()
                     }
                     _ => Err(CompileError::Invalid),
                 }
