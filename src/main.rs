@@ -27,6 +27,7 @@ pub struct Context {
     lib: IndexMap<String, Type>,
     scope: IndexMap<String, (Type, usize)>,
     mangle: Vec<Type>,
+    frame: Vec<Frame>,
 }
 
 #[derive(Clone, Debug)]
