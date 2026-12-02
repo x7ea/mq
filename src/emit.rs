@@ -191,10 +191,10 @@ impl IR {
                     .replace("\"\", ", "");
                 let name = format!("String{}", label!());
                 ctx.data += &format!("\t{name} db {val}\n");
-                format!("\tmov rax, {name}\n")
+                format!("\tmov {rax}, {name}\n")
             }
-            IR::Cast(Type::Integer, i) => i.emit(ctx) + "\tcvtsd2si rax, xmm0\n",
-            IR::Cast(Type::Float, f) => f.emit(ctx) + "\tcvtsi2sd xmm0, rax\n",
+            IR::Cast(Type::Integer, i) => i.emit(ctx) + "\tcvtsd2si {rax}, {xmm0}\n",
+            IR::Cast(Type::Float, f) => f.emit(ctx) + "\tcvtsi2sd {xmm0}, {rax}\n",
             IR::Add(typ @ Type::Float, n, m) => op!("addsd", typ, n, m),
             IR::Sub(typ @ Type::Float, n, m) => op!("subsd", typ, n, m),
             IR::Mul(typ @ Type::Float, n, m) => op!("mulsd", typ, n, m),
