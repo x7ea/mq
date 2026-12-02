@@ -23,6 +23,8 @@ pub enum Expr {
     String(String),
     Variable(String),
     Apply(Box<Expr>, Vec<Expr>),
+    Bind(Box<Expr>, Box<Expr>, Box<Expr>),
+    Type(Type),
     Add(Box<Expr>, Box<Expr>),
     Sub(Box<Expr>, Box<Expr>),
     Mul(Box<Expr>, Box<Expr>),
@@ -33,8 +35,6 @@ pub enum Expr {
     Leq(Box<Expr>, Box<Expr>),
     Grt(Box<Expr>, Box<Expr>),
     Geq(Box<Expr>, Box<Expr>),
-    Bind(Box<Expr>, Box<Expr>, Box<Expr>),
-    Type(Type),
 }
 
 #[derive(Clone, Debug, Default)]
