@@ -74,7 +74,7 @@ impl Expr {
                         ],
                     )),
                 );
-                let ir = count!(dict, |(offset, (key, (typ, val)))| IR::Write(
+                let ir: Vec<IR> = count!(dict, |(offset, (key, (typ, val)))| IR::Write(
                     typ.to_basic(),
                     ptr!(IR::Add(
                         typ.to_basic(),
@@ -83,7 +83,7 @@ impl Expr {
                     )),
                     ptr!(val.clone()),
                 ));
-                Ok((Type::Dict(layout), todo!()))
+                Ok((Type::Dict(layout), IR::Block([vec![init], ir].concat())))
             }
             Expr::Variable(name) => match (ctx.local.scope.get(&name), ctx.local.lib.get(&name)) {
                 (Some((typ, id)), _) => Ok((typ.clone(), IR::Variable(id.to_string()))),
