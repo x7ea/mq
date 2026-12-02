@@ -89,7 +89,7 @@ fn test() {
                     Box::new(IR::Integer(5)),
                 )),
             ),
-        ])
+        ]))
         .var(indexmap! {})
         .build()
         .unwrap();
