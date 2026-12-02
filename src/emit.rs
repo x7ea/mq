@@ -242,8 +242,10 @@ impl IR {
             }
             IR::Read(Type::Integer, addr) => addr.emit(ctx) + "\tmov rax, [rax]\n",
             IR::Read(Type::Float, addr) => addr.emit(ctx) + "\tmovsd xmm0, [rax]\n",
-            IR::Write(typ @ Type::Integer, n, m) => spill!(typ, m, n) + "\tmov [r10], rax\n",
-            IR::Write(typ @ Type::Float, n, m) => spill!(typ, m, n) + "\tmovsd [r10], xmm0\n",
+            IR::Write(typ, n, m) => match typ {
+                Type::Integer => spill!(typ, m, n) + &format!("\tmov [{rdx}], {rax}\n"),
+                Type::Float => spill!(typ, m, n) + &format!("\tmovsd [{rdx}], {xmm0}\n"),
+            },
             IR::Call(func, args) => {
                 let mut push = String::new();
                 for (typ, arg) in args.iter().rev() {
