@@ -17,9 +17,8 @@ impl Expr {
                     ctx.scope.insert(name.clone(), (typ, id));
 
                     let (ret, expr_ir) = expr.infer(ctx)?;
-                    let bind_ir =
-                        IR::Block(vec![IR::Local(id.to_string(), Box::new(value_ir)), expr_ir]);
-                    (ret, bind_ir)
+                    let bind_ir = IR::Local(id.to_string(), Box::new(value_ir));
+                    (ret, IR::Block(vec![bind_ir, expr_ir]))
                 }),
                 _ => Err(CompileError::InvalidBind),
             },
