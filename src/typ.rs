@@ -44,6 +44,7 @@ impl Expr {
             },
             Expr::Variable(name) => match (ctx.local.scope.get(&name), ctx.local.lib.get(&name)) {
                 (Some((typ, id)), _) => Ok((typ.clone(), IR::Variable(id.to_string()))),
+                (_, Some(typ)) if !ctx.extrn.contains(&name) => Ok((typ.clone(), IR::Null)),
                 (_, Some(typ)) => Ok((typ.clone(), IR::Variable(name))),
                 (None, None) => Err(CompileError::Undefined(name.clone())),
             },
@@ -75,15 +76,16 @@ impl Expr {
                         Ok(arg.to_owned())
                     });
                     let signature = (name.clone(), args.len());
-                    if let Some(lambda) = ctx.lambda.get_mut(&signature) {
+                    if let Some(lambda) = ctx.define.get_mut(&signature) {
                         lambda.push((args, value));
                     } else {
-                        ctx.lambda.insert(signature, vec![(args, value)]);
+                        ctx.define.insert(signature, vec![(args, value)]);
                     }
                     ctx.local.lib.insert(name.clone(), Type::Lambda(name));
                     expr.infer(ctx)?
                 }),
                 (Expr::String(name), Expr::Type(typ)) => transaction!(ctx.local.lib, {
+                    ctx.extrn.insert(name.clone());
                     ctx.local.lib.insert(name, Type::Extern(Box::new(typ)));
                     expr.infer(ctx)?
                 }),
@@ -97,7 +99,7 @@ impl Expr {
                         Ok((*typ, IR::Call(Box::new(func_ir), args_ir)))
                     }
                     (Type::Lambda(name), _) => {
-                        let Some(define) = ctx.lambda.get(&(name.clone(), args.len())).cloned()
+                        let Some(define) = ctx.define.get(&(name.clone(), args.len())).cloned()
                         else {
                             return Err(CompileError::Undefined(name));
                         };
