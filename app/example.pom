@@ -3,6 +3,7 @@ let "printf" = Int in
 let print(x) = printf("x = %ld\n", x) in
 let print(x, y) = printf("x = %ld, y = %ld\n", x, y) in
 
+let add(n, m) = n + m in
 let inc(i) = i + 1 in
 
 let x = 4 in
