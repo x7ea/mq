@@ -61,8 +61,11 @@ impl Expr {
                     remap!(value, |(k, v)| Ok((k.to_owned(), v.infer(ctx)?)));
                 let layout = count!(dict, |(_, (k, (v, _)))| (k.to_string(), v.to_owned()));
 
+                let id = ctx.local.mangle.len();
+                ctx.local.mangle.push(Type::Dict(layout.clone()));
+
                 let init = IR::Local(
-                    String::from("init"),
+                    id.to_string(),
                     ptr!(IR::Call(
                         ptr!(IR::Variable(String::from("calloc"))),
                         vec![
