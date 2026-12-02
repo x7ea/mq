@@ -49,6 +49,7 @@ pub enum Type {
     String,
     Extern(Box<Type>),
     Lambda(String),
+    None,
 }
 
 #[derive(Clone, Debug)]
