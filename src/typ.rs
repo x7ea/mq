@@ -68,14 +68,12 @@ impl Expr {
                     let Expr::Variable(name) = *name else {
                         return Err(CompileError::Invalid);
                     };
-                    let args = args.iter().map(|arg| {
+                    let args: Vec<String> = remap!(args, |arg| {
                         let Expr::Variable(arg) = arg else {
                             return Err(CompileError::Invalid);
                         };
                         Ok(arg.to_owned())
                     });
-                    let args: Vec<String> = args.collect::<Result<_, _>>()?;
-
                     let signature = (name.clone(), args.len());
                     if let Some(lambda) = ctx.lambda.get_mut(&signature) {
                         lambda.push((args, value));
