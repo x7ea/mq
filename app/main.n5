@@ -29,4 +29,6 @@ let _ = (
 
 let _ = print(age(20)) in
 let _ = print(age(15)) in
-3
+
+let dict = { a: 1, b: 2 } in
+ dict.b
