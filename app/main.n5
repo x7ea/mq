@@ -31,6 +31,13 @@ let _ = (
 let _ = print(age(20)) in
 let _ = print(age(15)) in
 
-let dict = { a: "jk", b: 2 } in
+let dict = {
+    msg: "Hello",
+    date: 3.14,
+    nest: { inner: 114514 }
+} in
+let _ = print(dict.msg) in
+let _ = print(dict.date) in
+let _ = print(dict.nest.inner) in
 
-print(dict.h)
+100
