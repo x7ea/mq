@@ -1,6 +1,6 @@
 use crate::*;
 
-pub const ABI: [&str; 6] = ["rdi", "rsi", "rdx", "rcx", "r8", "r9"];
+pub const _ABI: [&str; 6] = ["rdi", "rsi", "rdx", "rcx", "r8", "r9"];
 
 #[derive(Clone, Debug, Builder, Default)]
 pub struct Assembly {
@@ -22,7 +22,7 @@ pub struct ABIConfig {
     name: String,
     arch: String,
     align: usize,
-    gpr: Register,
+    reg: Register,
     xmm: Register,
 }
 
@@ -97,11 +97,12 @@ impl Frame {
             if i == self.argc {
                 break;
             }
-            alloc += &match ((i as isize - 4) * 8, typ) {
-                (_, Type::Float) if xmm < 8 => format!("\tmovsd [rbp-{ptr}], xmm{xmm}\n"),
-                (_, Type::Integer) if idx < 6 => format!("\tmov [rbp-{ptr}], {}\n", ABI[idx]),
-                (i, Type::Float) => format!("\tmovsd xmm0, [rbp+{i}]\n\tmovsd [rbp-{ptr}], xmm0\n"),
-                (i, Type::Integer) => format!("\tmov rax, [rbp+{i}]\n\tmov [rbp-{ptr}], rax\n"),
+            let us = (ctx.abi.reg.args.get(idx), ctx.abi.xmm.args.get(xmm));
+            alloc += &match ((i as isize - 4) * 8, typ, us) {
+                (_, Type::Float, (_, Some(xmm))) => format!("\tmovsd [rbp-{ptr}], xmm{xmm}\n"),
+                (_, Type::Integer, (Some(reg), _)) => format!("\tmov [rbp-{ptr}], {reg}\n"),
+                (i, Type::Integer, _) => format!("\tmov rax, [rbp+{i}]\n\tmov [rbp-{ptr}], rax\n"),
+                (i, _, _) => format!("\tmovsd xmm0, [rbp+{i}]\n\tmovsd [rbp-{ptr}], xmm0\n"),
             };
             match typ {
                 Type::Integer => idx += 1,
