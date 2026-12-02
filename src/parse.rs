@@ -46,6 +46,8 @@ impl Expr {
             Ok(Expr::Apply(parse!(&func), serial!(&args, Expr::parse)))
         } else if let Some(src) = surround!("\"", src, "\"") {
             Ok(Expr::String(src.to_string()))
+        } else if let Ok((obj, key)) = rsplit!(&src, ".") {
+            Ok(Expr::Member(parse!(obj), key))
         } else {
             Ok(Expr::Variable(src.clone()))
         }
