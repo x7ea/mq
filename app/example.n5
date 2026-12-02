@@ -1,0 +1,25 @@
+let "printf" = Int in
+
+let print(x) = (
+    let x = Int in
+    printf("x = %ld\n", x)
+) in
+let print(x) = (
+    let x = Float in
+    printf("x = %g\n", x)
+) in
+
+let add(n, m) = n + m in
+let plus(i) = add(i, 0.1) in
+let plus(i) = add(i, 1) in
+
+let x = 4.3 in
+let _ = print(x) in
+
+let x = 5 in
+let _ = (
+    let x = 3.14 in
+    print(plus(x))
+) in
+let y = plus(x) in
+print(y)
