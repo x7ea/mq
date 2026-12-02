@@ -2,11 +2,11 @@ let "printf" = None in
 
 let print(x) = (
     let x = Int in
-    printf("x = %ld\n", x)
+    printf("%ld\n", x)
 ) in
 let print(x) = (
     let x = Float in
-    printf("x = %g\n", x)
+    printf("%g\n", x)
 ) in
 
 let add(n, m) = n + m in
