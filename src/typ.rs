@@ -96,7 +96,9 @@ impl Expr {
                                 ptr!(value_ir),
                                 ptr!(IR::Integer(offset as i64 * 8))
                             ));
-                            Ok((typ.clone(), IR::Write(typ.to_basic(), addr, ptr!(up_ir))))
+                            let (ret, expr_ir) = expr.infer(ctx)?;
+                            let write_ir = IR::Write(typ.to_basic(), addr, ptr!(up_ir));
+                            Ok((ret, IR::Block(vec![write_ir, expr_ir])))
                         }
                         None => Err(CompileError::Undefined(key)),
                     },
