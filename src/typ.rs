@@ -5,18 +5,20 @@ impl Expr {
         match self.clone() {
             Expr::Integer(i) => Ok((Type::Integer, IR::Integer(i))),
             Expr::Variable(name) => match ctx.scope.get(&name) {
-                Some(typ) => Ok((typ.clone(), IR::Variable(name))),
+                Some((typ, id)) => Ok((typ.clone(), IR::Variable(id.to_string()))),
                 None => Err(CompileError::Undefined(name.clone())),
             },
             Expr::Bind(name, value, expr) => match *name {
                 Expr::Variable(name) => transaction!(ctx.scope, {
                     let (typ, value_ir) = value.infer(ctx)?;
-                    {
-                        ctx.scope.insert(name.clone(), typ.clone());
-                        ctx.scope.insert(name.clone(), typ);
-                    }
+
+                    let id = ctx.mangle.len();
+                    ctx.mangle.push(typ.clone());
+                    ctx.scope.insert(name.clone(), (typ, id));
+
                     let (ret, expr_ir) = expr.infer(ctx)?;
-                    let bind_ir = IR::Block(vec![IR::Local(name, Box::new(value_ir)), expr_ir]);
+                    let bind_ir =
+                        IR::Block(vec![IR::Local(id.to_string(), Box::new(value_ir)), expr_ir]);
                     (ret, bind_ir)
                 }),
                 _ => Err(CompileError::InvalidBind),
