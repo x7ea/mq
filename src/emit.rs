@@ -157,15 +157,12 @@ impl IR {
         }
         macro_rules! spill {
             ($typ: expr, $n: expr, $m: expr) => {{
-                let (n, m) = ($n.emit(ctx), $m.emit(ctx));
-                match $typ {
-                    Type::Integer => {
-                        format!("{n}\tpush {rax}\n{m}\tmov {rdx}, {rax}\n\tpop {rax}\n")
-                    }
-                    Type::Float => {
+                match ($typ, $n.emit(ctx), $m.emit(ctx)) {
+                    (Type::Float, n, m) => {
                         let (push, pop) = (fpush!(xmm0), fpop!(xmm0));
                         format!("{n}{push}{m}\tmovsd {xmm1}, {xmm0}\n{pop}")
                     }
+                    (_, n, m) => format!("{n}\tpush {rax}\n{m}\tmov {rdx}, {rax}\n\tpop {rax}\n"),
                 }
             }};
         }
