@@ -61,7 +61,13 @@ impl Expr {
                 }),
                 _ => Err(CompileError::Invalid),
             },
-            Expr::Apply(func, args) => {}
+            Expr::Apply(func, args) => match *func.infer(ctx)? {
+                (Type::Extern(typ), func_ir) => Ok((
+                    *typ,
+                    IR::Call(func_ir, args.iter().map(|x| x.infer(ctx)).collect()?),
+                )),
+                _ => Err(CompileError::Invalid),
+            },
         }
     }
 }
@@ -69,8 +75,8 @@ impl Expr {
 impl Type {
     fn to_basic(&self) -> BasicType {
         match self {
-            Type::Integer => BasicType::Integer,
             Type::Float => BasicType::Float,
+            _ => BasicType::Integer,
         }
     }
 }
