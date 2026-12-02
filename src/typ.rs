@@ -27,9 +27,19 @@ impl Expr {
             Expr::Integer(i) => Ok((Type::Integer, IR::Integer(i))),
             Expr::Float(i) => Ok((Type::Integer, IR::Float(i))),
             Expr::Add(lhs, rhs) => match (lhs.infer(ctx)?, rhs.infer(ctx)?) {
-                ((typ @ Type::Integer, ir_n), (Type::Integer, ir_m)) => Ok((
+                ((typ @ Type::Integer, ir_n), (Type::Integer, ir_m))
+                | ((typ @ Type::Float, ir_n), (Type::Float, ir_m)) => Ok((
                     typ.clone(),
                     IR::Add(typ.to_basic(), Box::new(ir_n), Box::new(ir_m)),
+                )),
+                ((typ @ Type::Integer, ir_n), (Type::Float, ir_m))
+                | ((typ @ Type::Float, ir_n), (Type::Integer, ir_m)) => Ok((
+                    typ.clone(),
+                    IR::Add(
+                        typ.to_basic(),
+                        Box::new(ir_n),
+                        Box::new(IR::Cast(typ.to_basic(), Box::new(ir_m))),
+                    ),
                 )),
                 _ => Err(CompileError::Invalid),
             },
