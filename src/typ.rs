@@ -30,6 +30,9 @@ impl Expr {
         macro_rules! filter {
             ($value: expr, $lambda: expr) => {{ $value.iter().filter($lambda).collect::<Vec<_>>() }};
         }
+        macro_rules! ptr {
+            ($x: expr) => {{ Box::new($x) }};
+        }
         macro_rules! operator {
             ($op: ident, $ret: expr, $lhs: expr, $rhs: expr) => {{
                 let ((n, ir_n), (m, ir_m)) = ($lhs.infer(ctx)?, $rhs.infer(ctx)?);
@@ -59,9 +62,11 @@ impl Expr {
             Expr::Leq(lhs, rhs) => operator!(Leq, Some(Type::Bool), lhs, rhs),
             Expr::If(cond, then, els) => {
                 match (cond.infer(ctx)?, then.infer(ctx)?, els.infer(ctx)?) {
-                    ((Type::Bool, cond), (n, then), (m, els)) if n == m => {
-                        let ir = IR::If(Box::new(cond), Box::new(then), Some(Box::new(els)));
-                        Ok((n, ir))
+                    ((Type::Bool, cond), (n, then), (m, els)) => {
+                        let Some(typ) = n.unify(&m) else {
+                            return Err(CompileError::Invalid);
+                        };
+                        Ok((typ, IR::If(ptr!(cond), ptr!(then), Some(ptr!(els)))))
                     }
                     _ => Err(CompileError::Invalid),
                 }
