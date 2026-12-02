@@ -33,7 +33,7 @@ impl Expr {
                     }
                 };
             }
-            op!("+" => Add,)
+            op!("+" => Add, "-" => Sub, "*" => Mul, "/" => Div, "==" => Eql, "!=" => Neq, ">" => Grt, "<" => Les, ">=" => Geq, "<=" => Leq,)
         } else if let Some(src) = surround!("(", src, ")") {
             Expr::parse(src)
         } else if let Ok((func, args)) = surround!(&src, "(", ")") {
