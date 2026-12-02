@@ -50,7 +50,7 @@ impl Expr {
                 (None, None) => Err(CompileError::Undefined(name.clone())),
             },
             Expr::Bind(name, value, expr) => match *name {
-                Expr::Variable(name) => transaction!(ctx.scope, {
+                Expr::Variable(name) => transaction!(ctx.scope => {
                     let (typ, value_ir) = value.infer(ctx)?;
 
                     let id = ctx.mangle.len();
@@ -61,7 +61,7 @@ impl Expr {
                     let bind_ir = IR::Local(id.to_string(), Box::new(value_ir));
                     (ret, IR::Block(vec![bind_ir, expr_ir]))
                 }),
-                Expr::Apply(name, args) => transaction!(ctx.lib, {
+                Expr::Apply(name, args) => transaction!(ctx.lib => {
                     let Expr::Variable(name) = *name else {
                         return Err(CompileError::Invalid);
                     };
@@ -76,7 +76,7 @@ impl Expr {
                     ctx.lambda.insert((name, args.len()), (args, *value));
                     expr.infer(ctx)?
                 }),
-                Expr::String(name) => transaction!(ctx.lib, {
+                Expr::String(name) => transaction!(ctx.lib => {
                     let Expr::Type(typ) = *value else {
                         return Err(CompileError::Invalid);
                     };
@@ -93,8 +93,12 @@ impl Expr {
                 match func.infer(ctx)? {
                     (Type::Extern(typ), func_ir) => Ok((*typ, IR::Call(Box::new(func_ir), args))),
                     (Type::Lambda(name), func_ir) => {
-                        let (params, body) = ctx.lambda[&(name, args.len())].clone();
-
+                        let (params, body) = ctx.lambda[&(name.clone(), args.len())].clone();
+                        let mangle: String = args.iter().map(|(t, _)| format!("{t:?}")).collect();
+                        let a = transaction!((ctx.scope, ctx.lib), {});
+                        FrameBuilder::default()
+                            .name(format!("{name}_{mangle}"))
+                            .argc(args.len());
                         todo!()
                     }
                     _ => Err(CompileError::Invalid),
@@ -116,10 +120,10 @@ impl Type {
 
 #[macro_export]
 macro_rules! transaction {
-    ($ctx: expr, $inner_process: block) => {{
-        let temp = $ctx.clone();
+    ($($ctx: expr),* => $inner_process: block) => {{
+        $(let temp = $ctx.clone();)*;
         let ret = (|| Ok::<_, CompileError>($inner_process))();
-        $ctx = temp;
+        $($ctx = temp;)*;
         ret
     }};
 }
