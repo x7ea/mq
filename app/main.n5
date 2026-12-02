@@ -20,8 +20,13 @@ let _ = (
 let y = plus(x) in
 
 let fact(n) = (if n > 0 then fact(n - 1) * n else 1) in
-
 let age(n) = if n >= 18 then "Adult" else "Child" in
 
-let hoge = print in
-hoge(fact(5))
+let _ = (
+    let hoge = print in
+    hoge(fact(5))
+) in
+
+let _ = print(age(20)) in
+let _ = print(age(15)) in
+3
