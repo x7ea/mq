@@ -30,11 +30,11 @@ impl Expr {
             ($value: expr, $lambda: expr) => {{ $value.iter().map($lambda).collect::<Result<_, _>>()? }};
         }
         macro_rules! operator {
-            ($op: ident, $lhs: expr, $rhs: expr) => {
+            ($op: ident, $ret: expr, $lhs: expr, $rhs: expr) => {
                 match ($lhs.infer(ctx)?, $rhs.infer(ctx)?) {
                     ((typ @ Type::Integer, ir_n), (Type::Integer, ir_m))
                     | ((typ @ Type::Float, ir_n), (Type::Float, ir_m)) => Ok((
-                        typ.clone(),
+                        $ret.unwrap_or(typ.clone()),
                         IR::$op(typ.to_basic(), Box::new(ir_n), Box::new(ir_m)),
                     )),
                     ((n, _), (m, _)) if n != m => Err(CompileError::Type(n, m)),
@@ -46,16 +46,16 @@ impl Expr {
             Expr::Integer(i) => Ok((Type::Integer, IR::Integer(i))),
             Expr::Float(i) => Ok((Type::Float, IR::Float(i))),
             Expr::String(i) => Ok((Type::String, IR::String(i))),
-            Expr::Add(lhs, rhs) => operator!(Add, lhs, rhs),
-            Expr::Sub(lhs, rhs) => operator!(Sub, lhs, rhs),
-            Expr::Mul(lhs, rhs) => operator!(Mul, lhs, rhs),
-            Expr::Div(lhs, rhs) => operator!(Div, lhs, rhs),
-            Expr::Eql(lhs, rhs) => operator!(Eql, lhs, rhs),
-            Expr::Neq(lhs, rhs) => operator!(Neq, lhs, rhs),
-            Expr::Grt(lhs, rhs) => operator!(Grt, lhs, rhs),
-            Expr::Geq(lhs, rhs) => operator!(Geq, lhs, rhs),
-            Expr::Les(lhs, rhs) => operator!(Les, lhs, rhs),
-            Expr::Leq(lhs, rhs) => operator!(Leq, lhs, rhs),
+            Expr::Add(lhs, rhs) => operator!(Add, None, lhs, rhs),
+            Expr::Sub(lhs, rhs) => operator!(Sub, None, lhs, rhs),
+            Expr::Mul(lhs, rhs) => operator!(Mul, None, lhs, rhs),
+            Expr::Div(lhs, rhs) => operator!(Div, None, lhs, rhs),
+            Expr::Eql(lhs, rhs) => operator!(Eql, Some(Type::Bool), lhs, rhs),
+            Expr::Neq(lhs, rhs) => operator!(Neq, Some(Type::Bool), lhs, rhs),
+            Expr::Grt(lhs, rhs) => operator!(Grt, Some(Type::Bool), lhs, rhs),
+            Expr::Geq(lhs, rhs) => operator!(Geq, Some(Type::Bool), lhs, rhs),
+            Expr::Les(lhs, rhs) => operator!(Les, Some(Type::Bool), lhs, rhs),
+            Expr::Leq(lhs, rhs) => operator!(Leq, Some(Type::Bool), lhs, rhs),
             Expr::Variable(name) => match (ctx.local.scope.get(&name), ctx.local.lib.get(&name)) {
                 (Some((typ, id)), _) => Ok((typ.clone(), IR::Variable(id.to_string()))),
                 (_, Some(typ)) if !ctx.extrn.contains(&name) => Ok((typ.clone(), IR::Null)),
