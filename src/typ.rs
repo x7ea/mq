@@ -66,7 +66,7 @@ impl Expr {
                         return Err(CompileError::Invalid);
                     };
                     ctx.lib.insert(name, typ.clone());
-                    Ok((typ, IR::Null))
+                    expr.infer(ctx)
                 }
                 _ => Err(CompileError::Invalid),
             },
