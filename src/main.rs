@@ -93,10 +93,12 @@ fn test() {
         .var(indexmap! {})
         .build()
         .unwrap();
+
     let asm = AssemblyBuilder::default()
         .define(vec![main, inc])
         .extrn(vec!["printf".to_owned()])
         .build()
         .unwrap();
+
     println!("{}", asm.emit());
 }
