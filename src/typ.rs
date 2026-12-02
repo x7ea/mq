@@ -145,8 +145,7 @@ impl Expr {
                                     for (id, (param, (typ, _))) in
                                         params.iter().zip(&args).enumerate()
                                     {
-                                        let arg = (typ.clone(), id);
-                                        ctx.local.scope.insert(param.clone(), arg);
+                                        ctx.local.scope.insert(param.clone(), (typ.clone(), id));
                                         ctx.local.mangle.push(typ.clone());
                                     }
                                     let ret = body.infer(ctx)?;
