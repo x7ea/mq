@@ -111,11 +111,15 @@ impl Expr {
                         })?;
                         let name = format!("{name}_{mangle}");
                         let scope = ctx.local.mangle.iter().enumerate();
-                        FrameBuilder::default()
-                            .name(name.clone())
-                            .argc(args.len())
-                            .body(func_ir)
-                            .var(scope.map(|(i, x)| (i.to_string(), x.to_basic())).collect());
+                        ctx.frame.push(
+                            FrameBuilder::default()
+                                .name(name.clone())
+                                .argc(args.len())
+                                .body(func_ir)
+                                .var(scope.map(|(i, x)| (i.to_string(), x.to_basic())).collect())
+                                .build()
+                                .unwrap(),
+                        );
                         Ok((typ, IR::Call(Box::new(IR::Variable(name)), args_ir)))
                     }
                     _ => Err(CompileError::Invalid),
