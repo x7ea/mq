@@ -180,7 +180,7 @@ impl IR {
             IR::Float(value) => {
                 let name = format!("Float{}", label!());
                 ctx.data += &format!("\t{name} dq {value:?}\n");
-                format!("\tmovsd xmm0, [{name}]\n")
+                format!("\tmovsd {xmm0}, [{name}]\n")
             }
             IR::String(val) => {
                 let val = format!("\"{val}\", 0")
