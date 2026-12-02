@@ -57,6 +57,7 @@ pub enum Type {
     Integer,
     Float,
     String,
+    Bool,
     Extern(Box<Type>),
     Lambda(String),
     None,
