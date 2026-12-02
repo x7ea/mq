@@ -28,17 +28,16 @@ impl Expr {
             ($value: expr, $lambda: expr) => {{ $value.iter().map($lambda).collect::<Result<_, _>>()? }};
         }
         macro_rules! operator {
-            ($op: ident, $ret: expr, $lhs: expr, $rhs: expr) => {
-                match ($lhs.infer(ctx)?, $rhs.infer(ctx)?) {
-                    ((n, ir_n), (m, ir_m)) => match n.unify(&m) {
-                        Some(typ) => Ok((
-                            $ret.unwrap_or(typ.clone()),
-                            IR::$op(typ.to_basic(), Box::new(ir_n), Box::new(ir_m)),
-                        )),
-                        None => Err(CompileError::Type(n, m)),
-                    },
+            ($op: ident, $ret: expr, $lhs: expr, $rhs: expr) => {{
+                let ((n, ir_n), (m, ir_m)) = ($lhs.infer(ctx)?, $rhs.infer(ctx)?);
+                match n.unify(&m) {
+                    Some(typ) => Ok((
+                        $ret.unwrap_or(typ.clone()),
+                        IR::$op(typ.to_basic(), Box::new(ir_n), Box::new(ir_m)),
+                    )),
+                    None => Err(CompileError::Type(n, m)),
                 }
-            };
+            }};
         }
         match self.clone() {
             Expr::Integer(i) => Ok((Type::Integer, IR::Integer(i))),
