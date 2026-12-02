@@ -18,21 +18,6 @@ impl Expr {
     }
 
     pub fn infer(&self, ctx: &mut Context) -> Result<(Type, IR), CompileError> {
-        macro_rules! count {
-            ($value: expr, $lambda: expr) => {{ $value.iter().enumerate().map($lambda).collect() }};
-        }
-        macro_rules! map {
-            ($value: expr, $lambda: expr) => {{ $value.iter().map($lambda).collect::<Vec<_>>() }};
-        }
-        macro_rules! remap {
-            ($value: expr, $lambda: expr) => {{ $value.iter().map($lambda).collect::<Result<_, _>>()? }};
-        }
-        macro_rules! filter {
-            ($value: expr, $lambda: expr) => {{ $value.iter().filter($lambda).collect::<Vec<_>>() }};
-        }
-        macro_rules! ptr {
-            ($x: expr) => {{ Box::new($x) }};
-        }
         macro_rules! operator {
             ($op: ident, $ret: expr, $lhs: expr, $rhs: expr) => {{
                 let ((n, ir_n), (m, ir_m)) = ($lhs.infer(ctx)?, $rhs.infer(ctx)?);
@@ -231,4 +216,25 @@ macro_rules! transaction {
         $ctx = temp;
         ret
     }};
+}
+
+#[macro_export]
+macro_rules! count {
+    ($value: expr, $lambda: expr) => {{ $value.iter().enumerate().map($lambda).collect() }};
+}
+#[macro_export]
+macro_rules! map {
+    ($value: expr, $lambda: expr) => {{ $value.iter().map($lambda).collect::<Vec<_>>() }};
+}
+#[macro_export]
+macro_rules! remap {
+    ($value: expr, $lambda: expr) => {{ $value.iter().map($lambda).collect::<Result<_, _>>()? }};
+}
+#[macro_export]
+macro_rules! filter {
+    ($value: expr, $lambda: expr) => {{ $value.iter().filter($lambda).collect::<Vec<_>>() }};
+}
+#[macro_export]
+macro_rules! ptr {
+    ($x: expr) => {{ Box::new($x) }};
 }
