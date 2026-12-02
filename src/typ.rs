@@ -209,7 +209,6 @@ impl Expr {
                 (typ, _) => Err(CompileError::Type(Type::Dict(IndexMap::new()), typ)),
             },
             Expr::Type(typ) => Ok((typ, IR::Null)),
-            _ => Err(CompileError::Invalid),
         }
     }
 }
