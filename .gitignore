@@ -1,4 +1,3 @@
 /target
-main.asm
-main
-main.o
+*.asm
+*.o
