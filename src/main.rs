@@ -9,6 +9,7 @@ pub use err::{CompileError, ParseError};
 pub use derive_builder::Builder;
 pub use env_logger;
 pub use indexmap::{IndexMap, IndexSet, indexmap};
+use serde::Deserialize;
 
 #[derive(Clone, Debug)]
 pub enum Expr {
