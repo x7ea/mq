@@ -78,7 +78,7 @@ fn main() {
         ($val: expr) => {
             match $val {
                 Ok(val) => val,
-                Err(err) => panic!("Error! {err:?}"),
+                Err(err) => return eprintln!("Error! {err:?}"),
             }
         };
     }
