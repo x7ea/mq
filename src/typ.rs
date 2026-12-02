@@ -191,7 +191,8 @@ impl Expr {
                     ));
                     IR::Write(typ.to_basic(), addr, ptr!(val.clone()))
                 });
-                Ok((Type::Dict(layout), IR::Block([vec![init], ir].concat())))
+                let ir = IR::Block([vec![init], ir, vec![IR::Variable(id.to_string())]].concat());
+                Ok((Type::Dict(layout), ir))
             }
             Expr::Member(value, key) => match value.infer(ctx)? {
                 (Type::Dict(layout), value_ir) => match layout.get_index_of(&key) {
