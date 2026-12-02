@@ -24,11 +24,16 @@ pub enum Expr {
 
 #[derive(Clone, Debug, Default)]
 pub struct Context {
+    local: LocalContext,
+    lambda: IndexMap<(String, usize), (Vec<String>, Expr)>,
+    frame: Vec<Frame>,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct LocalContext {
     lib: IndexMap<String, Type>,
     scope: IndexMap<String, (Type, usize)>,
-    lambda: IndexMap<(String, usize), (Vec<String>, Expr)>,
     mangle: Vec<Type>,
-    frame: Vec<Frame>,
 }
 
 #[derive(Clone, Debug)]
