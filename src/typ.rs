@@ -148,7 +148,7 @@ impl Expr {
                             return Err(CompileError::Undefined(name));
                         };
                         let compile = |(params, body): &(Vec<String>, Expr)| {
-                            let mangle: String = map!(args, |(t, _)| format!("_{t:?}")).concat();
+                            let mangle: String = map!(args, |(typ, _)| format!("_{typ}")).concat();
                             let (name, emit) = (format!("{name}{mangle}"), ctx.used.clone());
                             let ir = IR::Call(ptr!(IR::Variable(name.clone())), args_ir.clone());
                             if let Some(typ) = emit.get(&name) {
