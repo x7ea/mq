@@ -95,6 +95,7 @@ impl Assembly {
 
 impl Frame {
     fn emit(&self, ctx: &mut Context) -> String {
+        log::info!("Function @{}({}) {:?}", self.name, self.argc, self.var);
         ctx.frame = self.clone();
         let (mut ptr, mut alloc) = (8, String::new());
         let (mut idx, mut xmm) = (0, 0);
