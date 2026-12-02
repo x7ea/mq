@@ -19,6 +19,7 @@ use std::{
 pub enum Expr {
     Integer(i64),
     Float(f64),
+    Bool(bool),
     String(String),
     Variable(String),
     Apply(Box<Expr>, Vec<Expr>),
