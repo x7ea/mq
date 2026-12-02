@@ -6,6 +6,7 @@ pub const ABI: [&str; 6] = ["rdi", "rsi", "rdx", "rcx", "r8", "r9"];
 pub struct Assembly {
     extrn: Vec<String>,
     define: Vec<Frame>,
+    abi: ABIConfig,
 }
 
 #[derive(Clone, Debug, Default, Builder)]
