@@ -33,7 +33,7 @@ pub struct Register {
     args: Vec<String>,
     #[serde(rename = "accumulator")]
     ret: String,
-    #[serde(rename = "data_sub")]
+    #[serde(rename = "data_register")]
     sub: String,
 }
 
