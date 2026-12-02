@@ -1,21 +1,25 @@
 use crate::*;
 
 impl Expr {
-    pub fn compile(&self) -> Result<(), CompileError> {
+    pub fn compile(&self) -> Result<String, CompileError> {
         let ctx = &mut Context::default();
         let (_, ir) = self.infer(ctx)?;
-        FrameBuilder::default()
+        let scope = ctx.mangle.iter().enumerate();
+        let frame = FrameBuilder::default()
             .name(String::from("main"))
             .argc(0)
             .body(ir)
-            .var(
-                ctx.mangle
-                    .iter()
-                    .enumerate()
-                    .map(|(i, x)| (i.to_string(), x.clone()))
-                    .collect(),
-            );
-        OK(())
+            .var(scope.map(|(i, x)| (i.to_string(), x.to_basic())).collect())
+            .build()
+            .unwrap();
+        let asm = AssemblyBuilder::default()
+            .abi(toml::from_str(include_str!("../abi/linux.toml")).unwrap())
+            .define(vec![frame])
+            .extrn(vec![])
+            .build()
+            .unwrap();
+
+        Ok(asm.emit())
     }
 
     pub fn infer(&self, ctx: &mut Context) -> Result<(Type, IR), CompileError> {
