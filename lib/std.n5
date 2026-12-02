@@ -11,4 +11,4 @@ let input() = (
     let buf = calloc(512, 1) in
     let _ = scanf("%[^\n]%*1[\n]", buf) in
     buf
-)
+) in
