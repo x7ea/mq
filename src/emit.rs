@@ -20,17 +20,23 @@ pub struct Frame {
 #[derive(Clone, Debug, Default, Builder, Deserialize)]
 pub struct ABIConfig {
     name: String,
+    #[serde(rename = "architecture")]
     arch: String,
+    #[serde(rename = "stack_alignment")]
     align: usize,
+    #[serde(rename = "general_register")]
     reg: Register,
+    #[serde(rename = "float")]
     xmm: Register,
 }
 
 #[derive(Clone, Debug, Default, Builder, Deserialize)]
 pub struct Register {
-    ret: String,
-    sub: String,
     args: Vec<String>,
+    #[serde(rename = "acumulator")]
+    ret: String,
+    #[serde(rename = "data")]
+    sub: String,
 }
 
 type Scope = IndexMap<String, Type>;
