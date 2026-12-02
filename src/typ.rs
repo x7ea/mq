@@ -74,7 +74,7 @@ impl Expr {
                     let args: Vec<String> = args.collect::<Result<_, _>>()?;
                     ctx.lambda
                         .insert((name.clone(), args.len()), (args, *value));
-                    ctx.local.lib.insert(name, Type::Lambda(name.clone()));
+                    ctx.local.lib.insert(name.clone(), Type::Lambda(name));
                     expr.infer(ctx)?
                 }),
                 Expr::String(name) => transaction!(ctx.local, {
