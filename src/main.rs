@@ -15,6 +15,7 @@ pub enum Expr {
     Integer(i64),
     Float(f64),
     Variable(String),
+    Apply(Box<Expr>, Vec<Expr>),
     Add(Box<Expr>, Box<Expr>),
     Bind(Box<Expr>, Box<Expr>, Box<Expr>),
 }
@@ -29,6 +30,7 @@ pub struct Context {
 pub enum Type {
     Integer,
     Float,
+    Lambda,
 }
 
 #[derive(Clone, Debug)]
