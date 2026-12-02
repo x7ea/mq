@@ -1,13 +1,8 @@
 let "printf" = None in
 
-let print(x) = (
-    let x = Int in
-    printf("%ld\n", x)
-) in
-let print(x) = (
-    let x = Float in
-    printf("%g\n", x)
-) in
+let print(x) = (let x = Str in printf("%s\n", x)) in
+let print(x) = (let x = Int in printf("%ld\n", x)) in
+let print(x) = (let x = Float in printf("%g\n", x)) in
 
 let add(n, m) = n + m in
 let plus(i) = add(i, 0.1) in
@@ -24,7 +19,7 @@ let _ = (
 ) in
 let y = plus(x) in
 
-let fact(n) = (if n > 0 then fact(n - 1) * n else 1) in
+let is_zero(n) = if n == 0 then "Zero" else "KK" in
 
 let puts = print in
-puts(fact(y))
+puts(is_zero(y))
