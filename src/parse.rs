@@ -10,7 +10,7 @@ impl Expr {
             Ok(Expr::Integer(int))
         } else if let Ok(float) = src.parse() {
             Ok(Expr::Float(float))
-        } else if let Some(src) = prefix!("let ") {
+        } else if let Some(src) = prefix!("let", src) {
             let (bind, expr) = split!(src, "in")?;
             let (name, value) = split!(&bind, "=")?;
             Ok(Expr::Bind(parse!(name), parse!(value), parse!(expr)))
@@ -105,7 +105,7 @@ fn lexer(src: &str, del: &str) -> Result<Vec<String>, ParseError> {
 
 #[macro_export]
 macro_rules! prefix {
-    ($x: literal) => {{ src.strip_prefix(&format!("{} ", $x)) }};
+    ($x: literal, $src: expr) => {{ $src.strip_prefix(&format!("{} ", $x)) }};
 }
 
 #[macro_export]
