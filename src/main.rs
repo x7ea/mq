@@ -74,7 +74,11 @@ fn main() {
     let args = Args::parse();
     use std::fs::read_to_string;
     let Ok(src) = read_to_string(args.name.clone()) else {
-        eprintln!("undefined file: {}", args.name);
+        eprintln!("Error! no source file: {}", args.name);
+        return;
+    };
+    let Ok(abi) = read_to_string(args.abi.clone()) else {
+        eprintln!("Error! no ABI file: {}", args.abi);
         return;
     };
     macro_rules! ok {
@@ -85,9 +89,9 @@ fn main() {
             }
         };
     }
-    let asm = ok!(ok!(Expr::parse(&src)).compile());
+    let asm = ok!(ok!(Expr::parse(&src)).compile(&abi));
     let mut path = PathBuf::from(&args.name);
-    path.set_extension(".asm");
+    path.set_extension("asm");
     File::create(path)
         .unwrap()
         .write_all(asm.as_bytes())
