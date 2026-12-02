@@ -106,6 +106,8 @@ impl Expr {
 
                         let codegen = || {
                             let ((typ, func_ir), scope) = transaction!(ctx.local, {
+                                ctx.local.scope.clear();
+                                ctx.local.mangle.clear();
                                 for (id, (param, (typ, _))) in params.iter().zip(&args).enumerate()
                                 {
                                     ctx.local.scope.insert(param.clone(), (typ.clone(), id));

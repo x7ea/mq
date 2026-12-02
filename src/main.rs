@@ -61,6 +61,7 @@ pub enum ParseError {
 }
 
 fn main() {
+    env_logger::init();
     macro_rules! ok {
         ($val: expr) => {
             match $val {
