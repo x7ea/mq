@@ -1,4 +1,4 @@
-let "printf" = Int in
+let "printf" = None in
 
 let print(x) = (
     let x = Int in
