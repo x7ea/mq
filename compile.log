@@ -1,8 +1,8 @@
-[2026-12-02T20:06:37Z INFO  n5ml::emit] Compile with "System V ABI" for x86_64
-[2026-12-02T20:06:37Z INFO  n5ml::emit] Function @print_Float(1) {"0": Float}
-[2026-12-02T20:06:37Z INFO  n5ml::emit] Function @add_Float_Float(2) {"0": Float, "1": Float}
-[2026-12-02T20:06:37Z INFO  n5ml::emit] Function @plus_Float(1) {"0": Float}
-[2026-12-02T20:06:37Z INFO  n5ml::emit] Function @add_Integer_Integer(2) {"0": Integer, "1": Integer}
-[2026-12-02T20:06:37Z INFO  n5ml::emit] Function @plus_Integer(1) {"0": Integer}
-[2026-12-02T20:06:37Z INFO  n5ml::emit] Function @print_Integer(1) {"0": Integer}
-[2026-12-02T20:06:37Z INFO  n5ml::emit] Function @main(0) {"0": Float, "1": Integer, "2": Float, "3": Float, "4": Integer}
+[2026-12-02T20:12:17Z INFO  n5ml::emit] Compile with "System V ABI" for x86_64
+[2026-12-02T20:12:17Z INFO  n5ml::emit] Function @print_Float(1) {"0": Float}
+[2026-12-02T20:12:17Z INFO  n5ml::emit] Function @add_Float_Float(2) {"0": Float, "1": Float}
+[2026-12-02T20:12:17Z INFO  n5ml::emit] Function @plus_Float(1) {"0": Float}
+[2026-12-02T20:12:17Z INFO  n5ml::emit] Function @add_Integer_Integer(2) {"0": Integer, "1": Integer}
+[2026-12-02T20:12:17Z INFO  n5ml::emit] Function @plus_Integer(1) {"0": Integer}
+[2026-12-02T20:12:17Z INFO  n5ml::emit] Function @print_Integer(1) {"0": Integer}
+[2026-12-02T20:12:17Z INFO  n5ml::emit] Function @main(0) {"0": Float, "1": Integer, "2": Float, "3": Float, "4": Integer}
