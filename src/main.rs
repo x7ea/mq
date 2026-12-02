@@ -3,13 +3,11 @@ pub mod err;
 pub mod parse;
 pub mod typ;
 
-pub use emit::{Assembly, Frame, IR, Type as BasicType};
+pub use emit::{Assembly, AssemblyBuilder, Frame, FrameBuilder, IR, Type as BasicType};
 pub use err::{CompileError, ParseError};
 
 pub use derive_builder::Builder;
 pub use indexmap::{IndexMap, IndexSet, indexmap};
-
-use crate::emit::{AssemblyBuilder, FrameBuilder};
 
 #[derive(Clone, Debug)]
 pub enum Expr {
