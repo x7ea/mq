@@ -56,7 +56,7 @@ fn test() {
         .argc(0)
         .body(IR::Block(vec![
             IR::Call(
-                Box::new(IR::Variable(String::from("printf")))),
+                Box::new(IR::Variable(String::from("printf"))),
                 vec![
                     (
                         IR::String(String::from("Hello, %g - %ld\\n")),
