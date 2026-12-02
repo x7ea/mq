@@ -169,7 +169,7 @@ impl IR {
                     Type::Float => "comisd",
                 };
                 let [test, op] = [op!(cmp, $typ, $n, $m), $op.to_string()];
-                format!("{test}\tset{op} al\n\tmovzx rax, al\n")
+                format!("{test}\tset{op} al\n\tmovzx {rax}, al\n")
             }};
         }
 
