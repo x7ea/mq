@@ -37,7 +37,7 @@ pub enum Type {
     Float,
     String,
     Extern(Box<Type>),
-    Lambda,
+    Lambda(String),
 }
 
 #[derive(Clone, Debug)]

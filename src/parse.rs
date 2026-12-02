@@ -7,8 +7,6 @@ impl Expr {
             Ok(Expr::Type(Type::Integer))
         } else if src == "Float" {
             Ok(Expr::Type(Type::Float))
-        } else if src == "Lambda" {
-            Ok(Expr::Type(Type::Lambda))
         } else if src == "String" {
             Ok(Expr::Type(Type::String))
         } else if let Ok(int) = src.parse() {

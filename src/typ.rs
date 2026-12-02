@@ -71,7 +71,7 @@ impl Expr {
                         };
                         Ok(arg.to_owned())
                     });
-                    ctx.lib.insert(name.clone(), Type::Lambda);
+                    ctx.lib.insert(name.clone(), Type::Lambda(name.clone()));
                     ctx.lambda
                         .insert(name, (args.collect::<Result<_, _>>()?, *value));
                     expr.infer(ctx)?
@@ -92,6 +92,7 @@ impl Expr {
                     .collect::<Result<_, _>>()?;
                 match func.infer(ctx)? {
                     (Type::Extern(typ), func_ir) => Ok((*typ, IR::Call(Box::new(func_ir), args))),
+                    (Type::Lambda, func_ir) => {}
                     _ => Err(CompileError::Invalid),
                 }
             }
