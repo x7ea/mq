@@ -1,6 +1,11 @@
 use crate::*;
 
 impl Expr {
+    pub fn compile(&self) {
+        let ctx = &mut Context::default();
+        let (_, ir) = self.infer(ctx);
+    }
+
     pub fn infer(&self, ctx: &mut Context) -> Result<(Type, IR), CompileError> {
         match self.clone() {
             Expr::Integer(i) => Ok((Type::Integer, IR::Integer(i))),
