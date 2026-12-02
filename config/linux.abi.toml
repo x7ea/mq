@@ -3,7 +3,7 @@ architecture = "x86_64"
 stack_alignment = 16
 
 [integer]
-acumulator = "rax"
+accumulator = "rax"
 data_sub = "r10"
 args = [
     "rdi", "rsi", "rdx",
@@ -11,7 +11,7 @@ args = [
 ]
 
 [float]
-acumulator = "xmm0"
+accumulator = "xmm0"
 data_sub = "xmm1"
 args = [
     "xmm0", "xmm1", "xmm2", "xmm3",
