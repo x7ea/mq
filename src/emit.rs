@@ -21,7 +21,7 @@ pub struct Frame {
 pub struct ABIConfig {
     name: String,
     arch: String,
-    stack_alignment: usize,
+    align: usize,
     gpr: Register,
     xmm: Register,
 }
@@ -111,10 +111,8 @@ impl Frame {
         }
         let body = self.body.emit(ctx);
         let size = self.var.len() * 8;
-        let frame = format!(
-            "\tpush rbp\n\tmov rbp, rsp\n\tsub rsp, {}\n",
-            if size % 16 == 0 { size } else { size + 8 }
-        );
+        let size = size.div_ceil(ctx.abi.align) * ctx.abi.align;
+        let frame = format!("\tpush rbp\n\tmov rbp, rsp\n\tsub rsp, {size}\n");
         format!("{}:\n{frame}{alloc}{body}\tleave\n\tret\n\n", self.name)
     }
 }
