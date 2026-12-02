@@ -34,7 +34,7 @@ pub enum Type {
 pub enum CompileError {
     Undefined(String),
     Duplicate(String),
-    InvalidBind,
+    Invalid,
 }
 
 #[derive(Clone, Debug)]
