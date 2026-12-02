@@ -12,6 +12,8 @@ impl Expr {
             let (bind, expr) = split!(src, "in")?;
             let (name, value) = split!(&bind, "=")?;
             Ok(Expr::Bind(parse!(name), parse!(value), parse!(expr)))
+        } else if let Some(src) = surround!("(", src, ")") {
+            Expr::parse(src)
         } else {
             Ok(Expr::Variable(src.clone()))
         }
