@@ -9,6 +9,8 @@ impl Expr {
             Ok(Expr::Type(Type::Float))
         } else if src == "String" {
             Ok(Expr::Type(Type::String))
+        } else if src == "None" {
+            Ok(Expr::Type(Type::String))
         } else if let Ok(int) = src.parse() {
             Ok(Expr::Integer(int))
         } else if let Ok(float) = src.parse() {
