@@ -23,6 +23,7 @@ pub enum Expr {
     Variable(String),
     Apply(Box<Expr>, Vec<Expr>),
     Add(Box<Expr>, Box<Expr>),
+    Eql(Box<Expr>, Box<Expr>),
     Bind(Box<Expr>, Box<Expr>, Box<Expr>),
     Type(Type),
 }
