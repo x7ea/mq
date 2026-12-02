@@ -10,8 +10,9 @@ let x = 4.3 in
 let _ = print(x) in
 
 let x = 5 in
-let y = (
-    let z = 6.3 in
-    print(inc(z))
+let _ = (
+    let x = 6.3 in
+    print(inc(x))
 ) in
+let y = x + 2 in
 print(x, y)
