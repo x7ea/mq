@@ -11,7 +11,7 @@ pub struct Assembly {
 
 type Scope = IndexMap<String, Type>;
 
-#[derive(Clone, Debug, Default, Builder, Default)]
+#[derive(Clone, Debug, Default, Builder)]
 pub struct Frame {
     name: String,
     argc: usize,
