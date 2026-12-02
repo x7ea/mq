@@ -61,13 +61,13 @@ impl Expr {
                     let bind_ir = IR::Local(id.to_string(), Box::new(value_ir));
                     (ret, IR::Block(vec![bind_ir, expr_ir]))
                 }),
-                Expr::String(name) => {
+                Expr::String(name) => transaction!(ctx.lib, {
                     let Expr::Type(typ) = *value else {
                         return Err(CompileError::Invalid);
                     };
                     ctx.lib.insert(name, typ.clone());
-                    expr.infer(ctx)
-                }
+                    expr.infer(ctx)?
+                }),
                 _ => Err(CompileError::Invalid),
             },
             Expr::Apply(func, args) => {
