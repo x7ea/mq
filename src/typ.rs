@@ -95,7 +95,15 @@ impl Expr {
                     (Type::Lambda(name), func_ir) => {
                         let (params, body) = ctx.lambda[&(name.clone(), args.len())].clone();
                         let mangle: String = args.iter().map(|(t, _)| format!("{t:?}")).collect();
-                        let a = transaction!(ctx.scope, { transaction!(ctx.scope, {}) });
+                        let a = transaction!(ctx.mangle, {
+                            transaction!(ctx.scope, {
+                                transaction!(ctx.lib, {
+                                    for param in params {
+                                        param.mangle
+                                    }
+                                })
+                            })
+                        });
                         FrameBuilder::default()
                             .name(format!("{name}_{mangle}"))
                             .argc(args.len());
@@ -125,5 +133,8 @@ macro_rules! transaction {
         let ret = (|| Ok::<_, CompileError>($inner_process))();
         $ctx = temp;
         ret
+    }};
+    ($($ctx: expr)*, => $inner_process: block) => {{
+        $( transaction!($ctx, $inner_process) )?
     }};
 }
