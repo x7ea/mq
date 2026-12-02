@@ -118,10 +118,11 @@ impl Frame {
             alloc += &match ((i as isize - 4) * 8, typ, abi) {
                 (_, Type::Integer, (Some(reg), _)) => format!("\tmov [rbp-{ptr}], {reg}\n"),
                 (_, Type::Float, (_, Some(xmm))) => format!("\tmovsd [rbp-{ptr}], {xmm}\n"),
-                (i, typ, _) => match typ {
+                (i, typ, (None, None)) => match typ {
                     Type::Integer => format!("\tmov {rax}, [rbp+{i}]\n\tmov [rbp-{ptr}], {rax}\n"),
                     _ => format!("\tmovsd {xmm0}, [rbp+{i}]\n\tmovsd [rbp-{ptr}], {xmm0}\n"),
                 },
+                _ => unreachable!(),
             };
             match typ {
                 Type::Integer => idx += 1,
