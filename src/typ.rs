@@ -82,7 +82,16 @@ impl Expr {
                 Ok((Type::Dict(layout), IR::Block([vec![init], ir].concat())))
             }
             Expr::Member(value, key) => match value.infer(ctx)? {
-                (Type::Dict(layout), ir) => match layout.get(key) {
+                (Type::Dict(layout), value_ir) => match layout.get_index_of(&key) {
+                    Some(offset) => {
+                        let typ = layout[&key].clone();
+                        let addr = ptr!(IR::Add(
+                            typ.to_basic(),
+                            ptr!(value_ir),
+                            ptr!(IR::Integer(offset as i64 * 8))
+                        ));
+                        Ok((typ.clone(), IR::Read(typ.to_basic(), addr)))
+                    }
                     None => Err(CompileError::Undefined(key)),
                 },
                 (typ, _) => Err(CompileError::Type(Type::Dict(IndexMap::new()), typ)),
