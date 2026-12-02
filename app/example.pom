@@ -1,7 +1,7 @@
 let "printf" = Int in
 
-let print(x) = printf("x = %lf\n", x) in
-let print(x, y) = printf("x = %ld, y = %ld\n", x, y) in
+let print(x) = (let x = Int in printf("x = %ld\n", x)) in
+let print(x) = (let x = Float in printf("x = %lf\n", x)) in
 
 let add(n, m) = n + m in
 let inc(i) = add(i, 0.1) in
@@ -15,4 +15,4 @@ let _ = (
     print(inc(x))
 ) in
 let y = x + 2 in
-print(x, y)
+print(x)
