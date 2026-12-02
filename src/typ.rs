@@ -1,9 +1,21 @@
 use crate::*;
 
 impl Expr {
-    pub fn compile(&self) {
+    pub fn compile(&self) -> Result<(), CompileError> {
         let ctx = &mut Context::default();
-        let (_, ir) = self.infer(ctx);
+        let (_, ir) = self.infer(ctx)?;
+        FrameBuilder::default()
+            .name(String::from("main"))
+            .argc(0)
+            .body(ir)
+            .var(
+                ctx.mangle
+                    .iter()
+                    .enumerate()
+                    .map(|(i, x)| (i.to_string(), x.clone()))
+                    .collect(),
+            );
+        OK(())
     }
 
     pub fn infer(&self, ctx: &mut Context) -> Result<(Type, IR), CompileError> {
@@ -27,6 +39,15 @@ impl Expr {
                 }),
                 _ => Err(CompileError::InvalidBind),
             },
+        }
+    }
+}
+
+impl Type {
+    fn to_basic(&self) -> BasicType {
+        match self {
+            Type::Integer => BasicType::Integer,
+            Type::Class(_) => BasicType::Integer,
         }
     }
 }
