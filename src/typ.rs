@@ -61,6 +61,13 @@ impl Expr {
                     let bind_ir = IR::Local(id.to_string(), Box::new(value_ir));
                     (ret, IR::Block(vec![bind_ir, expr_ir]))
                 }),
+                Expr::String(name) => {
+                    let Expr::Type(typ) = *value else {
+                        return Err(CompileError::Invalid);
+                    };
+                    ctx.lib.insert(name, typ.clone());
+                    Ok((typ, IR::Null))
+                }
                 _ => Err(CompileError::Invalid),
             },
             Expr::Apply(func, args) => {
