@@ -21,6 +21,7 @@ pub enum Expr {
     Float(f64),
     Bool(bool),
     String(String),
+    Dict(IndexMap<String, Expr>),
     Variable(String),
     Apply(Box<Expr>, Vec<Expr>),
     Bind(Box<Expr>, Box<Expr>, Box<Expr>),
@@ -61,6 +62,7 @@ pub enum Type {
     String,
     Bool,
     Extern(Box<Type>),
+    Dict(IndexMap<String, Type>),
     Lambda(String),
     None,
 }
