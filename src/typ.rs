@@ -47,8 +47,8 @@ impl Expr {
                 (_, Some(typ)) => Ok((typ.clone(), IR::Variable(name))),
                 (None, None) => Err(CompileError::Undefined(name.clone())),
             },
-            Expr::Bind(name, value, expr) => match *name {
-                Expr::Variable(name) => transaction!(ctx.local.scope, {
+            Expr::Bind(name, value, expr) => match (*name, *value) {
+                (Expr::Variable(name), value) => transaction!(ctx.local.scope, {
                     let (typ, value_ir) = value.infer(ctx)?;
 
                     let id = ctx.local.mangle.len();
@@ -59,7 +59,7 @@ impl Expr {
                     let bind_ir = IR::Local(id.to_string(), Box::new(value_ir));
                     (ret, IR::Block(vec![bind_ir, expr_ir]))
                 }),
-                Expr::Apply(name, args) => transaction!(ctx.local.scope, {
+                (Expr::Apply(name, args), value) => transaction!(ctx.local.scope, {
                     let Expr::Variable(name) = *name else {
                         return Err(CompileError::Invalid);
                     };
@@ -80,10 +80,7 @@ impl Expr {
                     ctx.local.lib.insert(name.clone(), Type::Lambda(name));
                     expr.infer(ctx)?
                 }),
-                Expr::String(name) => transaction!(ctx.local.lib, {
-                    let Expr::Type(typ) = *value else {
-                        return Err(CompileError::Invalid);
-                    };
+                (Expr::String(name), Expr::Type(typ)) => transaction!(ctx.local.lib, {
                     ctx.local.lib.insert(name, Type::Extern(Box::new(typ)));
                     expr.infer(ctx)?
                 }),
