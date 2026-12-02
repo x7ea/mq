@@ -97,7 +97,7 @@ impl Expr {
                     }
                     (Type::Lambda(name), _) => {
                         let (params, body) = ctx.lambda[&(name.clone(), args.len())].clone();
-                        let mangle: String = args.iter().map(|(t, _)| format!("{t:?}")).collect();
+                        let mangle: String = args.iter().map(|(t, _)| format!("_{t:?}")).collect();
                         let ((typ, func_ir), scope) = transaction!(ctx.local, {
                             for (id, (param, (typ, _))) in params.iter().zip(&args).enumerate() {
                                 ctx.local.scope.insert(param.clone(), (typ.clone(), id));
@@ -108,7 +108,7 @@ impl Expr {
                             let scope = scope.map(|(i, x)| (i.to_string(), x.to_basic())).collect();
                             (ret, scope)
                         })?;
-                        let name = format!("{name}_{mangle}");
+                        let name = format!("{name}{mangle}");
                         ctx.frame.push(
                             FrameBuilder::default()
                                 .name(name.clone())
