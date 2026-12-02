@@ -25,6 +25,7 @@ pub enum Expr {
     Apply(Box<Expr>, Vec<Expr>),
     Bind(Box<Expr>, Box<Expr>, Box<Expr>),
     Type(Type),
+    IF(Box<Expr>, Box<Expr>, Box<Expr>),
     Add(Box<Expr>, Box<Expr>),
     Sub(Box<Expr>, Box<Expr>),
     Mul(Box<Expr>, Box<Expr>),
