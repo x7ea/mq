@@ -175,7 +175,7 @@ impl IR {
             };
         }
         macro_rules! cmp {
-            ($op: expr, $typ: expr, $n: expr, $m expr) => {{
+            ($op: expr, $typ: expr, $n: expr, $m: expr) => {{
                 let cmp = match $typ {
                     Type::Integer => "cmp",
                     Type::Float => "comisd",
