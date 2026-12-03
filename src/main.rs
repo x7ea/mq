@@ -41,7 +41,7 @@ pub enum Expr {
 
 #[derive(Clone, Debug, Default)]
 pub struct Context {
-    focus: IndexSet<String>,
+    touch: IndexSet<String>,
     local: LocalContext,
     frame: IndexMap<String, Frame>,
     define: IndexMap<Proto, Vec<Lambda>>,
