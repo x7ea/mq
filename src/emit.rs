@@ -156,21 +156,21 @@ impl IR {
             ($reg: expr) => {{ format!("\tmovsd {}, [rsp]\n\tadd rsp, 8\n", $reg) }};
         }
         macro_rules! spill {
-            ($typ: expr, $n: expr, $m: expr) => {{
-                match ($typ, $n.emit(ctx), $m.emit(ctx)) {
-                    (Type::Float, val) => {
+            ($typ: expr, $val) => {{
+                match ($typ, (val.0.emit(ctx), $val.1.emit(ctx))) {
+                    (Type::Float, (n, m)) => {
                         let (push, pop) = (fpush!(xmm0), fpop!(xmm0));
                         format!("{n}{push}{m}\tmovsd {xmm1}, {xmm0}\n{pop}")
                     }
-                    (_, val) => format!("{n}\tpush {rax}\n{m}\tmov {rdx}, {rax}\n\tpop {rax}\n"),
+                    (_, (n, m)) => format!("{n}\tpush {rax}\n{m}\tmov {rdx}, {rax}\n\tpop {rax}\n"),
                 }
             }};
         }
         macro_rules! op {
-            ($op: expr, $typ: expr, $n: expr, $m: expr) => {
+            ($op: expr, $typ: expr, $val) => {
                 match $typ {
-                    Type::Integer => spill!($typ, $n, $m) + &format!("\t{} {rax}, {rdx}\n", $op),
-                    Type::Float => spill!($typ, $n, $m) + &format!("\t{} {xmm0}, {xmm1}\n", $op),
+                    Type::Integer => spill!($typ, $val) + &format!("\t{} {rax}, {rdx}\n", $op),
+                    Type::Float => spill!($typ, $val) + &format!("\t{} {xmm0}, {xmm1}\n", $op),
                 }
             };
         }
