@@ -198,10 +198,8 @@ impl Expr {
                     remap!(value, |(k, v)| Ok((k.to_owned(), v.infer(ctx)?)));
                 let layout: IndexMap<String, Type> =
                     count!(dict, |(_, (k, (v, _)))| (k.to_string(), v.to_owned()));
-
                 let id = ctx.local.mangle.len().to_string();
                 ctx.local.mangle.push(Type::Dict(layout.clone()));
-
                 let int_arg = |x| (BasicType::Integer, IR::Integer(x));
                 let size = vec![int_arg(dict.len() as i64), int_arg(8)];
                 let call = ptr!(IR::Call(ptr!(IR::Variable(String::from("calloc"))), size));
