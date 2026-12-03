@@ -154,10 +154,10 @@ impl Expr {
                                 return Ok((typ.clone(), ir));
                             }
                             transaction!(ctx.focus, {
-                                if name == ctx.focus {
+                                if ctx.focus.contains(&name) {
                                     ctx.used.insert(name.clone(), Type::Any);
                                 }
-                                ctx.focus = name.clone();
+                                ctx.focus.insert(name.clone());
                                 let ((typ, func_ir), scope) = transaction!(ctx.local, {
                                     (ctx.local.scope.clear(), ctx.local.mangle.clear());
                                     for (id, (param, (typ, _))) in
