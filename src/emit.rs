@@ -15,11 +15,8 @@ pub struct Frame {
     body: IR,
 }
 
-#[derive(Clone, Debug, Default, Builder, Deserialize)]
+#[derive(Clone, Debug, Default, Deserialize)]
 pub struct ABIConfig {
-    name: String,
-    #[serde(rename = "architecture")]
-    arch: String,
     #[serde(rename = "stack_alignment")]
     align: usize,
     #[serde(rename = "integer")]
@@ -28,14 +25,18 @@ pub struct ABIConfig {
     xmm: Register,
 }
 
-#[derive(Clone, Debug, Default, Builder, Deserialize)]
+#[derive(Clone, Debug, Default, Deserialize)]
+pub struct Calling {
+    float: Vec<String>,
+    integer: Vec<String>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
 pub struct Register {
-    #[serde(rename = "accumulator")]
+    #[serde(rename = "accumurator")]
     ret: String,
-    #[serde(rename = "data_register")]
+    #[serde(rename = "data")]
     sub: String,
-    #[serde(rename = "calling_arguments")]
-    arg: Vec<String>,
 }
 
 type Scope = IndexMap<String, Type>;
@@ -89,8 +90,6 @@ pub enum Type {
 
 impl Assembly {
     pub fn emit(&self) -> String {
-        log::info!("Compile with \"{}\" for {}", self.abi.name, self.abi.arch);
-
         let ctx = &mut Context::default();
         ctx.abi = self.abi.clone();
 
@@ -105,7 +104,6 @@ impl Assembly {
 
 impl Frame {
     fn emit(&self, ctx: &mut Context) -> String {
-        log::info!("Function @{}({}) {:?}", self.name, self.argc, self.var);
         if ctx.used.contains(&self.name) {
             return String::default();
         }
@@ -118,7 +116,7 @@ impl Frame {
             if i == self.argc {
                 break;
             }
-            let abi = (ctx.abi.reg.args.get(idx), ctx.abi.xmm.args.get(xmm));
+            let abi = (ctx.abi.reg.arg.get(idx), ctx.abi.xmm.arg.get(xmm));
             let (rax, xmm0) = (ctx.abi.reg.ret.clone(), ctx.abi.xmm.ret.clone());
             alloc += &match ((i as isize - 4) * 8, typ, abi) {
                 (_, Type::Integer, (Some(reg), _)) => format!("\tmov [rbp-{ptr}], {reg}\n"),
@@ -278,7 +276,7 @@ impl IR {
                 let mut mov = String::new();
                 let (mut idx, mut xmm) = (0, 0);
                 for (typ, _) in args.iter() {
-                    match (typ, (ctx.abi.reg.args.get(idx), ctx.abi.xmm.args.get(xmm))) {
+                    match (typ, (ctx.abi.reg.arg.get(idx), ctx.abi.xmm.arg.get(xmm))) {
                         (Type::Float, (_, Some(xmm))) => mov += &fpop!(xmm),
                         (Type::Integer, (Some(reg), _)) => mov += &format!("\tpop {reg}\n"),
                         _ => (),
