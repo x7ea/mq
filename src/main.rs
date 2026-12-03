@@ -100,6 +100,7 @@ struct Args {
 }
 
 fn main() {
+    let args = Args::parse();
     macro_rules! ok {
         ($val: expr) => {
             match $val {
@@ -108,16 +109,9 @@ fn main() {
             }
         };
     }
-    let args = Args::parse();
-
-    let src = ok!(read_to_string(args.src.clone()));
-    let config = ok!(read_to_string(args.abi.clone()));
-    let abi = ok!(toml::from_str(&config));
-
-    let asm = ok!(ok!(Expr::parse(&src)).compile(&abi));
-
+    let asm = ok!(ok!(Expr::parse(&ok!(read_to_string(args.src.clone()))))
+        .compile(&ok!(toml::from_str(&ok!(read_to_string(args.abi.clone()))))));
     let mut path = PathBuf::from(&args.src);
     path.set_extension("asm");
-
     ok!(ok!(File::create(path)).write_all(asm.as_bytes()));
 }
