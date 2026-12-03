@@ -24,7 +24,7 @@ impl Expr {
                 match n.unify(&m) {
                     Some(typ) => Ok((
                         $ret.unwrap_or(typ.clone()),
-                        IR::$op(typ.to_basic(), ptr!(ir_n), ptr!(ir_m)),
+                        IR::$op(typ.to_basic(), (ptr!(ir_n), ptr!(ir_m))),
                     )),
                     None => Err(CompileError::Type(n, m)),
                 }
