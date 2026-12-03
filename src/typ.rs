@@ -19,28 +19,13 @@ impl Expr {
 
     pub fn infer(&self, ctx: &mut Context) -> Result<(Type, IR), CompileError> {
         macro_rules! operator {
-            ($op: ident, $ret: expr, $n: expr, $m: expr) => {{
+            ($op: ident, $ret: expr, $arg: expr, $n: expr, $m: expr) => {{
                 let ((n, ir_n), (m, ir_m)) = ($n.infer(ctx)?, $m.infer(ctx)?);
                 match n.unify(&m) {
-                    Some(typ) => Ok((
-                        $ret.unwrap_or(typ.clone()),
+                    ret @ Some(typ) $ret == ret => Ok((
+                        $ret.unify(&ret.clone()),
                         IR::$op(typ.to_basic(), ptr!(ir_n), ptr!(ir_m)),
                     )),
-                    None => Err(CompileError::Type(n, m)),
-                }
-            }};
-        }
-        macro_rules! logical {
-            ($op: ident, $ret: expr, $n: expr, $m: expr) => {{
-                let ((n, ir_n), (m, ir_m)) = ($n.infer(ctx)?, $m.infer(ctx)?);
-                match n.unify(&m) {
-                    Some(Type::Bool) => Ok((Type::Bool, IR::$op(ptr!(ir_n), ptr!(ir_m)))),
-                    None => Err(CompileError::Type(n, m)),
-                }
-            }};
-             ($op: ident, $ret: expr, $n: expr) => {{
-                match $n.infer(ctx)? {
-                    Some((Type::Bool, ir)) => Ok((Type::Bool, IR::$op(ptr!(ir)))),
                     None => Err(CompileError::Type(n, m)),
                 }
             }};
