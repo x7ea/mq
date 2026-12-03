@@ -54,6 +54,14 @@ pub enum IR {
     Float(f64),
     String(String),
     Cast(Type, Box<IR>),
+    Variable(String),
+    Local(String, Box<IR>),
+    Read(Type, Box<IR>),
+    Write(Type, Box<IR>, Box<IR>),
+    Call(Box<IR>, Vec<(Type, IR)>),
+    Block(Vec<IR>),
+    #[default]
+    Null,
     Add(Type, Box<IR>, Box<IR>),
     Sub(Type, Box<IR>, Box<IR>),
     Mul(Type, Box<IR>, Box<IR>),
@@ -70,14 +78,6 @@ pub enum IR {
     Not(Box<IR>),
     If(Box<IR>, Box<IR>, Option<Box<IR>>),
     While(Box<IR>, Box<IR>),
-    Variable(String),
-    Local(String, Box<IR>),
-    Read(Type, Box<IR>),
-    Write(Type, Box<IR>, Box<IR>),
-    Call(Box<IR>, Vec<(Type, IR)>),
-    Block(Vec<IR>),
-    #[default]
-    Null,
 }
 
 #[derive(Clone, Copy, Debug)]
