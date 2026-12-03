@@ -156,7 +156,7 @@ impl IR {
             ($reg: expr) => {{ format!("\tmovsd {}, [rsp]\n\tadd rsp, 8\n", $reg) }};
         }
         macro_rules! spill {
-            ($typ: expr, $n; expr, $m: expr) => {{
+            ($typ: expr, $n: expr, $m: expr) => {{
                 match ($typ, $n.emit(ctx), $m.emit(ctx)) {
                     (Type::Float, n, m) => {
                         let (push, pop) = (fpush!(xmm0), fpop!(xmm0));
