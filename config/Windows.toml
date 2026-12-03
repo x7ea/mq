@@ -1,3 +1,4 @@
+# Windows NT x64 ABI
 stack_alignment = 16
 
 [integer.register]
