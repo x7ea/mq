@@ -24,7 +24,7 @@ impl Expr {
                 match n.unify(&m) {
                     Some(typ @ $arg) => Ok((
                         $ret.unwrap_or(typ.clone()),
-                        IR::$op(typ.to_basic(), ptr!(ir_n), ptr!(ir_m)),
+                        IR::$op(typ.to_basic(), (ptr!(ir_n), ptr!(ir_m))),
                     )),
                     _ => Err(CompileError::Type(n, m)),
                 }
@@ -209,12 +209,15 @@ impl Expr {
                 let call = ptr!(IR::Call(ptr!(IR::Variable(String::from("calloc"))), size));
                 let init = IR::Local(id.to_string(), call);
                 let ir: Vec<IR> = count!(dict, |(offset, (_, (typ, val)))| {
-                    let addr = ptr!(IR::Add(
-                        BasicType::Integer,
+                    let opr = (
                         ptr!(IR::Variable(id.to_string())),
-                        ptr!(IR::Integer(offset as i64 * 8))
-                    ));
-                    IR::Write(typ.to_basic(), addr, ptr!(val.clone()))
+                        ptr!(IR::Integer(offset as i64 * 8)),
+                    );
+                    IR::Write(
+                        typ.to_basic(),
+                        ptr!(IR::Add(BasicType::Integer, opr)),
+                        ptr!(val.clone()),
+                    )
                 });
                 let ir = IR::Block([vec![init], ir, vec![IR::Variable(id.to_string())]].concat());
                 Ok((Type::Dict(layout), ir))
