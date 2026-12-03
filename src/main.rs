@@ -16,17 +16,21 @@ use std::{
 
 #[derive(Clone, Debug)]
 pub enum Expr {
+    // Literal
     Integer(i64),
     Float(f64),
     Bool(bool),
     String(String),
+    Type(Type),
+    // Collection
     Dict(IndexMap<String, Expr>),
     Member(Box<Expr>, String),
+    // Reference
     Variable(String),
     Apply(Box<Expr>, Vec<Expr>),
     Bind(Box<Expr>, Box<Expr>, Box<Expr>),
-    Type(Type),
     If(Box<Expr>, Box<Expr>, Box<Expr>),
+    // Operator
     Add(Box<Expr>, Box<Expr>),
     Sub(Box<Expr>, Box<Expr>),
     Mul(Box<Expr>, Box<Expr>),
