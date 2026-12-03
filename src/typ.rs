@@ -205,8 +205,8 @@ impl Expr {
                 let call = ptr!(IR::Call(ptr!(IR::Variable(String::from("calloc"))), size));
                 let [init, name] = [IR::Local(id.clone(), call), IR::Variable(id)];
                 let set_member: Vec<IR> = count!(dict, |(offset, (_, (typ, val)))| {
-                    let offset = ptr!(IR::Integer(offset as i64 * 8));
-                    let addr = ptr!(IR::Add(BasicType::Integer, (ptr!(name.clone()), offset)));
+                    let offset = (ptr!(name.clone()), ptr!(IR::Integer(offset as i64 * 8)));
+                    let addr = ptr!(IR::Add(BasicType::Integer, offset));
                     IR::Write(typ.to_basic(), addr, ptr!(val.clone()))
                 });
                 let ir = IR::Block([vec![init], set_member, vec![name]].concat());
