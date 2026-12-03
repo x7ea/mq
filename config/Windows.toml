@@ -1,16 +1,12 @@
 # Windows NT x64 ABI
 stack_alignment = 16
 
-[integer.register]
-accumulator = "rax" 
-data = "r10" 
-
-[float.register]
-accumulator = "xmm0" 
-data = "xmm1" 
-
 [integer]
+register.accumulator = "rax"
+register.data = "r10"
 args = ["rdx", "rcx", "r8", "r9"]
 
 [float]
+register.accumulator = "xmm0"
+register.data = "xmm1"
 args = ["xmm0", "xmm1", "xmm2", "xmm3"]
