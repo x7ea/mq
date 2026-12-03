@@ -175,12 +175,12 @@ impl IR {
             };
         }
         macro_rules! cmp {
-            ($op: expr, $typ: expr, $n: expr , $m: expr) => {{
+            ($op: expr, $typ: expr, $val: expr) => {{
                 let cmp = match $typ {
                     Type::Integer => "cmp",
                     Type::Float => "comisd",
                 };
-                let [test, op] = [op!(cmp, $typ, $n, $m), $op.to_string()];
+                let [test, op] = [op!(cmp, $typ, $val), $op.to_string()];
                 format!("{test}\tset{op} al\n\tmovzx {rax}, al\n")
             }};
         }
@@ -216,10 +216,10 @@ impl IR {
             IR::Div(typ, val) => spill!(typ, val) + &format!("\tmov rsi, {rdx}\n\tcqo\n\tidiv rsi\n"),
             IR::Eql(typ, val) => cmp!("e", typ, val),
             IR::Neq(typ, val) => cmp!("ne", typ, val),
-            IR::Les(typ, lhs, rhs) => cmp!("l", typ, lhs, rhs),
-            IR::Grt(typ, lhs, rhs) => cmp!("g", typ, lhs, rhs),
-            IR::Leq(typ, lhs, rhs) => cmp!("le", typ, lhs, rhs),
-            IR::Geq(typ, lhs, rhs) => cmp!("ge", typ, lhs, rhs),
+            IR::Les(typ, val) => cmp!("l", typ, val),
+            IR::Grt(typ, val) => cmp!("g", typ, val),
+            IR::Leq(typ, val) => cmp!("le", typ, val),
+            IR::Geq(typ, val) => cmp!("ge", typ, val),
             IR::If(cond, then, None) => {
                 let (l1, cond, then) = (label!(), cond.emit(ctx), then.emit(ctx));
                 format!("{cond}\tcmp {rax}, 0\n\tje {l1}\n{then}{l1}:\n")
