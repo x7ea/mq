@@ -224,6 +224,10 @@ impl IR {
             IR::Grt(typ, n, m) => cmp!("g", typ, n, m),
             IR::Leq(typ, n, m) => cmp!("le", typ, n, m),
             IR::Geq(typ, n, m) => cmp!("ge", typ, n, m),
+            IR::Or(n, m) => op!("or", Type::Integer, n, m),
+            IR::And(n, m) => op!("and", Type::Integer, n, m),
+            IR::Xor(n, m) => op!("xor", Type::Integer, n, m),
+            IR::Not(n) => n.emit(ctx) + &format!("\tnot {rax}\n"),
             IR::If(cond, then, None) => {
                 let (l1, cond, then) = (label!(), cond.emit(ctx), then.emit(ctx));
                 format!("{cond}\tcmp {rax}, 0\n\tje {l1}\n{then}{l1}:\n")
