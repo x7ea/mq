@@ -289,6 +289,7 @@ impl IR {
                         Type::Float => xmm += 1,
                     }
                 }
+                let shadow_space = format!("\tsub rsp, {}\n", ((args.len().max(4) / 2) * 16) + 8);
                 let (func, len) = (func.emit(ctx), IR::Integer(xmm as i64).emit(ctx));
                 format!("{push}{mov}{func}\tmov {rdx}, {rax}\n{len}\tcall {rdx}\n")
             }
