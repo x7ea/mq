@@ -167,8 +167,7 @@ impl Expr {
                                         ctx.local.mangle.push(typ.clone());
                                     }
                                     let ret = body.infer(ctx)?;
-                                    let into: fn((usize, &Type)) -> (String, BasicType) =
-                                        |(i, typ)| (i.to_string(), typ.to_basic());
+                                    let into = |x: (usize, Type)| (x.0.to_string(), x.1.to_basic());
                                     (ret.clone(), count!(ctx.local.mangle, into))
                                 })?;
                                 let func = FrameBuilder::default()
@@ -196,8 +195,7 @@ impl Expr {
             Expr::Dict(value) => {
                 let dict: Vec<(String, (Type, IR))> =
                     remap!(value, |(k, v)| Ok((k.to_owned(), v.infer(ctx)?)));
-                let layout: IndexMap<String, Type> =
-                    count!(dict, |(_, (k, (v, _)))| (k.to_string(), v.to_owned()));
+                let layout: IndexMap<String, Type> = count!(dict, |x| (x.1.0, x.1.1.0));
                 let id = ctx.local.mangle.len().to_string();
                 ctx.local.mangle.push(Type::Dict(layout.clone()));
                 let int_arg = |x| (BasicType::Integer, IR::Integer(x));
@@ -282,7 +280,7 @@ macro_rules! transaction {
 
 #[macro_export]
 macro_rules! count {
-    ($value: expr, $lambda: expr) => {{ $value.iter().enumerate().map($lambda).collect() }};
+    ($a: expr, $f: expr) => {{ $a.clone().into_iter().enumerate().map($f).collect() }};
 }
 #[macro_export]
 macro_rules! map {
