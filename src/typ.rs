@@ -142,8 +142,8 @@ impl Expr {
                         Ok((*typ, IR::Call(Box::new(func_ir), args_ir)))
                     }
                     (Type::Lambda(name), _) => {
-                        let Some(define) = ctx.define.get(&(name.clone(), args.len())).cloned()
-                        else {
+                        let key = (name.clone(), args.len());
+                        let Some(define) = ctx.define.get(&key).cloned() else {
                             return Err(CompileError::Undefined(name));
                         };
                         let compile = |(params, body): &(Vec<String>, Expr)| {
