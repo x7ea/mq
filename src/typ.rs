@@ -62,15 +62,14 @@ impl Expr {
             Expr::Les(lhs, rhs) => operator!(Les, Some(Type::Bool), lhs, rhs),
             Expr::Leq(lhs, rhs) => operator!(Leq, Some(Type::Bool), lhs, rhs),
             Expr::If(cond, then, els) => {
-                match (cond.infer(ctx)?, then.infer(ctx)?, els.infer(ctx)?) {
-                    ((Type::Bool, cond), (n, then), (m, els)) => {
-                        let Some(typ) = n.unify(&m) else {
-                            return Err(CompileError::Invalid);
-                        };
-                        Ok((typ, IR::If(ptr!(cond), ptr!(then), Some(ptr!(els)))))
-                    }
-                    _ => Err(CompileError::Invalid),
-                }
+                let (Type::Bool, cond) = cond.infer(ctx)? else {
+                    return Err(CompileError::Invalid);
+                };
+                let ((n, then), (m, els)) = (then.infer(ctx)?, els.infer(ctx)?);
+                let Some(typ) = n.unify(&m) else {
+                    return Err(CompileError::Invalid);
+                };
+                Ok((typ, IR::If(ptr!(cond), ptr!(then), Some(ptr!(els)))))
             }
             Expr::Variable(name) => match (ctx.local.scope.get(&name), ctx.local.lib.get(&name)) {
                 (Some((typ, id)), _) => Ok((typ.clone(), IR::Variable(id.to_string()))),
