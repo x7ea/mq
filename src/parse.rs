@@ -38,6 +38,10 @@ impl Expr {
                 };
             }
             op!("+" => Add, "-" => Sub, "*" => Mul, "/" => Div, "==" => Eql, "!=" => Neq, ">" => Grt, "<" => Les, ">=" => Geq, "<=" => Leq,)
+        } else if let Ok(tokens) = lexer(&src, " ")
+            && tokens.len() == 2
+        {
+            Ok(Expr::Apply(parse!(&token[0]), vec![parse!(&token[1])]))
         } else if let Some(src) = surround!("{", src, "}") {
             Ok(Expr::Dict(args!(src)))
         } else if let Some(src) = surround!("(", src, ")") {
