@@ -215,7 +215,7 @@ impl IR {
             IR::Mul(typ @ Type::Integer, n, m) => op!("imul", typ, n, m),
             IR::Div(typ, n, m) => spill!(typ, n, m) + &format!("\tmov rsi, {rdx}\n\tcqo\n\tidiv rsi\n"),
             IR::Eql(typ, n, m) => cmp!("e", typ, n, m),
-            IR::Neq(typ, n, m) => cmp!("ne", typ, n, m),ß
+            IR::Neq(typ, n, m) => cmp!("ne", typ, n, m),
             IR::Les(typ, n, m) => cmp!("l", typ, n, m),
             IR::Grt(typ, n, m) => cmp!("g", typ, n, m),
             IR::Leq(typ, n, m) => cmp!("le", typ, n, m),
