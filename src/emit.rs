@@ -27,6 +27,12 @@ pub struct ABIConfig {
 
 #[derive(Clone, Debug, Default, Deserialize)]
 pub struct Calling {
+    float: String,
+    integer: String,
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
+pub struct Calling {
     float: Vec<String>,
     integer: Vec<String>,
 }
