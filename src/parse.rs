@@ -23,25 +23,21 @@ impl Expr {
             let (bind, expr) = split!(src, " in")?;
             let (name, value) = split!(&bind, " = ")?;
             Ok(Expr::Bind(parse!(name), parse!(value), parse!(expr)))
-        } else if let Ok(tokens) = lexer(&src, " ")
-            && tokens.len() >= 3
-        {
+        } else if let Ok(tok) = lexer(&src, " ") && tok.len() >= 3 {
             let pos: usize = tokens.len() - 2;
-            let lhs = parse!(&tokens[..pos].join(" "));
-            let rhs = parse!(&tokens[pos + 1]);
+            let lhs = parse!(&tok[..pos].join(" "));
+            let rhs = parse!(&tok[pos + 1]);
             macro_rules! op {
                 ($($op: pat => $expr: ident ,)*) => {
-                    match tokens[pos].as_str() {
+                    match tok[pos].as_str() {
                         $($op => Ok(Expr::$expr(lhs, rhs)),)*
                         op => Err(ParseError::Operator(op.to_string()))
                     }
                 };
             }
             op!("+" => Add, "-" => Sub, "*" => Mul, "/" => Div, "==" => Eql, "!=" => Neq, ">" => Grt, "<" => Les, ">=" => Geq, "<=" => Leq,)
-        } else if let Ok(tokens) = lexer(&src, " ")
-            && tokens.len() == 2
-        {
-            Ok(Expr::Apply(parse!(&token[0]), vec![parse!(&token[1])]))
+        } else if let Ok(tok) = lexer(&src, " ") && tok.len() == 2 {
+            Ok(Expr::Apply(parse!(&tok[0]), vec![parse!(&tok[1])]))
         } else if let Some(src) = surround!("{", src, "}") {
             Ok(Expr::Dict(args!(src)))
         } else if let Some(src) = surround!("(", src, ")") {
