@@ -243,8 +243,10 @@ impl IR {
                 }
             }
             IR::Local(name, value) => {
-                let idx = ctx.frame.var.get_index_of(name).unwrap();
-                match (ctx.frame.var[name], value.emit(ctx), (idx + 1) * 8) {
+                let Some(addr) = ctx.frame.var.get_index_of(name) else {
+                    return format!("\tmov [{name}], {rax}\n");
+                };
+                match (ctx.frame.var[name], value.emit(ctx), (addr + 1) * 8) {
                     (Type::Integer, val, addr) => format!("{val}\tmov [rbp-{addr}], {rax}\n"),
                     (Type::Float, val, addr) => format!("{val}\tmovsd [rbp-{addr}], {xmm0}\n"),
                 }
