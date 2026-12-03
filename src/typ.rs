@@ -10,7 +10,7 @@ impl Expr {
         Expr::Bind(main.clone(), ptr!(self.clone()), main).infer(ctx)?;
         let asm = AssemblyBuilder::default()
             .abi(abi.clone())
-            .define(ctx.frame.clone())
+            .define(ctx.frame.values().cloned().collect())
             .extrn(ctx.extrn.clone().into_iter().collect())
             .build()
             .unwrap();
@@ -178,8 +178,8 @@ impl Expr {
                                     .var(scope)
                                     .build()
                                     .unwrap();
-                                ctx.frame.push(func);
-                                ctx.used.insert(name.clone(), typ.clone());
+                                ctx.frame.insert(name.clone(), func);
+                                ctx.used.insert(name, typ.clone());
                                 (typ, ir)
                             })
                         };
