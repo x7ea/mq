@@ -24,7 +24,7 @@ impl Expr {
             let (name, value) = split!(&bind, " = ")?;
             Ok(Expr::Bind(parse!(name), parse!(value), parse!(expr)))
         } else if let Ok(tok) = lexer(&src, " ") && tok.len() >= 3 {
-            let pos: usize = tokens.len() - 2;
+            let pos: usize = tok.len() - 2;
             let lhs = parse!(&tok[..pos].join(" "));
             let rhs = parse!(&tok[pos + 1]);
             macro_rules! op {
