@@ -38,7 +38,6 @@ pub enum Expr {
     Leq(Box<Expr>, Box<Expr>),
     Grt(Box<Expr>, Box<Expr>),
     Geq(Box<Expr>, Box<Expr>),
-    Not(Box<Expr>),
 }
 
 #[derive(Clone, Debug, Default)]
