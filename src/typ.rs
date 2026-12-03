@@ -190,7 +190,7 @@ impl Expr {
                         );
                         unify.first().map_or_else(|| failed[0], |v| v).clone()
                     }
-                    _ => unreachable!(),
+                    _ => Err(CompileError::Invalid),
                 }
             }
             Expr::Dict(value) => {
