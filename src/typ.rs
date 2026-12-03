@@ -37,7 +37,7 @@ impl Expr {
                         Some(offset) => {
                             let typ = layout[&$key].clone();
                             let offset = ptr!(IR::Integer(offset as i64 * 8));
-                            let addr = ptr!(IR::Add(BasicType::Integer, ptr!(value_ir), offset));
+                            let addr = ptr!(IR::Add(BasicType::Integer, (ptr!(value_ir), offset)));
                             (typ, addr)
                         }
                         None => return Err(CompileError::Undefined($key)),
