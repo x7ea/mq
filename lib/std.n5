@@ -1,6 +1,6 @@
 let "printf" = None in
-let "calloc" = None in
-let "scanf" = Str in
+let "calloc" = Str in
+let "scanf" = None in
 let "atoi" = Int in
 
 let print(x) = (let Str = x in printf("%s\n", x)) in

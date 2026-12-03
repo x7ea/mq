@@ -15,26 +15,23 @@ pub struct Frame {
     body: IR,
 }
 
-#[derive(Clone, Debug, Default, Builder, Deserialize)]
+#[derive(Clone, Debug, Default, Deserialize)]
 pub struct ABIConfig {
-    name: String,
-    #[serde(rename = "architecture")]
-    arch: String,
-    #[serde(rename = "stack_alignment")]
-    align: usize,
-    #[serde(rename = "integer")]
-    reg: Register,
-    #[serde(rename = "float")]
-    xmm: Register,
+    stack_alignment: usize,
+    float: Convention,
+    integer: Convention,
 }
 
-#[derive(Clone, Debug, Default, Builder, Deserialize)]
-pub struct Register {
+#[derive(Clone, Debug, Default, Deserialize)]
+pub struct Convention {
+    register: Register,
     args: Vec<String>,
-    #[serde(rename = "accumulator")]
-    ret: String,
-    #[serde(rename = "data_register")]
-    sub: String,
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
+pub struct Register {
+    accumulator: String,
+    data: String,
 }
 
 type Scope = IndexMap<String, Type>;
@@ -54,6 +51,14 @@ pub enum IR {
     Float(f64),
     String(String),
     Cast(Type, Box<IR>),
+    Variable(String),
+    Local(String, Box<IR>),
+    Read(Type, Box<IR>),
+    Write(Type, Box<IR>, Box<IR>),
+    Call(Box<IR>, Vec<(Type, IR)>),
+    Block(Vec<IR>),
+    #[default]
+    Null,
     Add(Type, Box<IR>, Box<IR>),
     Sub(Type, Box<IR>, Box<IR>),
     Mul(Type, Box<IR>, Box<IR>),
@@ -64,16 +69,12 @@ pub enum IR {
     Leq(Type, Box<IR>, Box<IR>),
     Grt(Type, Box<IR>, Box<IR>),
     Geq(Type, Box<IR>, Box<IR>),
+    Or(Box<IR>, Box<IR>),
+    And(Box<IR>, Box<IR>),
+    Xor(Box<IR>, Box<IR>),
+    Not(Box<IR>),
     If(Box<IR>, Box<IR>, Option<Box<IR>>),
     While(Box<IR>, Box<IR>),
-    Variable(String),
-    Local(String, Box<IR>),
-    Read(Type, Box<IR>),
-    Write(Type, Box<IR>, Box<IR>),
-    Call(Box<IR>, Vec<(Type, IR)>),
-    Block(Vec<IR>),
-    #[default]
-    Null,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -84,8 +85,6 @@ pub enum Type {
 
 impl Assembly {
     pub fn emit(&self) -> String {
-        log::info!("Compile with \"{}\" for {}", self.abi.name, self.abi.arch);
-
         let ctx = &mut Context::default();
         ctx.abi = self.abi.clone();
 
@@ -100,7 +99,6 @@ impl Assembly {
 
 impl Frame {
     fn emit(&self, ctx: &mut Context) -> String {
-        log::info!("Function @{}({}) {:?}", self.name, self.argc, self.var);
         if ctx.used.contains(&self.name) {
             return String::default();
         }
@@ -113,8 +111,10 @@ impl Frame {
             if i == self.argc {
                 break;
             }
-            let abi = (ctx.abi.reg.args.get(idx), ctx.abi.xmm.args.get(xmm));
-            let (rax, xmm0) = (ctx.abi.reg.ret.clone(), ctx.abi.xmm.ret.clone());
+
+            let abi = (ctx.abi.integer.args.get(idx), ctx.abi.float.args.get(xmm));
+            let rax = ctx.abi.integer.register.accumulator.clone();
+            let xmm0 = ctx.abi.float.register.accumulator.clone();
             alloc += &match ((i as isize - 4) * 8, typ, abi) {
                 (_, Type::Integer, (Some(reg), _)) => format!("\tmov [rbp-{ptr}], {reg}\n"),
                 (_, Type::Float, (_, Some(xmm))) => format!("\tmovsd [rbp-{ptr}], {xmm}\n"),
@@ -130,9 +130,10 @@ impl Frame {
             ptr += 8;
         }
         let body = self.body.emit(ctx);
+        let align = ctx.abi.stack_alignment;
         let frame = format!(
             "\tpush rbp\n\tmov rbp, rsp\n\tsub rsp, {}\n",
-            (self.var.len() * 8).div_ceil(ctx.abi.align) * ctx.abi.align
+            (self.var.len() * 8).div_ceil(align) * align
         );
         format!("{}:\n{frame}{alloc}{body}\tleave\n\tret\n\n", self.name)
     }
@@ -140,8 +141,14 @@ impl Frame {
 
 impl IR {
     fn emit(&self, ctx: &mut Context) -> String {
-        let (rax, rdx) = (ctx.abi.reg.ret.clone(), ctx.abi.reg.sub.clone());
-        let (xmm0, xmm1) = (ctx.abi.xmm.ret.clone(), ctx.abi.xmm.sub.clone());
+        macro_rules! reg {
+            ($typ: ident) => {{
+                let reg = ctx.abi.$typ.register.clone();
+                (reg.accumulator.clone(), reg.data.clone())
+            }};
+        }
+        let (rax, rdx) = reg!(integer);
+        let (xmm0, xmm1) = reg!(float);
         macro_rules! label {
             () => {{
                 let unique = ctx.idx;
@@ -175,7 +182,7 @@ impl IR {
             };
         }
         macro_rules! cmp {
-            ($op: expr, $typ: expr, $n: expr , $m: expr) => {{
+            ($op: expr, $typ: expr, $n: expr, $m: expr) => {{
                 let cmp = match $typ {
                     Type::Integer => "cmp",
                     Type::Float => "comisd",
@@ -216,10 +223,14 @@ impl IR {
             IR::Div(t, n, m) => spill!(t, n, m) + &format!("\tmov rsi, {rdx}\n\tcqo\n\tidiv rsi\n"),
             IR::Eql(typ, n, m) => cmp!("e", typ, n, m),
             IR::Neq(typ, n, m) => cmp!("ne", typ, n, m),
-            IR::Les(typ, lhs, rhs) => cmp!("l", typ, lhs, rhs),
-            IR::Grt(typ, lhs, rhs) => cmp!("g", typ, lhs, rhs),
-            IR::Leq(typ, lhs, rhs) => cmp!("le", typ, lhs, rhs),
-            IR::Geq(typ, lhs, rhs) => cmp!("ge", typ, lhs, rhs),
+            IR::Les(typ, n, m) => cmp!("l", typ, n, m),
+            IR::Grt(typ, n, m) => cmp!("g", typ, n, m),
+            IR::Leq(typ, n, m) => cmp!("le", typ, n, m),
+            IR::Geq(typ, n, m) => cmp!("ge", typ, n, m),
+            IR::Or(n, m) => op!("or", Type::Integer, n, m),
+            IR::And(n, m) => op!("and", Type::Integer, n, m),
+            IR::Xor(n, m) => op!("xor", Type::Integer, n, m),
+            IR::Not(n) => n.emit(ctx) + &format!("\tnot {rax}\n"),
             IR::If(cond, then, None) => {
                 let (l1, cond, then) = (label!(), cond.emit(ctx), then.emit(ctx));
                 format!("{cond}\tcmp {rax}, 0\n\tje {l1}\n{then}{l1}:\n")
@@ -243,8 +254,10 @@ impl IR {
                 }
             }
             IR::Local(name, value) => {
-                let idx = ctx.frame.var.get_index_of(name).unwrap();
-                match (ctx.frame.var[name], value.emit(ctx), (idx + 1) * 8) {
+                let Some(addr) = ctx.frame.var.get_index_of(name) else {
+                    return format!("\tmov [{name}], {rax}\n");
+                };
+                match (ctx.frame.var[name], value.emit(ctx), (addr + 1) * 8) {
                     (Type::Integer, val, addr) => format!("{val}\tmov [rbp-{addr}], {rax}\n"),
                     (Type::Float, val, addr) => format!("{val}\tmovsd [rbp-{addr}], {xmm0}\n"),
                 }
@@ -267,9 +280,12 @@ impl IR {
                 let mut mov = String::new();
                 let (mut idx, mut xmm) = (0, 0);
                 for (typ, _) in args.iter() {
-                    match (typ, (ctx.abi.reg.args.get(idx), ctx.abi.xmm.args.get(xmm))) {
-                        (Type::Float, (_, Some(xmm))) => mov += &fpop!(xmm),
+                    macro_rules! arg {
+                        ($typ: ident) => {{ ctx.abi.$typ.args.clone() }};
+                    }
+                    match (typ, (arg!(integer).get(idx), arg!(float).get(xmm))) {
                         (Type::Integer, (Some(reg), _)) => mov += &format!("\tpop {reg}\n"),
+                        (Type::Float, (_, Some(reg))) => mov += &fpop!(reg),
                         _ => (),
                     }
                     match typ {

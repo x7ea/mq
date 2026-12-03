@@ -8,7 +8,10 @@ let print(this) = (printf(
     "msg = %s, date = %g\n",
     this.msg, this.date
 )) in
-let print(this) = (printf("nest(%ld)\n", this.inner)) in
+let print(this) = (printf(
+    "nest(%ld)\n", 
+    this.inner
+)) in
 
 let _ = print(dict) in
 let _ = print(dict.nest) in

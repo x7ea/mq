@@ -19,14 +19,14 @@ impl Expr {
 
     pub fn infer(&self, ctx: &mut Context) -> Result<(Type, IR), CompileError> {
         macro_rules! operator {
-            ($op: ident, $ret: expr, $lhs: expr, $rhs: expr) => {{
-                let ((n, ir_n), (m, ir_m)) = ($lhs.infer(ctx)?, $rhs.infer(ctx)?);
+            ($op: ident, $n: expr, $m: expr, $ret: expr, $arg: pat) => {{
+                let ((n, ir_n), (m, ir_m)) = ($n.infer(ctx)?, $m.infer(ctx)?);
                 match n.unify(&m) {
-                    Some(typ) => Ok((
+                    Some(typ @ $arg) => Ok((
                         $ret.unwrap_or(typ.clone()),
                         IR::$op(typ.to_basic(), ptr!(ir_n), ptr!(ir_m)),
                     )),
-                    None => Err(CompileError::Type(n, m)),
+                    _ => Err(CompileError::Type(n, m)),
                 }
             }};
         }
@@ -51,26 +51,25 @@ impl Expr {
             Expr::Bool(i) => Ok((Type::Bool, IR::Integer(if i { 1 } else { 0 }))),
             Expr::Float(i) => Ok((Type::Float, IR::Float(i))),
             Expr::String(i) => Ok((Type::String, IR::String(i))),
-            Expr::Add(lhs, rhs) => operator!(Add, None, lhs, rhs),
-            Expr::Sub(lhs, rhs) => operator!(Sub, None, lhs, rhs),
-            Expr::Mul(lhs, rhs) => operator!(Mul, None, lhs, rhs),
-            Expr::Div(lhs, rhs) => operator!(Div, None, lhs, rhs),
-            Expr::Eql(lhs, rhs) => operator!(Eql, Some(Type::Bool), lhs, rhs),
-            Expr::Neq(lhs, rhs) => operator!(Neq, Some(Type::Bool), lhs, rhs),
-            Expr::Grt(lhs, rhs) => operator!(Grt, Some(Type::Bool), lhs, rhs),
-            Expr::Geq(lhs, rhs) => operator!(Geq, Some(Type::Bool), lhs, rhs),
-            Expr::Les(lhs, rhs) => operator!(Les, Some(Type::Bool), lhs, rhs),
-            Expr::Leq(lhs, rhs) => operator!(Leq, Some(Type::Bool), lhs, rhs),
+            Expr::Add(n, m) => operator!(Add, n, m, None, Type::Integer | Type::Float),
+            Expr::Sub(n, m) => operator!(Sub, n, m, None, Type::Integer | Type::Float),
+            Expr::Mul(n, m) => operator!(Mul, n, m, None, Type::Integer | Type::Float),
+            Expr::Div(n, m) => operator!(Div, n, m, None, Type::Integer | Type::Float),
+            Expr::Eql(n, m) => operator!(Eql, n, m, Some(Type::Bool), Type::Integer | Type::Float),
+            Expr::Neq(n, m) => operator!(Neq, n, m, Some(Type::Bool), Type::Integer | Type::Float),
+            Expr::Grt(n, m) => operator!(Grt, n, m, Some(Type::Bool), Type::Integer | Type::Float),
+            Expr::Geq(n, m) => operator!(Geq, n, m, Some(Type::Bool), Type::Integer | Type::Float),
+            Expr::Les(n, m) => operator!(Les, n, m, Some(Type::Bool), Type::Integer | Type::Float),
+            Expr::Leq(n, m) => operator!(Leq, n, m, Some(Type::Bool), Type::Integer | Type::Float),
             Expr::If(cond, then, els) => {
-                match (cond.infer(ctx)?, then.infer(ctx)?, els.infer(ctx)?) {
-                    ((Type::Bool, cond), (n, then), (m, els)) => {
-                        let Some(typ) = n.unify(&m) else {
-                            return Err(CompileError::Invalid);
-                        };
-                        Ok((typ, IR::If(ptr!(cond), ptr!(then), Some(ptr!(els)))))
-                    }
-                    _ => Err(CompileError::Invalid),
-                }
+                let (Type::Bool, cond) = cond.infer(ctx)? else {
+                    return Err(CompileError::Invalid);
+                };
+                let ((n, then), (m, els)) = (then.infer(ctx)?, els.infer(ctx)?);
+                let Some(typ) = n.unify(&m) else {
+                    return Err(CompileError::Invalid);
+                };
+                Ok((typ, IR::If(ptr!(cond), ptr!(then), Some(ptr!(els)))))
             }
             Expr::Variable(name) => match (ctx.local.scope.get(&name), ctx.local.lib.get(&name)) {
                 (Some((typ, id)), _) => Ok((typ.clone(), IR::Variable(id.to_string()))),
@@ -191,7 +190,7 @@ impl Expr {
                         );
                         unify.first().map_or_else(|| failed[0], |v| v).clone()
                     }
-                    _ => unreachable!(),
+                    _ => Err(CompileError::Invalid),
                 }
             }
             Expr::Dict(value) => {
