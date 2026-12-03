@@ -199,7 +199,7 @@ impl Expr {
                 let layout: IndexMap<String, Type> =
                     count!(dict, |(_, (k, (v, _)))| (k.to_string(), v.to_owned()));
 
-                let id = ctx.local.mangle.len();
+                let id = ctx.local.mangle.len().to_string();
                 ctx.local.mangle.push(Type::Dict(layout.clone()));
 
                 let size = vec![
@@ -207,14 +207,13 @@ impl Expr {
                     (BasicType::Integer, IR::Integer(8)),
                 ];
                 let call = ptr!(IR::Call(ptr!(IR::Variable(String::from("calloc"))), size));
-                let init = IR::Local(id.to_string(), call);
-                let name = ptr!(IR::Variable(id.to_string()));
-                let ir: Vec<IR> = count!(dict, |(offset, (_, (typ, val)))| {
+                let [init, name] = [IR::Local(id.clone(), call), IR::Variable(id)];
+                let set_member: Vec<IR> = count!(dict, |(offset, (_, (typ, val)))| {
                     let offset = ptr!(IR::Integer(offset as i64 * 8));
-                    let addr = ptr!(IR::Add(BasicType::Integer, (name.clone(), offset)));
+                    let addr = ptr!(IR::Add(BasicType::Integer, (ptr!(name.clone()), offset)));
                     IR::Write(typ.to_basic(), addr, ptr!(val.clone()))
                 });
-                let ir = IR::Block([vec![init], ir, vec![*name]].concat());
+                let ir = IR::Block([vec![init], set_member, vec![name]].concat());
                 Ok((Type::Dict(layout), ir))
             }
             Expr::Member(value, key) => {
