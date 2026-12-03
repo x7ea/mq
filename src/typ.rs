@@ -196,7 +196,8 @@ impl Expr {
             Expr::Dict(value) => {
                 let dict: Vec<(String, (Type, IR))> =
                     remap!(value, |(k, v)| Ok((k.to_owned(), v.infer(ctx)?)));
-                let layout: IndexMap<String, Type> = count!(dict, |x| (x.1.0, x.1.1.0));
+                let layout: IndexMap<String, Type> =
+                    count!(dict, |(_, (key, (typ, _)))| (key, typ));
                 let id = ctx.local.mangle.len().to_string();
                 ctx.local.mangle.push(Type::Dict(layout.clone()));
                 let int_arg = |x| (BasicType::Integer, IR::Integer(x));
