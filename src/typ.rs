@@ -146,9 +146,9 @@ impl Expr {
                         let Some(define) = ctx.define.get(&key).cloned() else {
                             return Err(CompileError::Undefined(name));
                         };
-                        let compile = |(params, body): &(Vec<String>, Expr)| {
-                            let mangle: String = map!(args, |(typ, _)| format!("_{typ}")).concat();
-                            let name = format!("{name}{mangle}");
+                        let compile = |(params, body): (Vec<String>, Expr)| {
+                            let into = |(typ, _): (Type, _)| format!("_{typ}");
+                            let name = format!("{name}{}", map!(args, into).concat());
                             let ir = IR::Call(ptr!(IR::Variable(name.clone())), args_ir.clone());
                             if let Some(typ) = ctx.used.get(&name) {
                                 return Ok((typ.clone(), ir));
@@ -280,11 +280,11 @@ macro_rules! transaction {
 
 #[macro_export]
 macro_rules! count {
-    ($a: expr, $f: expr) => {{ $a.clone().into_iter().enumerate().map($f).collect() }};
+    ($x: expr, $f: expr) => {{ $x.clone().into_iter().enumerate().map($f).collect() }};
 }
 #[macro_export]
 macro_rules! map {
-    ($value: expr, $lambda: expr) => {{ $value.iter().map($lambda).collect::<Vec<_>>() }};
+    ($x: expr, $f: expr) => {{ $x.clone().into_iter().map($f).collect::<Vec<_>>() }};
 }
 #[macro_export]
 macro_rules! remap {
