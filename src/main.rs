@@ -98,6 +98,7 @@ struct Args {
     #[arg(long)]
     abi: String,
 }
+
 fn main() {
     macro_rules! ok {
         ($val: expr) => {
