@@ -59,16 +59,16 @@ pub enum IR {
     Block(Vec<IR>),
     #[default]
     Null,
-    Add(Type, Box<IR>, Box<IR>),
-    Sub(Type, Box<IR>, Box<IR>),
-    Mul(Type, Box<IR>, Box<IR>),
-    Div(Type, Box<IR>, Box<IR>),
-    Eql(Type, Box<IR>, Box<IR>),
-    Neq(Type, Box<IR>, Box<IR>),
-    Les(Type, Box<IR>, Box<IR>),
-    Leq(Type, Box<IR>, Box<IR>),
-    Grt(Type, Box<IR>, Box<IR>),
-    Geq(Type, Box<IR>, Box<IR>),
+    Add(Type, (Box<IR>, Box<IR>)),
+    Sub(Type, (Box<IR>, Box<IR>)),
+    Mul(Type, (Box<IR>, Box<IR>)),
+    Div(Type, (Box<IR>, Box<IR>)),
+    Eql(Type, (Box<IR>, Box<IR>)),
+    Neq(Type, (Box<IR>, Box<IR>)),
+    Les(Type, (Box<IR>, Box<IR>)),
+    Leq(Type, (Box<IR>, Box<IR>)),
+    Grt(Type, (Box<IR>, Box<IR>)),
+    Geq(Type, (Box<IR>, Box<IR>)),
     Or(Box<IR>, Box<IR>),
     And(Box<IR>, Box<IR>),
     Xor(Box<IR>, Box<IR>),
@@ -156,6 +156,9 @@ impl IR {
                 format!(".L{unique}")
             }};
         }
+        macro_rules! asm {
+            ($x: literal) => {{ format!($x) }};
+        }
         macro_rules! fpush {
             ($reg: expr) => {{ format!("\tsub rsp, 8\n\tmovsd [rsp], {}\n", $reg) }};
         }
@@ -163,8 +166,8 @@ impl IR {
             ($reg: expr) => {{ format!("\tmovsd {}, [rsp]\n\tadd rsp, 8\n", $reg) }};
         }
         macro_rules! spill {
-            ($typ: expr, $n: expr, $m: expr) => {{
-                match ($typ, $n.emit(ctx), $m.emit(ctx)) {
+            ($typ: expr, $val: expr) => {{
+                match ($typ, $val.0.emit(ctx), $val.1.emit(ctx)) {
                     (Type::Float, n, m) => {
                         let (push, pop) = (fpush!(xmm0), fpop!(xmm0));
                         format!("{n}{push}{m}\tmovsd {xmm1}, {xmm0}\n{pop}")
@@ -174,20 +177,20 @@ impl IR {
             }};
         }
         macro_rules! op {
-            ($op: expr, $typ: expr, $n: expr, $m: expr) => {
+            ($op: expr, $typ: expr, $val: expr) => {
                 match $typ {
-                    Type::Integer => spill!($typ, $n, $m) + &format!("\t{} {rax}, {rdx}\n", $op),
-                    Type::Float => spill!($typ, $n, $m) + &format!("\t{} {xmm0}, {xmm1}\n", $op),
+                    Type::Integer => spill!($typ, $val) + &format!("\t{} {rax}, {rdx}\n", $op),
+                    Type::Float => spill!($typ, $val) + &format!("\t{} {xmm0}, {xmm1}\n", $op),
                 }
             };
         }
         macro_rules! cmp {
-            ($op: expr, $typ: expr, $n: expr, $m: expr) => {{
+            ($op: expr, $typ: expr, $val: expr) => {{
                 let cmp = match $typ {
                     Type::Integer => "cmp",
                     Type::Float => "comisd",
                 };
-                let [test, op] = [op!(cmp, $typ, $n, $m), $op.to_string()];
+                let [test, op] = [op!(cmp, $typ, $val), $op.to_string()];
                 format!("{test}\tset{op} al\n\tmovzx {rax}, al\n")
             }};
         }
@@ -211,35 +214,40 @@ impl IR {
                 ctx.data += &format!("\t{name} db {val}\n");
                 format!("\tmov {rax}, {name}\n")
             }
-            IR::Cast(Type::Integer, i) => i.emit(ctx) + &format!("\tcvtsd2si {rax}, {xmm0}\n"),
-            IR::Cast(Type::Float, f) => f.emit(ctx) + &format!("\tcvtsi2sd {xmm0}, {rax}\n"),
-            IR::Add(typ @ Type::Float, n, m) => op!("addsd", typ, n, m),
-            IR::Sub(typ @ Type::Float, n, m) => op!("subsd", typ, n, m),
-            IR::Mul(typ @ Type::Float, n, m) => op!("mulsd", typ, n, m),
-            IR::Div(typ @ Type::Float, n, m) => op!("divsd", typ, n, m),
-            IR::Add(typ @ Type::Integer, n, m) => op!("add", typ, n, m),
-            IR::Sub(typ @ Type::Integer, n, m) => op!("sub", typ, n, m),
-            IR::Mul(typ @ Type::Integer, n, m) => op!("imul", typ, n, m),
-            IR::Div(t, n, m) => spill!(t, n, m) + &format!("\tmov rsi, {rdx}\n\tcqo\n\tidiv rsi\n"),
-            IR::Eql(typ, n, m) => cmp!("e", typ, n, m),
-            IR::Neq(typ, n, m) => cmp!("ne", typ, n, m),
-            IR::Les(typ, n, m) => cmp!("l", typ, n, m),
-            IR::Grt(typ, n, m) => cmp!("g", typ, n, m),
-            IR::Leq(typ, n, m) => cmp!("le", typ, n, m),
-            IR::Geq(typ, n, m) => cmp!("ge", typ, n, m),
-            IR::Or(n, m) => op!("or", Type::Integer, n, m),
-            IR::And(n, m) => op!("and", Type::Integer, n, m),
-            IR::Xor(n, m) => op!("xor", Type::Integer, n, m),
+            IR::Cast(Type::Integer, i) => i.emit(ctx) + &asm!("\tcvtsd2si {rax}, {xmm0}\n"),
+            IR::Cast(Type::Float, f) => f.emit(ctx) + &asm!("\tcvtsi2sd {xmm0}, {rax}\n"),
+            IR::Add(typ @ Type::Float, val) => op!("addsd", typ, val),
+            IR::Sub(typ @ Type::Float, val) => op!("subsd", typ, val),
+            IR::Mul(typ @ Type::Float, val) => op!("mulsd", typ, val),
+            IR::Div(typ @ Type::Float, val) => op!("divsd", typ, val),
+            IR::Add(typ @ Type::Integer, val) => op!("add", typ, val),
+            IR::Sub(typ @ Type::Integer, val) => op!("sub", typ, val),
+            IR::Mul(typ @ Type::Integer, val) => op!("imul", typ, val),
+            IR::Div(typ, val) => spill!(typ, val) + &asm!("\tmov rsi, {rdx}\n\tcqo\n\tidiv rsi\n"),
+            IR::Eql(typ, val) => cmp!("e", typ, val),
+            IR::Neq(typ, val) => cmp!("ne", typ, val),
+            IR::Les(typ, val) => cmp!("l", typ, val),
+            IR::Grt(typ, val) => cmp!("g", typ, val),
+            IR::Leq(typ, val) => cmp!("le", typ, val),
+            IR::Geq(typ, val) => cmp!("ge", typ, val),
+            IR::Or(val) => op!("or", Type::Integer, val),
+            IR::And(val) => op!("and", Type::Integer, val),
+            IR::Xor(val) => op!("xor", Type::Integer, val),
             IR::Not(n) => n.emit(ctx) + &format!("\tnot {rax}\n"),
-            IR::If(cond, then, None) => {
-                let (l1, cond, then) = (label!(), cond.emit(ctx), then.emit(ctx));
-                format!("{cond}\tcmp {rax}, 0\n\tje {l1}\n{then}{l1}:\n")
-            }
-            IR::If(cond, then, Some(els)) => {
-                let (l1, l2) = (label!(), label!());
-                let (cond, then, els) = (cond.emit(ctx), then.emit(ctx), els.emit(ctx));
-                format!("{cond}\tcmp {rax}, 0\n\tje {l2}\n{then}\tjmp {l1}\n{l2}:\n{els}{l1}:\n")
-            }
+            IR::If(cond, then, None) => format!(
+                "{}\tcmp {rax}, 0\n\tje {l1}\n{}{l1}:\n",
+                cond.emit(ctx),
+                then.emit(ctx),
+                l1 = label!(),
+            ),
+            IR::If(cond, then, Some(els)) => format!(
+                "{}\tcmp {rax}, 0\n\tje {l2}\n{}\tjmp {l1}\n{l2}:\n{}{l1}:\n",
+                cond.emit(ctx),
+                then.emit(ctx),
+                els.emit(ctx),
+                l1 = label!(),
+                l2 = label!()
+            ),
             IR::While(cond, body) => {
                 let (l1, l2, cond, body) = (label!(), label!(), cond.emit(ctx), body.emit(ctx));
                 format!("{l1}:\n{cond}\tcmp {rax}, 0\n\tje {l2}\n{body}\tjmp {l1}\n{l2}:\n")
@@ -265,8 +273,8 @@ impl IR {
             IR::Read(Type::Integer, addr) => addr.emit(ctx) + &format!("\tmov {rax}, [{rax}]\n"),
             IR::Read(Type::Float, addr) => addr.emit(ctx) + &format!("\tmovsd {xmm0}, [{rax}]\n"),
             IR::Write(typ, n, m) => match typ {
-                Type::Integer => spill!(typ, m, n) + &format!("\tmov [{rdx}], {rax}\n"),
-                Type::Float => spill!(Type::Integer, m, n) + &format!("\tmovsd [{rdx}], {xmm0}\n"),
+                Type::Integer => spill!(Type::Integer, (m, n)) + &asm!("\tmov [{rdx}], {rax}\n"),
+                Type::Float => spill!(Type::Integer, (m, n)) + &asm!("\tmovsd [{rdx}], {xmm0}\n"),
             },
             IR::Call(func, args) => {
                 let mut push = String::new();
