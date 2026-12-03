@@ -208,18 +208,13 @@ impl Expr {
                 ];
                 let call = ptr!(IR::Call(ptr!(IR::Variable(String::from("calloc"))), size));
                 let init = IR::Local(id.to_string(), call);
+                let name = IR::Variable(id.to_string());
                 let ir: Vec<IR> = count!(dict, |(offset, (_, (typ, val)))| {
-                    let opr = (
-                        ptr!(IR::Variable(id.to_string())),
-                        ptr!(IR::Integer(offset as i64 * 8)),
-                    );
-                    IR::Write(
-                        typ.to_basic(),
-                        ptr!(IR::Add(BasicType::Integer, opr)),
-                        ptr!(val.clone()),
-                    )
+                    let offset = ptr!(IR::Integer(offset as i64 * 8));
+                    let addr = ptr!(IR::Add(BasicType::Integer, (ptr!(name), offset)));
+                    IR::Write(typ.to_basic(), addr, ptr!(val.clone()))
                 });
-                let ir = IR::Block([vec![init], ir, vec![IR::Variable(id.to_string())]].concat());
+                let ir = IR::Block([vec![init], ir, vec![name]].concat());
                 Ok((Type::Dict(layout), ir))
             }
             Expr::Member(value, key) => {
