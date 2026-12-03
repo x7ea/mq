@@ -23,7 +23,7 @@ impl Expr {
                 let ((n, ir_n), (m, ir_m)) = ($n.infer(ctx)?, $m.infer(ctx)?);
                 match n.unify(&m) {
                     Some(typ @ $arg) => Ok((
-                        $ret.unwrap_or(arg.clone()),
+                        $ret.unwrap_or(typ.clone()),
                         IR::$op(typ.to_basic(), ptr!(ir_n), ptr!(ir_m)),
                     )),
                     Some(typ) => Err(CompileError::Type($arg, typ)),
