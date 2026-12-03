@@ -43,7 +43,7 @@ pub enum Expr {
 pub struct Context {
     focus: String,
     local: LocalContext,
-    frame: Vec<Frame>,
+    frame: IndexMap<String, Frame>,
     define: IndexMap<Proto, Vec<Lambda>>,
     extrn: IndexSet<String>,
     used: IndexMap<String, Type>,
@@ -104,7 +104,7 @@ fn main() {
         };
     }
     let args = Args::parse();
-    
+
     let src = ok!(read_to_string(args.src.clone()));
     let config = ok!(read_to_string(args.abi.clone()));
     let abi = ok!(toml::from_str(&config));
