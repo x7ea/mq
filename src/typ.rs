@@ -19,13 +19,28 @@ impl Expr {
 
     pub fn infer(&self, ctx: &mut Context) -> Result<(Type, IR), CompileError> {
         macro_rules! operator {
-            ($op: ident, $ret: expr, $lhs: expr, $rhs: expr) => {{
-                let ((n, ir_n), (m, ir_m)) = ($lhs.infer(ctx)?, $rhs.infer(ctx)?);
+            ($op: ident, $ret: expr, $n: expr, $m: expr) => {{
+                let ((n, ir_n), (m, ir_m)) = ($n.infer(ctx)?, $m.infer(ctx)?);
                 match n.unify(&m) {
                     Some(typ) => Ok((
                         $ret.unwrap_or(typ.clone()),
                         IR::$op(typ.to_basic(), ptr!(ir_n), ptr!(ir_m)),
                     )),
+                    None => Err(CompileError::Type(n, m)),
+                }
+            }};
+        }
+        macro_rules! logical {
+            ($op: ident, $ret: expr, $n: expr, $m: expr) => {{
+                let ((n, ir_n), (m, ir_m)) = ($n.infer(ctx)?, $m.infer(ctx)?);
+                match n.unify(&m) {
+                    Some(Type::Bool) => Ok((Type::Bool, IR::$op(ptr!(ir_n), ptr!(ir_m)))),
+                    None => Err(CompileError::Type(n, m)),
+                }
+            }};
+             ($op: ident, $ret: expr, $n: expr) => {{
+                match $n.infer(ctx)? {
+                    Some((Type::Bool, ir)) => Ok((Type::Bool, IR::$op(ptr!(ir)))),
                     None => Err(CompileError::Type(n, m)),
                 }
             }};
@@ -51,16 +66,20 @@ impl Expr {
             Expr::Bool(i) => Ok((Type::Bool, IR::Integer(if i { 1 } else { 0 }))),
             Expr::Float(i) => Ok((Type::Float, IR::Float(i))),
             Expr::String(i) => Ok((Type::String, IR::String(i))),
-            Expr::Add(lhs, rhs) => operator!(Add, None, lhs, rhs),
-            Expr::Sub(lhs, rhs) => operator!(Sub, None, lhs, rhs),
-            Expr::Mul(lhs, rhs) => operator!(Mul, None, lhs, rhs),
-            Expr::Div(lhs, rhs) => operator!(Div, None, lhs, rhs),
-            Expr::Eql(lhs, rhs) => operator!(Eql, Some(Type::Bool), lhs, rhs),
-            Expr::Neq(lhs, rhs) => operator!(Neq, Some(Type::Bool), lhs, rhs),
-            Expr::Grt(lhs, rhs) => operator!(Grt, Some(Type::Bool), lhs, rhs),
-            Expr::Geq(lhs, rhs) => operator!(Geq, Some(Type::Bool), lhs, rhs),
-            Expr::Les(lhs, rhs) => operator!(Les, Some(Type::Bool), lhs, rhs),
-            Expr::Leq(lhs, rhs) => operator!(Leq, Some(Type::Bool), lhs, rhs),
+            Expr::Add(n, m) => operator!(Add, None, n, m),
+            Expr::Sub(n, m) => operator!(Sub, None, n, m),
+            Expr::Mul(n, m) => operator!(Mul, None, n, m),
+            Expr::Div(n, m) => operator!(Div, None, n, m),
+            Expr::Eql(n, m) => operator!(Eql, Some(Type::Bool), n, m),
+            Expr::Neq(n, m) => operator!(Neq, Some(Type::Bool), n, m),
+            Expr::Grt(n, m) => operator!(Grt, Some(Type::Bool), n, m),
+            Expr::Geq(n, m) => operator!(Geq, Some(Type::Bool), n, m),
+            Expr::Les(n, m) => operator!(Les, Some(Type::Bool), n, m),
+            Expr::Leq(n, m) => operator!(Leq, Some(Type::Bool), n, m),
+            Expr::Or(n, m) => operator!(Eql, Some(Type::Bool), n, m),
+            Expr::And(n, m) => operator!(Neq, Some(Type::Bool), n, m),
+            Expr::Xor(n, m) => operator!(Grt, Some(Type::Bool), n, m),
+            Expr::Not(n) => operator!(Geq, Some(Type::Bool), n, m),
             Expr::If(cond, then, els) => {
                 let (Type::Bool, cond) = cond.infer(ctx)? else {
                     return Err(CompileError::Invalid);
