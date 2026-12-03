@@ -213,7 +213,7 @@ impl IR {
             IR::Add(typ @ Type::Integer, n, m) => op!("add", typ, n, m),
             IR::Sub(typ @ Type::Integer, n, m) => op!("sub", typ, n, m),
             IR::Mul(typ @ Type::Integer, n, m) => op!("imul", typ, n, m),
-            IR::Div(typ, n, m) => spill!(typ, n, m) + &format!("\tmov rsi, {rdx}\n\tcqo\n\tidiv rsi\n"),
+            IR::Div(t, n, m) => spill!(t, n, m) + &format!("\tmov rsi, {rdx}\n\tcqo\n\tidiv rsi\n"),
             IR::Eql(typ, n, m) => cmp!("e", typ, n, m),
             IR::Neq(typ, n, m) => cmp!("ne", typ, n, m),
             IR::Les(typ, n, m) => cmp!("l", typ, n, m),
