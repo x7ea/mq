@@ -51,10 +51,10 @@ pub enum IR {
     Integer(i64),
     Float(f64),
     String(String),
-    // Stackframe
+    // Stack frame
     Variable(String),
     Local(String, Box<IR>),
-    // Heaparea
+    // Heap area
     Read(Type, Box<IR>),
     Write(Type, Box<IR>, Box<IR>),
     // Control
