@@ -22,8 +22,6 @@ pub struct ABIConfig {
     arch: String,
     #[serde(rename = "stack_alignment")]
     align: usize,
-    #[serde(rename = "shadow_space")]
-    space: usize,
     #[serde(rename = "integer")]
     reg: Register,
     #[serde(rename = "float")]
@@ -32,11 +30,12 @@ pub struct ABIConfig {
 
 #[derive(Clone, Debug, Default, Builder, Deserialize)]
 pub struct Register {
-    args: Vec<String>,
     #[serde(rename = "accumulator")]
     ret: String,
     #[serde(rename = "data_register")]
     sub: String,
+    #[serde(rename = "calling_arguments")]
+    arg: Vec<String>,
 }
 
 type Scope = IndexMap<String, Type>;
@@ -289,7 +288,6 @@ impl IR {
                         Type::Float => xmm += 1,
                     }
                 }
-                let shadow_space = format!("\tsub rsp, {}\n", ((args.len().max(4) / 2) * 16) + 8);
                 let (func, len) = (func.emit(ctx), IR::Integer(xmm as i64).emit(ctx));
                 format!("{push}{mov}{func}\tmov {rdx}, {rax}\n{len}\tcall {rdx}\n")
             }
