@@ -206,20 +206,20 @@ impl IR {
             }
             IR::Cast(Type::Integer, i) => i.emit(ctx) + &format!("\tcvtsd2si {rax}, {xmm0}\n"),
             IR::Cast(Type::Float, f) => f.emit(ctx) + &format!("\tcvtsi2sd {xmm0}, {rax}\n"),
-            IR::Add(typ @ Type::Float, val) => op!("addsd", typ, val),
-            IR::Sub(typ @ Type::Float, val) => op!("subsd", typ, val),
-            IR::Mul(typ @ Type::Float, val) => op!("mulsd", typ, val),
-            IR::Div(typ @ Type::Float, val) => op!("divsd", typ, val),
-            IR::Add(typ @ Type::Integer, val) => op!("add", typ, val),
-            IR::Sub(typ @ Type::Integer, val) => op!("sub", typ, val),
-            IR::Mul(typ @ Type::Integer, val) => op!("imul", typ, val),
-            IR::Div(typ, val) => spill!(typ, val) + &format!("\tmov rsi, {rdx}\n\tcqo\n\tidiv rsi\n"),
-            IR::Eql(typ, val) => cmp!("e", typ, val),
-            IR::Neq(typ, val) => cmp!("ne", typ, val),
-            IR::Les(typ, val) => cmp!("l", typ, val),
-            IR::Grt(typ, val) => cmp!("g", typ, val),
-            IR::Leq(typ, val) => cmp!("le", typ, val),
-            IR::Geq(typ, val) => cmp!("ge", typ, val),
+            IR::Add(typ @ Type::Float, n, m) => op!("addsd", typ, n, m),
+            IR::Sub(typ @ Type::Float, n, m) => op!("subsd", typ, n, m),
+            IR::Mul(typ @ Type::Float, n, m) => op!("mulsd", typ, n, m),
+            IR::Div(typ @ Type::Float, n, m) => op!("divsd", typ, n, m),
+            IR::Add(typ @ Type::Integer, n, m) => op!("add", typ, n, m),
+            IR::Sub(typ @ Type::Integer, n, m) => op!("sub", typ, n, m),
+            IR::Mul(typ @ Type::Integer, n, m) => op!("imul", typ, n, m),
+            IR::Div(typ, n, m) => spill!(typ, n, m) + &format!("\tmov rsi, {rdx}\n\tcqo\n\tidiv rsi\n"),
+            IR::Eql(typ, n, m) => cmp!("e", typ, n, m),
+            IR::Neq(typ, n, m) => cmp!("ne", typ, n, m),ß
+            IR::Les(typ, n, m) => cmp!("l", typ, n, m),
+            IR::Grt(typ, n, m) => cmp!("g", typ, n, m),
+            IR::Leq(typ, n, m) => cmp!("le", typ, n, m),
+            IR::Geq(typ, n, m) => cmp!("ge", typ, n, m),
             IR::If(cond, then, None) => {
                 let (l1, cond, then) = (label!(), cond.emit(ctx), then.emit(ctx));
                 format!("{cond}\tcmp {rax}, 0\n\tje {l1}\n{then}{l1}:\n")
@@ -254,8 +254,8 @@ impl IR {
             IR::Read(Type::Integer, addr) => addr.emit(ctx) + &format!("\tmov {rax}, [{rax}]\n"),
             IR::Read(Type::Float, addr) => addr.emit(ctx) + &format!("\tmovsd {xmm0}, [{rax}]\n"),
             IR::Write(typ, n, m) => match typ {
-                Type::Integer => spill!(typ, (m, n)) + &format!("\tmov [{rdx}], {rax}\n"),
-                Type::Float => spill!(Type::Integer, (m, n)) + &format!("\tmovsd [{rdx}], {xmm0}\n"),
+                Type::Integer => spill!(typ, m, n) + &format!("\tmov [{rdx}], {rax}\n"),
+                Type::Float => spill!(Type::Integer, m, n) + &format!("\tmovsd [{rdx}], {xmm0}\n"),
             },
             IR::Call(func, args) => {
                 let mut push = String::new();
