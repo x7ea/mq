@@ -51,7 +51,6 @@ pub enum IR {
     Integer(i64),
     Float(f64),
     String(String),
-    Cast(Type, Box<IR>),
     // Stackframe
     Variable(String),
     Local(String, Box<IR>),
@@ -63,8 +62,6 @@ pub enum IR {
     Call(Box<IR>, Vec<(Type, IR)>),
     If(Box<IR>, Box<IR>, Option<Box<IR>>),
     While(Box<IR>, Box<IR>),
-    #[default]
-    Null,
     // Operator
     Add(Type, Operand),
     Sub(Type, Operand),
@@ -80,6 +77,10 @@ pub enum IR {
     And(Operand),
     Xor(Operand),
     Not(Box<IR>),
+    // Others
+    Cast(Type, Box<IR>),
+    #[default]
+    Null,
 }
 
 type Operand = (Box<IR>, Box<IR>);
