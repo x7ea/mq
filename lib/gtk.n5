@@ -1,6 +1,6 @@
 let "gtk_init" = None in
-let "gtk_message_dialog_new" = None in
 let "gtk_dialog_run" = Int in
+let "gtk_message_dialog_new" = None in
 let "gtk_widget_destroy" = None in
 
 let msgbox(content) = (
