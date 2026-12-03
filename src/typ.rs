@@ -19,10 +19,10 @@ impl Expr {
 
     pub fn infer(&self, ctx: &mut Context) -> Result<(Type, IR), CompileError> {
         macro_rules! operator {
-            ($op: ident, $arg: expr => $ret: expr as $n: expr, $m: expr) => {{
+            ($op: ident, $n: expr, $m: expr, $arg: pat => $ret: expr) => {{
                 let ((n, ir_n), (m, ir_m)) = ($n.infer(ctx)?, $m.infer(ctx)?);
                 match n.unify(&m) {
-                    arg @ Some(typ) $arg == arg => Ok((
+                    Some(typ @ $arg)=> Ok((
                         $ret.unwrap_or(arg.clone()),
                         IR::$op(typ.to_basic(), ptr!(ir_n), ptr!(ir_m)),
                     )),
@@ -51,10 +51,10 @@ impl Expr {
             Expr::Bool(i) => Ok((Type::Bool, IR::Integer(if i { 1 } else { 0 }))),
             Expr::Float(i) => Ok((Type::Float, IR::Float(i))),
             Expr::String(i) => Ok((Type::String, IR::String(i))),
-            Expr::Add(n, m) => operator!(Add, None, n, m),
-            Expr::Sub(n, m) => operator!(Sub, None, n, m),
-            Expr::Mul(n, m) => operator!(Mul, None, n, m),
-            Expr::Div(n, m) => operator!(Div, None, n, m),
+            Expr::Add(n, m) => operator!(Add, n, m, Type::Integer | Type::Float => None),
+            Expr::Sub(n, m) => operator!(Sub, n, m, Type::Integer | Type::Float => None),
+            Expr::Mul(n, m) => operator!(Mul, n, m, Type::Integer | Type::Float => None),
+            Expr::Div(n, m) => operator!(Div, n, m, Type::Integer | Type::Float => None),
             Expr::Eql(n, m) => operator!(Eql, Some(Type::Bool), n, m),
             Expr::Neq(n, m) => operator!(Neq, Some(Type::Bool), n, m),
             Expr::Grt(n, m) => operator!(Grt, Some(Type::Bool), n, m),
