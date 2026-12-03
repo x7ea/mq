@@ -26,8 +26,7 @@ impl Expr {
                         $ret.unwrap_or(typ.clone()),
                         IR::$op(typ.to_basic(), ptr!(ir_n), ptr!(ir_m)),
                     )),
-                    Some(typ) => Err(CompileError::Type($arg, typ)),
-                    None => Err(CompileError::Type(n, m)),
+                    _ => Err(CompileError::Type(n, m)),
                 }
             }};
         }
@@ -62,7 +61,6 @@ impl Expr {
             Expr::Geq(n, m) => operator!(Geq, n, m, Some(Type::Bool), Type::Integer | Type::Float),
             Expr::Les(n, m) => operator!(Les, n, m, Some(Type::Bool), Type::Integer | Type::Float),
             Expr::Leq(n, m) => operator!(Leq, n, m, Some(Type::Bool), Type::Integer | Type::Float),
-            Expr::Not(n) => operator!(Geq, Some(Type::Bool), n, m),
             Expr::If(cond, then, els) => {
                 let (Type::Bool, cond) = cond.infer(ctx)? else {
                     return Err(CompileError::Invalid);
