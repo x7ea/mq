@@ -4,5 +4,5 @@ let fact(n) = (
         else 1
 ) in
 
-let n = atoi(input()) in
-print(fact(n))
+let n = atoi input() in
+print fact(n)
