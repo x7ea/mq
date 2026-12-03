@@ -22,6 +22,8 @@ pub struct ABIConfig {
     arch: String,
     #[serde(rename = "stack_alignment")]
     align: usize,
+    #[serde(rename = "shadow_space")]
+    space: usize,
     #[serde(rename = "integer")]
     reg: Register,
     #[serde(rename = "float")]
