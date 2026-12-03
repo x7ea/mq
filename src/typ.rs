@@ -168,7 +168,7 @@ impl Expr {
                                     }
                                     let ret = body.infer(ctx)?;
                                     let into =
-                                        |(i, typ): (usize, Type)|i.to_string(), typ.to_basic());
+                                        |(i, typ): (usize, Type)| (i.to_string(), typ.to_basic());
                                     (ret.clone(), count!(ctx.local.mangle, into))
                                 })?;
                                 let func = FrameBuilder::default()
