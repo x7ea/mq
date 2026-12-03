@@ -61,9 +61,6 @@ impl Expr {
             Expr::Geq(n, m) => operator!(Geq, n, m, Type::Integer | Type::Float => Some(Type::Bool)),
             Expr::Les(n, m) => operator!(Les, n, m, Type::Integer | Type::Float => Some(Type::Bool)),
             Expr::Leq(n, m) => operator!(Leq, n, m, Type::Integer | Type::Float => Some(Type::Bool)),
-            Expr::Or(n, m) => operator!(Eql, Some(Type::Bool), n, m),
-            Expr::And(n, m) => operator!(Neq, Some(Type::Bool), n, m),
-            Expr::Xor(n, m) => operator!(Grt, Some(Type::Bool), n, m),
             Expr::Not(n) => operator!(Geq, Some(Type::Bool), n, m),
             Expr::If(cond, then, els) => {
                 let (Type::Bool, cond) = cond.infer(ctx)? else {
