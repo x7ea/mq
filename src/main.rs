@@ -6,7 +6,6 @@ use emit::{ABIConfig, AssemblyBuilder, Frame, FrameBuilder, IR, Type as BasicTyp
 
 use clap::Parser;
 use derive_builder::Builder;
-use env_logger;
 use indexmap::{IndexMap, IndexSet};
 use serde::Deserialize;
 use std::{
@@ -104,9 +103,8 @@ fn main() {
             }
         };
     }
-    env_logger::init();
     let args = Args::parse();
-
+    
     let src = ok!(read_to_string(args.src.clone()));
     let config = ok!(read_to_string(args.abi.clone()));
     let abi = ok!(toml::from_str(&config));
