@@ -59,23 +59,25 @@ pub enum IR {
     Block(Vec<IR>),
     #[default]
     Null,
-    Add(Type, (Box<IR>, Box<IR>)),
-    Sub(Type, (Box<IR>, Box<IR>)),
-    Mul(Type, (Box<IR>, Box<IR>)),
-    Div(Type, (Box<IR>, Box<IR>)),
-    Eql(Type, (Box<IR>, Box<IR>)),
-    Neq(Type, (Box<IR>, Box<IR>)),
-    Les(Type, (Box<IR>, Box<IR>)),
-    Leq(Type, (Box<IR>, Box<IR>)),
-    Grt(Type, (Box<IR>, Box<IR>)),
-    Geq(Type, (Box<IR>, Box<IR>)),
-    Or(Box<IR>, Box<IR>),
-    And(Box<IR>, Box<IR>),
-    Xor(Box<IR>, Box<IR>),
+    Add(Type, Operand),
+    Sub(Type, Operand),
+    Mul(Type, Operand),
+    Div(Type, Operand),
+    Eql(Type, Operand),
+    Neq(Type, Operand),
+    Les(Type, Operand),
+    Leq(Type, Operand),
+    Grt(Type, Operand),
+    Geq(Type, Operand),
+    Or(Operand),
+    And(Operand),
+    Xor(Operand),
     Not(Box<IR>),
     If(Box<IR>, Box<IR>, Option<Box<IR>>),
     While(Box<IR>, Box<IR>),
 }
+
+type Operand = (Box<IR>, Box<IR>);
 
 #[derive(Clone, Copy, Debug)]
 pub enum Type {
