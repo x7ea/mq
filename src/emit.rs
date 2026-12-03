@@ -67,7 +67,7 @@ pub enum IR {
     And(Box<IR>, Box<IR>),
     Or(Box<IR>, Box<IR>),
     Xor(Box<IR>, Box<IR>),
-    Xor(Box<IR>),
+    Not(Box<IR>),
     If(Box<IR>, Box<IR>, Option<Box<IR>>),
     While(Box<IR>, Box<IR>),
     Variable(String),
