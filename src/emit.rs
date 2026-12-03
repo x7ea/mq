@@ -58,7 +58,6 @@ pub enum IR {
     Sub(Type, Box<IR>, Box<IR>),
     Mul(Type, Box<IR>, Box<IR>),
     Div(Type, Box<IR>, Box<IR>),
-    Mod(Type, Box<IR>, Box<IR>),
     Eql(Type, Box<IR>, Box<IR>),
     Neq(Type, Box<IR>, Box<IR>),
     Les(Type, Box<IR>, Box<IR>),
