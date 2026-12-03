@@ -17,32 +17,21 @@ pub struct Frame {
 
 #[derive(Clone, Debug, Default, Deserialize)]
 pub struct ABIConfig {
-    #[serde(rename = "stack_alignment")]
-    align: usize,
-    #[serde(rename = "integer")]
-    reg: Register,
-    #[serde(rename = "float")]
-    xmm: Register,
+    stack_alignment: usize,
+    float: Convention,
+    integer: Convention,
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]
-pub struct Calling {
-    float: String,
-    integer: String,
-}
-
-#[derive(Clone, Debug, Default, Deserialize)]
-pub struct Calling {
-    float: Vec<String>,
-    integer: Vec<String>,
+pub struct Convention {
+    register: Register,
+    args: Vec<String>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]
 pub struct Register {
-    #[serde(rename = "accumurator")]
-    ret: String,
-    #[serde(rename = "data")]
-    sub: String,
+    accumulator: String,
+    data: String,
 }
 
 type Scope = IndexMap<String, Type>;
@@ -122,8 +111,10 @@ impl Frame {
             if i == self.argc {
                 break;
             }
-            let abi = (ctx.abi.reg.arg.get(idx), ctx.abi.xmm.arg.get(xmm));
-            let (rax, xmm0) = (ctx.abi.reg.ret.clone(), ctx.abi.xmm.ret.clone());
+
+            let abi = (ctx.abi.integer.args.get(idx), ctx.abi.float.args.get(xmm));
+            let rax = ctx.abi.integer.register.accumulator.clone();
+            let xmm0 = ctx.abi.float.register.accumulator.clone();
             alloc += &match ((i as isize - 4) * 8, typ, abi) {
                 (_, Type::Integer, (Some(reg), _)) => format!("\tmov [rbp-{ptr}], {reg}\n"),
                 (_, Type::Float, (_, Some(xmm))) => format!("\tmovsd [rbp-{ptr}], {xmm}\n"),
@@ -139,9 +130,10 @@ impl Frame {
             ptr += 8;
         }
         let body = self.body.emit(ctx);
+        let align = ctx.abi.stack_alignment;
         let frame = format!(
             "\tpush rbp\n\tmov rbp, rsp\n\tsub rsp, {}\n",
-            (self.var.len() * 8).div_ceil(ctx.abi.align) * ctx.abi.align
+            (self.var.len() * 8).div_ceil(align) * align
         );
         format!("{}:\n{frame}{alloc}{body}\tleave\n\tret\n\n", self.name)
     }
@@ -149,8 +141,14 @@ impl Frame {
 
 impl IR {
     fn emit(&self, ctx: &mut Context) -> String {
-        let (rax, rdx) = (ctx.abi.reg.ret.clone(), ctx.abi.reg.sub.clone());
-        let (xmm0, xmm1) = (ctx.abi.xmm.ret.clone(), ctx.abi.xmm.sub.clone());
+        macro_rules! reg {
+            ($typ: ident) => {{
+                let reg = ctx.abi.$typ.register.clone();
+                (reg.accumulator.clone(), reg.data.clone())
+            }};
+        }
+        let (rax, rdx) = reg!(integer);
+        let (xmm0, xmm1) = reg!(float);
         macro_rules! label {
             () => {{
                 let unique = ctx.idx;
@@ -282,9 +280,12 @@ impl IR {
                 let mut mov = String::new();
                 let (mut idx, mut xmm) = (0, 0);
                 for (typ, _) in args.iter() {
-                    match (typ, (ctx.abi.reg.arg.get(idx), ctx.abi.xmm.arg.get(xmm))) {
-                        (Type::Float, (_, Some(xmm))) => mov += &fpop!(xmm),
+                    macro_rules! arg {
+                        ($typ: ident) => {{ ctx.abi.$typ.args.clone() }};
+                    }
+                    match (typ, (arg!(integer).get(idx), arg!(float).get(xmm))) {
                         (Type::Integer, (Some(reg), _)) => mov += &format!("\tpop {reg}\n"),
+                        (Type::Float, (_, Some(reg))) => mov += &fpop!(reg),
                         _ => (),
                     }
                     match typ {
