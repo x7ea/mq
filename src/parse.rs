@@ -37,7 +37,7 @@ impl Expr {
             }
             op!("+" => Add, "-" => Sub, "*" => Mul, "/" => Div, "==" => Eql, "!=" => Neq, ">" => Grt, "<" => Les, ">=" => Geq, "<=" => Leq,)
         } else if let Ok(tok) = lexer(&src, " ") && tok.len() == 2 {
-            Ok(Expr::Apply(parse!(&tok[0]), vec![parse!(&tok[1])]))
+            Ok(Expr::Apply(parse!(&tok[0]), vec![*parse!(&tok[1])]))
         } else if let Some(src) = surround!("{", src, "}") {
             Ok(Expr::Dict(args!(src)))
         } else if let Some(src) = surround!("(", src, ")") {
