@@ -1,4 +1,4 @@
-target = "System V ABI x86_64"
+# System V ABI x86_64
 stack_alignment = 16
 
 [integer]
