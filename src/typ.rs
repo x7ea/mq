@@ -19,7 +19,7 @@ impl Expr {
 
     pub fn infer(&self, ctx: &mut Context) -> Result<(Type, IR), CompileError> {
         macro_rules! operator {
-            ($op: ident, $n: expr, $m: expr, $arg: pat, $ret: expr) => {{
+            ($op: ident, $n: expr, $m: expr, $ret: expr, $arg: pat) => {{
                 let ((n, ir_n), (m, ir_m)) = ($n.infer(ctx)?, $m.infer(ctx)?);
                 match n.unify(&m) {
                     Some(typ @ $arg) => Ok((
