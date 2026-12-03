@@ -47,18 +47,25 @@ struct Context {
 
 #[derive(Clone, Debug, Default)]
 pub enum IR {
+    // Immediate
     Integer(i64),
     Float(f64),
     String(String),
     Cast(Type, Box<IR>),
+    // Stackframe
     Variable(String),
     Local(String, Box<IR>),
+    // Heaparea
     Read(Type, Box<IR>),
     Write(Type, Box<IR>, Box<IR>),
-    Call(Box<IR>, Vec<(Type, IR)>),
+    // Control
     Block(Vec<IR>),
+    Call(Box<IR>, Vec<(Type, IR)>),
+    If(Box<IR>, Box<IR>, Option<Box<IR>>),
+    While(Box<IR>, Box<IR>),
     #[default]
     Null,
+    // Operator
     Add(Type, Operand),
     Sub(Type, Operand),
     Mul(Type, Operand),
@@ -73,8 +80,6 @@ pub enum IR {
     And(Operand),
     Xor(Operand),
     Not(Box<IR>),
-    If(Box<IR>, Box<IR>, Option<Box<IR>>),
-    While(Box<IR>, Box<IR>),
 }
 
 type Operand = (Box<IR>, Box<IR>);
