@@ -1,0 +1,15 @@
+stack_alignment = 16
+
+[integer.register]
+accumulator = "rax" 
+data = "r10" 
+
+[float.register]
+accumulator = "xmm0" 
+data = "xmm1" 
+
+[integer]
+args = ["rdx", "rcx", "r8", "r9"]
+
+[float]
+args = ["xmm0", "xmm1", "xmm2", "xmm3"]
