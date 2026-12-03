@@ -26,6 +26,7 @@ impl Expr {
                         $ret.unwrap_or(arg.clone()),
                         IR::$op(typ.to_basic(), ptr!(ir_n), ptr!(ir_m)),
                     )),
+                    Some(typ) => Err(CompileError::Type($arg, typ)),
                     None => Err(CompileError::Type(n, m)),
                 }
             }};
