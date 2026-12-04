@@ -124,7 +124,7 @@ impl Frame {
             let xmm0 = ctx.abi.float.register.accumulator.clone();
             alloc += &match ((i as isize - 4) * 8, typ, abi) {
                 (_, Type::Integer, (Some(reg), _)) => asm!("\tmov [rbp-{ptr}], {reg}\n"),
-                (_, Type::Float, (_, Some(xmm))) => asm!("\tmovsd [rbp-{ptr}], {xmm}\n"),
+                (_, Type::Float, (_, Some(reg))) => asm!("\tmovsd [rbp-{ptr}], {reg}\n"),
                 (i, typ, _) => match typ {
                     Type::Integer => asm!("\tmov {rax}, [rbp+{i}]\n\tmov [rbp-{ptr}], {rax}\n"),
                     _ => asm!("\tmovsd {xmm0}, [rbp+{i}]\n\tmovsd [rbp-{ptr}], {xmm0}\n"),
