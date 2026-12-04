@@ -119,7 +119,6 @@ impl Frame {
             if i == self.argc {
                 break;
             }
-
             let abi = (ctx.abi.integer.args.get(idx), ctx.abi.float.args.get(xmm));
             let rax = ctx.abi.integer.register.accumulator.clone();
             let xmm0 = ctx.abi.float.register.accumulator.clone();
