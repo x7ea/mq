@@ -96,12 +96,12 @@ impl Assembly {
         let ctx = &mut Context::default();
         ctx.abi = self.abi.clone();
 
-        let ext = |lib| format!("\textern {lib}\n");
+        let ext = |lib| asm!("\textern {lib}\n");
         let lib: String = self.extrn.iter().map(ext).collect();
         let asm: String = self.define.iter().map(|i| i.emit(ctx)).collect();
 
         let data = format!("section .data\n{}\n", ctx.data);
-        format!("{data}section .text\n\tglobal main\n{lib}\n{asm}")
+        asm!("{data}section .text\n\tglobal main\n{lib}\n{asm}")
     }
 }
 
@@ -124,11 +124,11 @@ impl Frame {
             let rax = ctx.abi.integer.register.accumulator.clone();
             let xmm0 = ctx.abi.float.register.accumulator.clone();
             alloc += &match ((i as isize - 4) * 8, typ, abi) {
-                (_, Type::Integer, (Some(reg), _)) => format!("\tmov [rbp-{ptr}], {reg}\n"),
-                (_, Type::Float, (_, Some(xmm))) => format!("\tmovsd [rbp-{ptr}], {xmm}\n"),
+                (_, Type::Integer, (Some(reg), _)) => asm!("\tmov [rbp-{ptr}], {reg}\n"),
+                (_, Type::Float, (_, Some(xmm))) => asm!("\tmovsd [rbp-{ptr}], {xmm}\n"),
                 (i, typ, _) => match typ {
-                    Type::Integer => format!("\tmov {rax}, [rbp+{i}]\n\tmov [rbp-{ptr}], {rax}\n"),
-                    _ => format!("\tmovsd {xmm0}, [rbp+{i}]\n\tmovsd [rbp-{ptr}], {xmm0}\n"),
+                    Type::Integer => asm!("\tmov {rax}, [rbp+{i}]\n\tmov [rbp-{ptr}], {rax}\n"),
+                    _ => asm!("\tmovsd {xmm0}, [rbp+{i}]\n\tmovsd [rbp-{ptr}], {xmm0}\n"),
                 },
             };
             match typ {
@@ -161,11 +161,8 @@ impl IR {
             () => {{
                 let unique = ctx.idx;
                 ctx.idx += 1;
-                format!(".L{unique}")
+                asm!(".L{unique}")
             }};
-        }
-        macro_rules! asm {
-            ($x: literal) => {{ format!($x) }};
         }
         macro_rules! fpush {
             ($reg: expr) => {{ format!("\tsub rsp, 8\n\tmovsd [rsp], {}\n", $reg) }};
@@ -178,9 +175,9 @@ impl IR {
                 match ($typ, $val.0.emit(ctx), $val.1.emit(ctx)) {
                     (Type::Float, n, m) => {
                         let (push, pop) = (fpush!(xmm0), fpop!(xmm0));
-                        format!("{n}{push}{m}\tmovsd {xmm1}, {xmm0}\n{pop}")
+                        asm!("{n}{push}{m}\tmovsd {xmm1}, {xmm0}\n{pop}")
                     }
-                    (_, n, m) => format!("{n}\tpush {rax}\n{m}\tmov {rdx}, {rax}\n\tpop {rax}\n"),
+                    (_, n, m) => asm!("{n}\tpush {rax}\n{m}\tmov {rdx}, {rax}\n\tpop {rax}\n"),
                 }
             }};
         }
@@ -199,28 +196,28 @@ impl IR {
                     Type::Float => "comisd",
                 };
                 let [test, op] = [op!(cmp, $typ, $val), $op.to_string()];
-                format!("{test}\tset{op} al\n\tmovzx {rax}, al\n")
+                asm!("{test}\tset{op} al\n\tmovzx {rax}, al\n")
             }};
         }
         match self {
-            IR::Integer(0) => format!("\txor {rax}, {rax}\n"),
-            IR::Integer(value) => format!("\tmov {rax}, {value}\n"),
-            IR::Float(0.0) => format!("\tpxor {xmm0}, {xmm0}\n"),
+            IR::Integer(0) => asm!("\txor {rax}, {rax}\n"),
+            IR::Integer(value) => asm!("\tmov {rax}, {value}\n"),
+            IR::Float(0.0) => asm!("\tpxor {xmm0}, {xmm0}\n"),
             IR::Float(value) => {
                 let name = format!("Float{}", label!());
-                ctx.data += &format!("\t{name} dq {value:?}\n");
-                format!("\tmovsd {xmm0}, [{name}]\n")
+                ctx.data += &asm!("\t{name} dq {value:?}\n");
+                asm!("\tmovsd {xmm0}, [{name}]\n")
             }
             IR::String(val) => {
-                let val = format!("\"{val}\", 0")
+                let val = asm!("\"{val}\", 0")
                     .replace("\\t", "\", 9, \"")
                     .replace("\\n", "\", 10, \"")
                     .replace("\\r", "\", 13, \"")
                     .replace("\\\"", "\", 34, \"")
                     .replace("\"\", ", "");
                 let name = format!("Str{}", label!());
-                ctx.data += &format!("\t{name} db {val}\n");
-                format!("\tmov {rax}, {name}\n")
+                ctx.data += &asm!("\t{name} db {val}\n");
+                asm!("\tmov {rax}, {name}\n")
             }
             IR::Cast(Type::Integer, i) => i.emit(ctx) + &asm!("\tcvtsd2si {rax}, {xmm0}\n"),
             IR::Cast(Type::Float, f) => f.emit(ctx) + &asm!("\tcvtsi2sd {xmm0}, {rax}\n"),
@@ -241,13 +238,12 @@ impl IR {
             IR::Or(val) => op!("or", Type::Integer, val),
             IR::And(val) => op!("and", Type::Integer, val),
             IR::Xor(val) => op!("xor", Type::Integer, val),
-            IR::Not(n) => n.emit(ctx) + &format!("\tnot {rax}\n"),
-            IR::If(cond, then, None) => format!(
-                "{}\tcmp {rax}, 0\n\tje {l1}\n{}{l1}:\n",
-                cond.emit(ctx),
-                then.emit(ctx),
-                l1 = label!(),
-            ),
+            IR::Not(n) => n.emit(ctx) + &asm!("\tnot {rax}\n"),
+            IR::If(cond, then, None) => {
+                let l1 = label!();
+                let (cond, then) = (cond.emit(ctx), then.emit(ctx));
+                format!("{cond}\tcmp {rax}, 0\n\tje {l1}\n{then}{l1}:\n")
+            }
             IR::If(cond, then, Some(els)) => format!(
                 "{}\tcmp {rax}, 0\n\tje {l2}\n{}\tjmp {l1}\n{l2}:\n{}{l1}:\n",
                 cond.emit(ctx),
@@ -258,28 +254,28 @@ impl IR {
             ),
             IR::While(cond, body) => {
                 let (l1, l2, cond, body) = (label!(), label!(), cond.emit(ctx), body.emit(ctx));
-                format!("{l1}:\n{cond}\tcmp {rax}, 0\n\tje {l2}\n{body}\tjmp {l1}\n{l2}:\n")
+                asm!("{l1}:\n{cond}\tcmp {rax}, 0\n\tje {l2}\n{body}\tjmp {l1}\n{l2}:\n")
             }
             IR::Variable(name) => {
                 let Some(addr) = ctx.frame.var.get_index_of(name) else {
-                    return format!("\tlea {rax}, [{name}]\n");
+                    return asm!("\tlea {rax}, [{name}]\n");
                 };
                 match (ctx.frame.var[name].clone(), (addr + 1) * 8) {
-                    (Type::Integer, addr) => format!("\tmov {rax}, [rbp-{addr}]\n"),
-                    (Type::Float, addr) => format!("\tmovsd {xmm0}, [rbp-{addr}]\n"),
+                    (Type::Integer, addr) => asm!("\tmov {rax}, [rbp-{addr}]\n"),
+                    (Type::Float, addr) => asm!("\tmovsd {xmm0}, [rbp-{addr}]\n"),
                 }
             }
             IR::Local(name, value) => {
                 let Some(addr) = ctx.frame.var.get_index_of(name) else {
-                    return format!("\tmov [{name}], {rax}\n");
+                    return asm!("\tmov [{name}], {rax}\n");
                 };
                 match (ctx.frame.var[name], value.emit(ctx), (addr + 1) * 8) {
-                    (Type::Integer, val, addr) => format!("{val}\tmov [rbp-{addr}], {rax}\n"),
-                    (Type::Float, val, addr) => format!("{val}\tmovsd [rbp-{addr}], {xmm0}\n"),
+                    (Type::Integer, val, addr) => asm!("{val}\tmov [rbp-{addr}], {rax}\n"),
+                    (Type::Float, val, addr) => asm!("{val}\tmovsd [rbp-{addr}], {xmm0}\n"),
                 }
             }
-            IR::Read(Type::Integer, addr) => addr.emit(ctx) + &format!("\tmov {rax}, [{rax}]\n"),
-            IR::Read(Type::Float, addr) => addr.emit(ctx) + &format!("\tmovsd {xmm0}, [{rax}]\n"),
+            IR::Read(Type::Integer, addr) => addr.emit(ctx) + &asm!("\tmov {rax}, [{rax}]\n"),
+            IR::Read(Type::Float, addr) => addr.emit(ctx) + &asm!("\tmovsd {xmm0}, [{rax}]\n"),
             IR::Write(typ, n, m) => match typ {
                 Type::Integer => spill!(Type::Integer, (m, n)) + &asm!("\tmov [{rdx}], {rax}\n"),
                 Type::Float => spill!(Type::Integer, (m, n)) + &asm!("\tmovsd [{rdx}], {xmm0}\n"),
@@ -289,7 +285,7 @@ impl IR {
                 for (typ, arg) in args.iter().rev() {
                     push += &arg.emit(ctx);
                     push += &match typ {
-                        Type::Integer => format!("\tpush {rax}\n"),
+                        Type::Integer => asm!("\tpush {rax}\n"),
                         Type::Float => fpush!(xmm0),
                     };
                 }
@@ -300,7 +296,7 @@ impl IR {
                         ($typ: ident) => {{ ctx.abi.$typ.args.clone() }};
                     }
                     match (typ, (arg!(integer).get(idx), arg!(float).get(xmm))) {
-                        (Type::Integer, (Some(reg), _)) => mov += &format!("\tpop {reg}\n"),
+                        (Type::Integer, (Some(reg), _)) => mov += &asm!("\tpop {reg}\n"),
                         (Type::Float, (_, Some(reg))) => mov += &fpop!(reg),
                         _ => (),
                     }
@@ -310,10 +306,15 @@ impl IR {
                     }
                 }
                 let (func, len) = (func.emit(ctx), IR::Integer(xmm as i64).emit(ctx));
-                format!("{push}{mov}{func}\tmov {rdx}, {rax}\n{len}\tcall {rdx}\n")
+                asm!("{push}{mov}{func}\tmov {rdx}, {rax}\n{len}\tcall {rdx}\n")
             }
             IR::Block(line) => map!(line, |x| x.emit(ctx)).concat(),
             IR::Null => String::new(),
         }
     }
+}
+
+#[macro_export]
+macro_rules! asm {
+    ($x: literal) => {{ format!($x) }};
 }
