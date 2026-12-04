@@ -250,7 +250,8 @@ impl IR {
                 format!("{cond}\tcmp {rax}, 0\n\tje {l2}\n{then}\tjmp {l1}\n{l2}:\n{els}{l1}:\n")
             }
             IR::While(cond, body) => {
-                let (l1, l2, cond, body) = (label!(), label!(), cond.emit(ctx), body.emit(ctx));
+                let (l1, l2) = (label!(), label!());
+                let (cond, body) = (cond.emit(ctx), body.emit(ctx));
                 asm!("{l1}:\n{cond}\tcmp {rax}, 0\n\tje {l2}\n{body}\tjmp {l1}\n{l2}:\n")
             }
             IR::Variable(name) => {
