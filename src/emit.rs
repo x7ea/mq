@@ -244,14 +244,11 @@ impl IR {
                 let (cond, then) = (cond.emit(ctx), then.emit(ctx));
                 format!("{cond}\tcmp {rax}, 0\n\tje {l1}\n{then}{l1}:\n")
             }
-            IR::If(cond, then, Some(els)) => format!(
-                "{}\tcmp {rax}, 0\n\tje {l2}\n{}\tjmp {l1}\n{l2}:\n{}{l1}:\n",
-                cond.emit(ctx),
-                then.emit(ctx),
-                els.emit(ctx),
-                l1 = label!(),
-                l2 = label!()
-            ),
+            IR::If(cond, then, Some(els)) => {
+                let (l1, l2) = (label!(), label!());
+                let (cond, then, els) = (cond.emit(ctx), then.emit(ctx), els.emit(ctx));
+                format!("{cond}\tcmp {rax}, 0\n\tje {l2}\n{then}\tjmp {l1}\n{l2}:\n{els}{l1}:\n")
+            }
             IR::While(cond, body) => {
                 let (l1, l2, cond, body) = (label!(), label!(), cond.emit(ctx), body.emit(ctx));
                 asm!("{l1}:\n{cond}\tcmp {rax}, 0\n\tje {l2}\n{body}\tjmp {l1}\n{l2}:\n")
