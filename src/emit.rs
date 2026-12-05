@@ -296,7 +296,7 @@ impl IR {
                     };
                 }
                 let mut mov = String::new();
-                let (mut idx, mut xmm) = (0, 0);
+                let (mut idx, mut xmm, mut stack) = (0, 0, 0);
                 for (i, (typ, _)) in args.iter().enumerate() {
                     macro_rules! arg {
                         ($typ: ident) => {{ ctx.abi.$typ.args.clone() }};
@@ -306,7 +306,7 @@ impl IR {
                         (Type::Integer, (Some(reg), _)) => asm!("\tpop {reg}\n"),
                         (Type::Float, (Some(i), Some(f))) => asm!("{}\tmovq {i}, {f}\n", fpop!(f)),
                         (Type::Float, (_, Some(reg))) if !is_win64 => fpop!(reg),
-                        _ => String::default(),
+                        _ => (stack += 1, String::default()).1,
                     };
                     match typ {
                         Type::Integer => idx += 1,
