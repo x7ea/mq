@@ -1,4 +1,4 @@
-# System V ABI x86_64
+# System V amd64 ABI
 stack_alignment = 16
 shadow_space = 0
 
