@@ -167,11 +167,11 @@ impl Expr {
                         let func = Frame {
                             name: name.clone(),
                             argc: args.len(),
+                            body: func_ir,
                             var: scope,
-                            body: func_ir.clone(),
                         };
+                        ctx.used.insert(name.clone(), typ.clone());
                         ctx.frame.insert(name.clone(), func);
-                        ctx.used.insert(name, typ.clone());
                         (typ, ir)
                     })
                 };
