@@ -184,8 +184,9 @@ impl Expr {
                                 (typ, ir)
                             })
                         };
-                        let unify = map!(define, compile).into_iter().find_map(|x| x.ok());
-                        unify.ok_or_else(|| CompileError::Undefined(name))
+                        let case = map!(define, compile);
+                        let unify = case.iter().find_map(|x| x.clone().ok());
+                        unify.ok_or_else(|| case[0].clone().unwrap_err())
                     }
                     _ => Err(CompileError::Invalid(*func)),
                 }
