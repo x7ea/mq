@@ -35,17 +35,15 @@ impl Expr {
                 let (Type::Class(typ), value_ir) = $value.infer(ctx)? else {
                     return Err(CompileError::Invalid);
                 };
-                match ctx.local.table.get(typ) {
-                    Some(layout) => match layout.get_index_of(&$key) {
-                        Some(offset) => {
-                            let typ = layout[&$key].clone();
-                            let offset = ptr!(IR::Integer(offset as i64 * 8));
-                            let addr = ptr!(IR::Add(BasicType::Integer, (ptr!(value_ir), offset)));
-                            (typ, addr)
-                        }
-                        None => return Err(CompileError::Undefined($key)),
-                    },
-                    None => return Err(CompileError::Invalid),
+                let layout = ctx.local.table[typ].clone();
+                match layout.get_index_of(&$key) {
+                    Some(offset) => {
+                        let typ = layout[&$key].clone();
+                        let offset = ptr!(IR::Integer(offset as i64 * 8));
+                        let addr = ptr!(IR::Add(BasicType::Integer, (ptr!(value_ir), offset)));
+                        (typ, addr)
+                    }
+                    None => return Err(CompileError::Undefined($key)),
                 }
             }};
         }
