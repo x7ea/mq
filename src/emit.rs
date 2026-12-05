@@ -261,7 +261,7 @@ impl IR {
                 let Some(addr) = ctx.frame.var.get_index_of(name) else {
                     return asm!("\tlea {rax}, [{name}]\n");
                 };
-                match (ctx.frame.var[name].clone(), (addr + 1) * 8) {
+                match (ctx.frame.var[name], (addr + 1) * 8) {
                     (Type::Integer, addr) => asm!("\tmov {rax}, [rbp-{addr}]\n"),
                     (Type::Float, addr) => asm!("\tmovsd {xmm0}, [rbp-{addr}]\n"),
                 }
