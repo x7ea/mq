@@ -110,8 +110,8 @@ fn main() {
             }
         };
     }
-    let asm = ok!(ok!(Expr::parse(&ok!(read_to_string(args.src.clone()))))
-        .compile(&ok!(toml::from_str(&ok!(read_to_string(args.abi.clone()))))));
+    let asm = ok!(ok!(Expr::parse(&ok!(read_to_string(&args.src))))
+        .compile(&ok!(toml::from_str(&ok!(read_to_string(args.abi))))));
     let mut path = PathBuf::from(&args.src);
     path.set_extension("asm");
     ok!(ok!(File::create(path)).write_all(asm.as_bytes()));
