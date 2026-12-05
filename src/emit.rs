@@ -233,7 +233,7 @@ impl IR {
             IR::Grt(typ @ Type::Integer, val) => cmp!("g", typ, val),
             IR::Leq(typ @ Type::Integer, val) => cmp!("le", typ, val),
             IR::Geq(typ @ Type::Integer, val) => cmp!("ge", typ, val),
-            IR::Les(typ @ Type::Float, val) => cmp!("a", typ, val),
+            IR::Les(typ @ Type::Float, val) => cmp!("b", typ, val),
             IR::Grt(typ @ Type::Float, val) => cmp!("a", typ, val),
             IR::Leq(typ @ Type::Float, val) => cmp!("be", typ, val),
             IR::Geq(typ @ Type::Float, val) => cmp!("ae", typ, val),
