@@ -8,6 +8,12 @@ link() {
     gcc main.o $(pkg-config --cflags --libs gtk+-3.0) -no-pie -z noexecstack -O3 -rdynamic -pthread -o main
 }
 
+windows() {
+    nasm -w-implicit-abs-deprecated -f win64 -g -o main.obj main.asm
+    x86_64-w64-mingw32-gcc main.obj -O3 -o main.exe
+    wine ./main.exe
+}
+
 for src; do
-    compile $src && link && ./main
+    compile $src && windows
 done
