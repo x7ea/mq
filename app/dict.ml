@@ -9,7 +9,7 @@ let print(this) = (printf(
     this.msg, this.date
 )) in
 let print(this) = (printf(
-    "nest(%ld)\n", 
+    "nest(%ld)\n",
     this.inner
 )) in
 
