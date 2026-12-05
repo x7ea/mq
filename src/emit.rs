@@ -282,10 +282,11 @@ impl IR {
                 Type::Float => spill!(Type::Integer, (m, n)) + &asm!("\tmovsd [{rdx}], {xmm0}\n"),
             },
             IR::Call(func, args) => {
-                let mut push = String::new();
+                let (mut push, mut is_win64) = (String::new(), false);
                 if ctx.abi.shadow_space != 0 {
                     let size = ceil!(ctx.abi.shadow_space, ctx.abi.stack_alignment);
                     push += &asm!("\tsub rsp, {size}\n");
+                    is_win64 = true;
                 }
                 for (typ, arg) in args.iter().rev() {
                     push += &arg.emit(ctx);
@@ -296,15 +297,17 @@ impl IR {
                 }
                 let mut mov = String::new();
                 let (mut idx, mut xmm) = (0, 0);
-                for (typ, _) in args.iter() {
+                for (i, (typ, _)) in args.iter().enumerate() {
                     macro_rules! arg {
                         ($typ: ident) => {{ ctx.abi.$typ.args.clone() }};
                     }
-                    match (typ, (arg!(integer).get(idx), arg!(float).get(xmm))) {
-                        (Type::Integer, (Some(reg), _)) => mov += &asm!("\tpop {reg}\n"),
-                        (Type::Float, (_, Some(reg))) => mov += &fpop!(reg),
-                        _ => (),
-                    }
+                    let (i, f) = if is_win64 { (i, i) } else { (idx, xmm) };
+                    mov += &match (typ, (arg!(integer).get(i), arg!(float).get(f))) {
+                        (Type::Integer, (Some(reg), _)) => asm!("\tpop {reg}\n"),
+                        (Type::Float, (Some(i), Some(f))) => asm!("{}\tmovq {i}, {f}\n", fpop!(f)),
+                        (Type::Float, (_, Some(reg))) if !is_win64 => fpop!(reg),
+                        _ => String::default(),
+                    };
                     match typ {
                         Type::Integer => idx += 1,
                         Type::Float => xmm += 1,
