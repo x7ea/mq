@@ -295,6 +295,7 @@ macro_rules! remap {
 macro_rules! filter {
     ($value: expr, $lambda: expr) => {{ $value.iter().filter($lambda).collect::<Vec<_>>() }};
 }
+
 #[macro_export]
 macro_rules! ptr {
     ($x: expr) => {{ Box::new($x) }};
