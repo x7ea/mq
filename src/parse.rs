@@ -23,14 +23,6 @@ impl Expr {
             let (bind, expr) = split!(src, " in")?;
             let (name, value) = split!(&bind, " = ")?;
             Ok(Expr::Bind(parse!(name), parse!(value), parse!(expr)))
-        } else if let Some(src) = surround!("{", src, "}") {
-            Ok(Expr::Dict(args!(src)))
-        } else if let Some(src) = surround!("(", src, ")") {
-            Expr::parse(src)
-        } else if let Ok((func, args)) = surround!(&src, "(", ")") {
-            Ok(Expr::Apply(parse!(&func), serial!(&args, Expr::parse)))
-        } else if let Some(src) = surround!("\"", src, "\"") {
-            Ok(Expr::String(src.to_string()))
         } else if let Ok(tok) = lexer(&src, " ")
             && tok.len() >= 3
         {
@@ -50,6 +42,14 @@ impl Expr {
             && tok.len() == 2
         {
             Ok(Expr::Apply(parse!(&tok[0]), vec![*parse!(&tok[1])]))
+        } else if let Some(src) = surround!("{", src, "}") {
+            Ok(Expr::Dict(args!(src)))
+        } else if let Some(src) = surround!("(", src, ")") {
+            Expr::parse(src)
+        } else if let Ok((func, args)) = surround!(&src, "(", ")") {
+            Ok(Expr::Apply(parse!(&func), serial!(&args, Expr::parse)))
+        } else if let Some(src) = surround!("\"", src, "\"") {
+            Ok(Expr::String(src.to_string()))
         } else if let Ok((obj, key)) = rsplit!(&src, ".") {
             Ok(Expr::Member(parse!(obj), key))
         } else {
