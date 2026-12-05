@@ -137,53 +137,50 @@ impl Expr {
                 let args: Vec<(Type, IR)> = remap!(args, |x| x.infer(ctx));
                 let args_ir = map!(args, |(t, x)| (t.to_basic(), x.clone()));
 
-                match func.infer(ctx)? {
-                    (Type::Extern(typ), ir) => Ok((*typ, IR::Call(Box::new(ir), args_ir))),
-                    (Type::Lambda(name), _) => {
-                        let key = (name.clone(), args.len());
-                        let Some(define) = ctx.define.get(&key).cloned() else {
-                            return Err(CompileError::Undefined(name));
-                        };
-                        let mut compile = |(params, body): (Vec<String>, Expr)| {
-                            let into = |(typ, _): (Type, _)| asm!("_{typ}");
-                            let name = asm!("{name}{}", map!(args, into).concat());
-                            let ir = IR::Call(ptr!(IR::Variable(name.clone())), args_ir.clone());
-                            if let Some(typ) = ctx.used.get(&name) {
-                                return Ok((typ.clone(), ir));
-                            }
-                            transaction!(ctx.touch, {
-                                if ctx.touch.contains(&name) {
-                                    ctx.used.insert(name.clone(), Type::Any);
-                                }
-                                ctx.touch.insert(name.clone());
-                                let ((typ, func_ir), scope) = transaction!(ctx.local, {
-                                    (ctx.local.scope.clear(), ctx.local.mangle.clear());
-                                    for (id, (param, (typ, _))) in
-                                        params.iter().zip(&args).enumerate()
-                                    {
-                                        ctx.local.scope.insert(param.clone(), (typ.clone(), id));
-                                        ctx.local.mangle.push(typ.clone());
-                                    }
-                                    let into = |x: (usize, Type)| (x.0.to_string(), x.1.to_basic());
-                                    (body.infer(ctx)?.clone(), count!(ctx.local.mangle, into))
-                                })?;
-                                let func = FrameBuilder::default()
-                                    .name(name.clone())
-                                    .argc(args.len())
-                                    .body(func_ir)
-                                    .var(scope)
-                                    .build()
-                                    .unwrap();
-                                ctx.frame.insert(name.clone(), func);
-                                ctx.used.insert(name, typ.clone());
-                                (typ, ir)
-                            })
-                        };
-                        let unify = define.iter().find_map(|x| compile(x.clone()).ok());
-                        unify.ok_or_else(|| compile(define[0].clone()).unwrap_err())
+                let name = match func.infer(ctx)? {
+                    (Type::Extern(typ), ir) => return Ok((*typ, IR::Call(Box::new(ir), args_ir))),
+                    (Type::Lambda(name), _) => name,
+                    _ => return Err(CompileError::Invalid(*func)),
+                };
+                let key = (name.clone(), args.len());
+                let Some(define) = ctx.define.get(&key).cloned() else {
+                    return Err(CompileError::Undefined(name));
+                };
+                let mut compile = |(params, body): (Vec<String>, Expr)| {
+                    let into = |(typ, _): (Type, _)| asm!("_{typ}");
+                    let name = asm!("{name}{}", map!(args, into).concat());
+                    let ir = IR::Call(ptr!(IR::Variable(name.clone())), args_ir.clone());
+                    if let Some(typ) = ctx.used.get(&name) {
+                        return Ok((typ.clone(), ir));
                     }
-                    _ => Err(CompileError::Invalid(*func)),
-                }
+                    transaction!(ctx.touch, {
+                        if ctx.touch.contains(&name) {
+                            ctx.used.insert(name.clone(), Type::Any);
+                        }
+                        ctx.touch.insert(name.clone());
+                        let ((typ, func_ir), scope) = transaction!(ctx.local, {
+                            (ctx.local.scope.clear(), ctx.local.mangle.clear());
+                            for (id, (param, (typ, _))) in params.iter().zip(&args).enumerate() {
+                                ctx.local.scope.insert(param.clone(), (typ.clone(), id));
+                                ctx.local.mangle.push(typ.clone());
+                            }
+                            let into = |x: (usize, Type)| (x.0.to_string(), x.1.to_basic());
+                            (body.infer(ctx)?.clone(), count!(ctx.local.mangle, into))
+                        })?;
+                        let func = FrameBuilder::default()
+                            .name(name.clone())
+                            .argc(args.len())
+                            .body(func_ir)
+                            .var(scope)
+                            .build()
+                            .unwrap();
+                        ctx.frame.insert(name.clone(), func);
+                        ctx.used.insert(name, typ.clone());
+                        (typ, ir)
+                    })
+                };
+                let unify = define.iter().find_map(|x| compile(x.clone()).ok());
+                unify.ok_or_else(|| compile(define[0].clone()).unwrap_err())
             }
             Expr::Dict(value) => {
                 let dict: Vec<(String, (Type, IR))> =
