@@ -144,7 +144,7 @@ impl Frame {
         let body = self.body.emit(ctx);
         let frame = asm!(
             "\tpush rbp\n\tmov rbp, rsp\n\tsub rsp, {}\n",
-            ceil!(self.var.len() * 8, ctx.abi.stack_alignment).max(48)
+            ceil!(self.var.len() * 8, ctx.abi.stack_alignment).max(if is_win64 { 48 } else { 0 })
         );
         asm!("{}:\n{frame}{alloc}{body}\tleave\n\tret\n\n", self.name)
     }
