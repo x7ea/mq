@@ -289,11 +289,11 @@ macro_rules! map {
 }
 #[macro_export]
 macro_rules! remap {
-    ($value: expr, $lambda: expr) => {{ $value.iter().map($lambda).collect::<Result<Vec<_>, _>>()? }};
+    ($x: expr, $f: expr) => {{ $x.iter().map($f).collect::<Result<Vec<_>, _>>()? }};
 }
 #[macro_export]
 macro_rules! filter {
-    ($value: expr, $lambda: expr) => {{ $value.iter().filter($lambda).collect::<Vec<_>>() }};
+    ($x: expr, $f: expr) => {{ $x.iter().filter($f).collect::<Vec<_>>() }};
 }
 
 #[macro_export]
