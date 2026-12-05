@@ -1,19 +1,19 @@
-compile() {
-    cat ./lib/std.ml ./lib/gtk.ml $1 > main.ml
+wine() {
+    cat ./lib/std.ml $1 > main.ml
     cargo run --quiet ./main.ml --abi ./config/Windows.toml
-}
-
-link() {
-    nasm -w-implicit-abs-deprecated -f elf64 -g -F dwarf -o main.o main.asm
-    gcc main.o $(pkg-config --cflags --libs gtk+-3.0) -no-pie -z noexecstack -O3 -rdynamic -pthread -o main
-}
-
-windows() {
     nasm -w-implicit-abs-deprecated -f win64 -g -o main.obj main.asm
     x86_64-w64-mingw32-gcc main.obj -O3 -o main.exe -Wl,--image-base,0x400000 -Wl,--disable-high-entropy-va
     wine ./main.exe
 }
 
+linux() {
+    cat ./lib/std.ml ./lib/gtk.ml $1 > main.ml
+    cargo run --quiet ./main.ml --abi ./config/Windows.toml
+    nasm -w-implicit-abs-deprecated -f elf64 -g -F dwarf -o main.o main.asm
+    gcc main.o $(pkg-config --cflags --libs gtk+-3.0) -no-pie -z noexecstack -O3 -rdynamic -pthread -o main
+    ./main
+}
+
 for src; do
-    compile $src && windows
+    compile $src && linux
 done
