@@ -127,11 +127,13 @@ impl Frame {
             let abi = (ctx.abi.integer.args.get(i), ctx.abi.float.args.get(f));
             let rax = ctx.abi.integer.register.accumulator.clone();
             let xmm0 = ctx.abi.float.register.accumulator.clone();
-            alloc += &match ((i as isize - 4) * 8, typ, abi) {
-                (_, Type::Integer, (Some(reg), _)) => asm!("\tmov [rbp-{ptr}], {reg}\n"),
-                (_, Type::Float, (_, Some(reg))) => asm!("\tmovsd [rbp-{ptr}], {reg}\n"),
-                (i, typ, _) => match typ {
-                    Type::Integer => asm!("\tmov {rax}, [rbp+{i}]\n\tmov [rbp-{ptr}], {rax}\n"),
+            alloc += &match (typ, abi) {
+                (Type::Integer, (Some(reg), _)) => asm!("\tmov [rbp-{ptr}], {reg}\n"),
+                (Type::Float, (_, Some(reg))) => asm!("\tmovsd [rbp-{ptr}], {reg}\n"),
+                (typ, _) => match typ {
+                    Type::Integer => {
+                        asm!("\tmov {rax}, [rbp+{i}]\n\tmov [rbp-{ptr}], {rax}\n")
+                    }
                     _ => asm!("\tmovsd {xmm0}, [rbp+{i}]\n\tmovsd [rbp-{ptr}], {xmm0}\n"),
                 },
             };
@@ -334,4 +336,13 @@ macro_rules! asm {
 #[macro_export]
 macro_rules! ceil {
     ($x: expr, $y: expr) => {{ $x.div_ceil($y) * $y }};
+}
+
+#[macro_export]
+macro_rules! inc {
+    ($x: expr, $y: expr) => {
+        let offset = $x;
+        $x += $y;
+        offset
+    };
 }
