@@ -136,7 +136,6 @@ impl Expr {
             Expr::Apply(func, args) => {
                 let args: Vec<(Type, IR)> = remap!(args, |x| x.infer(ctx));
                 let args_ir = map!(args, |(t, x)| (t.to_basic(), x.clone()));
-
                 let name = match func.infer(ctx)? {
                     (Type::Extern(typ), ir) => return Ok((*typ, IR::Call(Box::new(ir), args_ir))),
                     (Type::Lambda(name), _) => (name.clone(), args.len()),
