@@ -115,7 +115,7 @@ impl Frame {
         ctx.frame = self.clone();
 
         let is_win64 = ctx.abi.shadow_space != 0;
-        let mut stack_offset = 16 + ctx.abi.shadow_space as isize;
+        let mut offset = 16 + ctx.abi.shadow_space as isize;
 
         let (mut ptr, mut alloc) = (8, String::new());
         let (mut idx, mut xmm) = (0, 0);
@@ -130,8 +130,8 @@ impl Frame {
             alloc += &match (typ, abi) {
                 (Type::Integer, (Some(reg), _)) => asm!("\tmov [rbp-{ptr}], {reg}\n"),
                 (Type::Float, (_, Some(reg))) => asm!("\tmovsd [rbp-{ptr}], {reg}\n"),
-                (typ, _) => match typ {
-                    Type::Integer => {
+                (typ, _) => match (inc!(offset, 8), typ) {
+                    (i, Type::Integer) => {
                         asm!("\tmov {rax}, [rbp+{i}]\n\tmov [rbp-{ptr}], {rax}\n")
                     }
                     _ => asm!("\tmovsd {xmm0}, [rbp+{i}]\n\tmovsd [rbp-{ptr}], {xmm0}\n"),
@@ -163,11 +163,7 @@ impl IR {
         let (rax, rdx) = reg!(integer);
         let (xmm0, xmm1) = reg!(float);
         macro_rules! label {
-            () => {{
-                let unique = ctx.idx;
-                ctx.idx += 1;
-                asm!(".L{unique}")
-            }};
+            () => {{ asm!(".L{}", inc!(ctx.idx, 1)) }};
         }
         macro_rules! fpush {
             ($reg: expr) => {{ asm!("\tsub rsp, 8\n\tmovsd [rsp], {}\n", $reg) }};
@@ -340,9 +336,9 @@ macro_rules! ceil {
 
 #[macro_export]
 macro_rules! inc {
-    ($x: expr, $y: expr) => {
+    ($x: expr, $y: expr) => {{
         let offset = $x;
         $x += $y;
         offset
-    };
+    }};
 }
