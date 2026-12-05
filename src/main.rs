@@ -2,10 +2,9 @@ pub mod emit;
 pub mod parse;
 pub mod typ;
 
-use emit::{ABIConfig, AssemblyBuilder, Frame, FrameBuilder, IR, Type as BasicType};
+use emit::{ABIConfig, Frame, IR, Type as BasicType};
 
 use clap::Parser;
-use derive_builder::Builder;
 use indexmap::{IndexMap, IndexSet};
 use serde::Deserialize;
 use std::{

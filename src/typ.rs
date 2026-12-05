@@ -1,4 +1,4 @@
-use crate::*;
+use crate::{emit::Assembly, *};
 
 impl Expr {
     pub fn compile(&self, abi: &ABIConfig) -> Result<String, CompileError> {
@@ -8,12 +8,11 @@ impl Expr {
             vec![],
         ));
         Expr::Bind(main.clone(), ptr!(self.clone()), main).infer(ctx)?;
-        let asm = AssemblyBuilder::default()
-            .abi(abi.clone())
-            .define(ctx.frame.values().cloned().collect())
-            .extrn(ctx.extrn.clone().into_iter().collect())
-            .build()
-            .unwrap();
+        let asm = Assembly {
+            abi: abi.clone(),
+            define: ctx.frame.values().cloned().collect(),
+            extrn: ctx.extrn.clone().into_iter().collect(),
+        };
         Ok(asm.emit())
     }
 
@@ -165,13 +164,12 @@ impl Expr {
                             let into = |x: (usize, Type)| (x.0.to_string(), x.1.to_basic());
                             (body.infer(ctx)?.clone(), count!(ctx.local.mangle, into))
                         })?;
-                        let func = FrameBuilder::default()
-                            .name(name.clone())
-                            .argc(args.len())
-                            .body(func_ir)
-                            .var(scope)
-                            .build()
-                            .unwrap();
+                        let func = Frame {
+                            name: name.clone(),
+                            argc: args.len(),
+                            var: scope,
+                            body: func_ir.clone(),
+                        };
                         ctx.frame.insert(name.clone(), func);
                         ctx.used.insert(name, typ.clone());
                         (typ, ir)
