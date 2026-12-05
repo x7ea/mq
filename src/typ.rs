@@ -120,10 +120,9 @@ impl Expr {
                         Ok(arg.to_owned())
                     });
                     let signature = (name.clone(), args.len());
-                    if let Some(lambda) = ctx.define.get_mut(&signature) {
-                        lambda.push((args, value));
-                    } else {
-                        ctx.define.insert(signature, vec![(args, value)]);
+                    match ctx.define.get_mut(&signature) {
+                        Some(lambda) => lambda.push((args, value)),
+                        None => void!(ctx.define.insert(signature, vec![(args, value)])),
                     }
                     ctx.local.lib.insert(name.clone(), Type::Lambda(name));
                     expr.infer(ctx)?
@@ -299,4 +298,10 @@ macro_rules! filter {
 #[macro_export]
 macro_rules! ptr {
     ($x: expr) => {{ Box::new($x) }};
+}
+#[macro_export]
+macro_rules! void {
+    ($x: expr) => {{
+        $x;
+    }};
 }
