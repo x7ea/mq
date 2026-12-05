@@ -100,7 +100,7 @@ impl Assembly {
         let lib: String = self.extrn.iter().map(ext).collect();
         let asm: String = self.define.iter().map(|i| i.emit(ctx)).collect();
 
-        let data = format!("section .data\n{}\n", ctx.data);
+        let data = asm!("section .data\n{}\n", ctx.data);
         asm!("{data}section .text\n\tglobal main\n{lib}\n{asm}")
     }
 }
@@ -137,11 +137,11 @@ impl Frame {
             ptr += 8;
         }
         let body = self.body.emit(ctx);
-        let frame = format!(
+        let frame = asm!(
             "\tpush rbp\n\tmov rbp, rsp\n\tsub rsp, {}\n",
             (self.var.len() * 8).div_ceil(ctx.abi.stack_alignment) * ctx.abi.stack_alignment
         );
-        format!("{}:\n{frame}{alloc}{body}\tleave\n\tret\n\n", self.name)
+        asm!("{}:\n{frame}{alloc}{body}\tleave\n\tret\n\n", self.name)
     }
 }
 
@@ -163,10 +163,10 @@ impl IR {
             }};
         }
         macro_rules! fpush {
-            ($reg: expr) => {{ format!("\tsub rsp, 8\n\tmovsd [rsp], {}\n", $reg) }};
+            ($reg: expr) => {{ asm!("\tsub rsp, 8\n\tmovsd [rsp], {}\n", $reg) }};
         }
         macro_rules! fpop {
-            ($reg: expr) => {{ format!("\tmovsd {}, [rsp]\n\tadd rsp, 8\n", $reg) }};
+            ($reg: expr) => {{ asm!("\tmovsd {}, [rsp]\n\tadd rsp, 8\n", $reg) }};
         }
         macro_rules! spill {
             ($typ: expr, $val: expr) => {{
@@ -182,8 +182,8 @@ impl IR {
         macro_rules! op {
             ($op: expr, $typ: expr, $val: expr) => {
                 match $typ {
-                    Type::Integer => spill!($typ, $val) + &format!("\t{} {rax}, {rdx}\n", $op),
-                    Type::Float => spill!($typ, $val) + &format!("\t{} {xmm0}, {xmm1}\n", $op),
+                    Type::Integer => spill!($typ, $val) + &asm!("\t{} {rax}, {rdx}\n", $op),
+                    Type::Float => spill!($typ, $val) + &asm!("\t{} {xmm0}, {xmm1}\n", $op),
                 }
             };
         }
@@ -202,7 +202,7 @@ impl IR {
             IR::Integer(value) => asm!("\tmov {rax}, {value}\n"),
             IR::Float(0.0) => asm!("\tpxor {xmm0}, {xmm0}\n"),
             IR::Float(value) => {
-                let name = format!("Float{}", label!());
+                let name = asm!("Float{}", label!());
                 ctx.data += &asm!("\t{name} dq {value:?}\n");
                 asm!("\tmovsd {xmm0}, [{name}]\n")
             }
@@ -213,7 +213,7 @@ impl IR {
                     .replace("\\r", "\", 13, \"")
                     .replace("\\\"", "\", 34, \"")
                     .replace("\"\", ", "");
-                let name = format!("Str{}", label!());
+                let name = asm!("Str{}", label!());
                 ctx.data += &asm!("\t{name} db {val}\n");
                 asm!("\tmov {rax}, {name}\n")
             }
@@ -244,12 +244,12 @@ impl IR {
             IR::If(cond, then, None) => {
                 let l1 = label!();
                 let (cond, then) = (cond.emit(ctx), then.emit(ctx));
-                format!("{cond}\tcmp {rax}, 0\n\tje {l1}\n{then}{l1}:\n")
+                asm!("{cond}\tcmp {rax}, 0\n\tje {l1}\n{then}{l1}:\n")
             }
             IR::If(cond, then, Some(els)) => {
                 let (l1, l2) = (label!(), label!());
                 let (cond, then, els) = (cond.emit(ctx), then.emit(ctx), els.emit(ctx));
-                format!("{cond}\tcmp {rax}, 0\n\tje {l2}\n{then}\tjmp {l1}\n{l2}:\n{els}{l1}:\n")
+                asm!("{cond}\tcmp {rax}, 0\n\tje {l2}\n{then}\tjmp {l1}\n{l2}:\n{els}{l1}:\n")
             }
             IR::While(cond, body) => {
                 let (l1, l2) = (label!(), label!());

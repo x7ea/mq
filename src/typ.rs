@@ -148,8 +148,8 @@ impl Expr {
                             return Err(CompileError::Undefined(name));
                         };
                         let compile = |(params, body): (Vec<String>, Expr)| {
-                            let into = |(typ, _): (Type, _)| format!("_{typ}");
-                            let name = format!("{name}{}", map!(args, into).concat());
+                            let into = |(typ, _): (Type, _)| asm!("_{typ}");
+                            let name = asm!("{name}{}", map!(args, into).concat());
                             let ir = IR::Call(ptr!(IR::Variable(name.clone())), args_ir.clone());
                             if let Some(typ) = ctx.used.get(&name) {
                                 return Ok((typ.clone(), ir));
