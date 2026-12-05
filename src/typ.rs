@@ -198,7 +198,6 @@ impl Expr {
                     remap!(value, |(k, v)| Ok((k.to_owned(), v.infer(ctx)?)));
                 let layout: IndexMap<String, Type> =
                     count!(dict, |(_, (key, (typ, _)))| (key, typ));
-
                 let id = ctx.local.mangle.len().to_string();
                 let typ = Type::Class(ctx.local.table.len());
                 ctx.local.table.push(layout.clone());
