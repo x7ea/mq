@@ -230,10 +230,7 @@ use std::fmt::{Display, Formatter, Result as DisplayResult};
 impl Display for Type {
     fn fmt(&self, f: &mut Formatter<'_>) -> DisplayResult {
         match self {
-            Type::Dict(layout) => {
-                let typ = map!(layout, |(_, x)| format!("{x}"));
-                write!(f, "Dict{}", typ.concat())
-            }
+            Type::Class(id) => write!(f, "Class{id}"),
             Type::Extern(typ) => write!(f, "Extern{typ}"),
             Type::Lambda(name) => write!(f, "Lambda{}", name.to_uppercase()),
             typ => write!(f, "{typ:?}"),
