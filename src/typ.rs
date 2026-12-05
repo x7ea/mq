@@ -167,9 +167,8 @@ impl Expr {
                                         ctx.local.scope.insert(param.clone(), (typ.clone(), id));
                                         ctx.local.mangle.push(typ.clone());
                                     }
-                                    let ret = body.infer(ctx)?;
                                     let into = |x: (usize, Type)| (x.0.to_string(), x.1.to_basic());
-                                    (ret.clone(), count!(ctx.local.mangle, into))
+                                    (body.infer(ctx)?.clone(), count!(ctx.local.mangle, into))
                                 })?;
                                 let func = FrameBuilder::default()
                                     .name(name.clone())
