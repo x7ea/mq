@@ -3,3 +3,5 @@ main.asm
 main.o
 main
 main.ml
+main.obj
+main.exe
