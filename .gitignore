@@ -2,6 +2,4 @@
 *.asm
 *.o
 main
-main.n5
-compile.log
 main.mq
