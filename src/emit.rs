@@ -285,7 +285,7 @@ impl IR {
                 let mut push = String::new();
                 if ctx.abi.shadow_space != 0 {
                     let size = ceil!(ctx.abi.shadow_space, ctx.abi.stack_alignment);
-                    push += &asm!("sub rsp, {size}");
+                    push += &asm!("\tsub rsp, {size}\n");
                 }
                 for (typ, arg) in args.iter().rev() {
                     push += &arg.emit(ctx);
