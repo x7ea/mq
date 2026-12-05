@@ -18,6 +18,7 @@ pub struct Frame {
 #[derive(Clone, Debug, Default, Deserialize)]
 pub struct ABIConfig {
     stack_alignment: usize,
+    shadow_space: usize,
     float: Convention,
     integer: Convention,
 }
@@ -139,7 +140,7 @@ impl Frame {
         let body = self.body.emit(ctx);
         let frame = asm!(
             "\tpush rbp\n\tmov rbp, rsp\n\tsub rsp, {}\n",
-            (self.var.len() * 8).div_ceil(ctx.abi.stack_alignment) * ctx.abi.stack_alignment
+            ceil!(self.var.len() * 8, ctx.abi.stack_alignment)
         );
         asm!("{}:\n{frame}{alloc}{body}\tleave\n\tret\n\n", self.name)
     }
@@ -282,6 +283,10 @@ impl IR {
             },
             IR::Call(func, args) => {
                 let mut push = String::new();
+                if ctx.abi.shadow_space != 0 {
+                    let size = ceil!(ctx.abi.shadow_space, ctx.abi.stack_alignment);
+                    push += &asm!("sub rsp, {size}");
+                }
                 for (typ, arg) in args.iter().rev() {
                     push += &arg.emit(ctx);
                     push += &match typ {
@@ -317,4 +322,9 @@ impl IR {
 #[macro_export]
 macro_rules! asm {
     ($x: literal $(, $args: expr)*) => {{ format!($x, $($args)*) }};
+}
+
+#[macro_export]
+macro_rules! ceil {
+    ($x: expr, $y: expr) => {{ $x.div_ceil($y) * $y }};
 }
