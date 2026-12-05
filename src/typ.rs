@@ -114,10 +114,10 @@ impl Expr {
                         return Err(CompileError::Invalid(*name.clone()));
                     };
                     let args: Vec<String> = remap!(args, |arg| {
-                        let Expr::Variable(arg) = arg else {
-                            return Err(CompileError::Invalid(arg.clone()));
-                        };
-                        Ok(arg.to_owned())
+                        match arg {
+                            Expr::Variable(arg) => Ok(arg.to_owned()),
+                            _ => return Err(CompileError::Invalid(arg.clone())),
+                        }
                     });
                     let signature = (name.clone(), args.len());
                     match ctx.define.get_mut(&signature) {
