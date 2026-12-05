@@ -23,7 +23,9 @@ impl Expr {
             let (bind, expr) = split!(src, " in")?;
             let (name, value) = split!(&bind, " = ")?;
             Ok(Expr::Bind(parse!(name), parse!(value), parse!(expr)))
-        } else if let Ok(tok) = lexer(&src, " ") && tok.len() >= 3 {
+        } else if let Ok(tok) = lexer(&src, " ")
+            && tok.len() >= 3
+        {
             let pos: usize = tok.len() - 2;
             let lhs = parse!(&tok[..pos].join(" "));
             let rhs = parse!(&tok[pos + 1]);
@@ -36,7 +38,9 @@ impl Expr {
                 };
             }
             op!("+" => Add, "-" => Sub, "*" => Mul, "/" => Div, "==" => Eql, "!=" => Neq, ">" => Grt, "<" => Les, ">=" => Geq, "<=" => Leq,)
-        } else if let Ok(tok) = lexer(&src, " ") && tok.len() == 2 {
+        } else if let Ok(tok) = lexer(&src, " ")
+            && tok.len() == 2
+        {
             Ok(Expr::Apply(parse!(&tok[0]), vec![*parse!(&tok[1])]))
         } else if let Some(src) = surround!("{", src, "}") {
             Ok(Expr::Dict(args!(src)))
@@ -125,7 +129,7 @@ macro_rules! parse {
 
 #[macro_export]
 macro_rules! prefix {
-    ($x: literal, $src: expr) => {{ $src.strip_prefix(&format!("{} ", $x)) }};
+    ($x: literal, $src: expr) => {{ $src.strip_prefix(&asm!("{} ", $x)) }};
 }
 
 #[macro_export]

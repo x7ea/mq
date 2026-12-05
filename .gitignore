@@ -1,6 +1,5 @@
 /target
-*.asm
-*.o
+main.asm
+main.o
 main
-main.n5
-compile.log
+main.ml

@@ -31,20 +31,21 @@ impl Expr {
             }};
         }
         macro_rules! dict {
-            ($value: expr, $key: expr) => {
-                match $value.infer(ctx)? {
-                    (Type::Dict(layout), value_ir) => match layout.get_index_of(&$key) {
-                        Some(offset) => {
-                            let typ = layout[&$key].clone();
-                            let offset = ptr!(IR::Integer(offset as i64 * 8));
-                            let addr = ptr!(IR::Add(BasicType::Integer, (ptr!(value_ir), offset)));
-                            (typ, addr)
-                        }
-                        None => return Err(CompileError::Undefined($key)),
-                    },
-                    (typ, _) => return Err(CompileError::Type(Type::Dict(IndexMap::new()), typ)),
+            ($value: expr, $key: expr) => {{
+                let (Type::Class(typ), value_ir) = $value.infer(ctx)? else {
+                    return Err(CompileError::Invalid(*$value.clone()));
+                };
+                let layout = ctx.local.table[typ].clone();
+                match layout.get_index_of(&$key) {
+                    Some(offset) => {
+                        let typ = layout[&$key].clone();
+                        let offset = ptr!(IR::Integer(offset as i64 * 8));
+                        let addr = ptr!(IR::Add(BasicType::Integer, (ptr!(value_ir), offset)));
+                        (typ, addr)
+                    }
+                    None => return Err(CompileError::Undefined($key)),
                 }
-            };
+            }};
         }
         match self.clone() {
             Expr::Integer(i) => Ok((Type::Integer, IR::Integer(i))),
@@ -63,11 +64,11 @@ impl Expr {
             Expr::Leq(n, m) => operator!(Leq, n, m, Some(Type::Bool), Type::Integer | Type::Float),
             Expr::If(cond, then, els) => {
                 let (Type::Bool, cond) = cond.infer(ctx)? else {
-                    return Err(CompileError::Invalid);
+                    return Err(CompileError::Invalid(*cond.clone()));
                 };
                 let ((n, then), (m, els)) = (then.infer(ctx)?, els.infer(ctx)?);
                 let Some(typ) = n.unify(&m) else {
-                    return Err(CompileError::Invalid);
+                    return Err(CompileError::Type(n, m));
                 };
                 Ok((typ, IR::If(ptr!(cond), ptr!(then), Some(ptr!(els)))))
             }
@@ -77,7 +78,7 @@ impl Expr {
                 (_, Some(typ)) => Ok((typ.clone(), IR::Variable(name))),
                 (None, None) => Err(CompileError::Undefined(name.clone())),
             },
-            Expr::Bind(name, value, expr) => match (*name, *value) {
+            Expr::Bind(name, value, expr) => match (*name.clone(), *value) {
                 (Expr::Type(bind), value) => {
                     let (typ, _) = value.infer(ctx)?;
                     if bind != typ {
@@ -110,11 +111,11 @@ impl Expr {
                 }
                 (Expr::Apply(name, args), value) => transaction!(ctx.local.scope, {
                     let Expr::Variable(name) = *name else {
-                        return Err(CompileError::Invalid);
+                        return Err(CompileError::Invalid(*name.clone()));
                     };
                     let args: Vec<String> = remap!(args, |arg| {
                         let Expr::Variable(arg) = arg else {
-                            return Err(CompileError::Invalid);
+                            return Err(CompileError::Invalid(arg.clone()));
                         };
                         Ok(arg.to_owned())
                     });
@@ -132,7 +133,7 @@ impl Expr {
                     ctx.local.lib.insert(name, Type::Extern(Box::new(typ)));
                     expr.infer(ctx)?
                 }),
-                _ => Err(CompileError::Invalid),
+                _ => Err(CompileError::Invalid(*name)),
             },
             Expr::Apply(func, args) => {
                 let args: Vec<(Type, IR)> = remap!(args, |x| x.infer(ctx));
@@ -146,9 +147,9 @@ impl Expr {
                         let Some(define) = ctx.define.get(&key).cloned() else {
                             return Err(CompileError::Undefined(name));
                         };
-                        let compile = |(params, body): (Vec<String>, Expr)| {
-                            let into = |(typ, _): (Type, _)| format!("_{typ}");
-                            let name = format!("{name}{}", map!(args, into).concat());
+                        let mut compile = |(params, body): (Vec<String>, Expr)| {
+                            let into = |(typ, _): (Type, _)| asm!("_{typ}");
+                            let name = asm!("{name}{}", map!(args, into).concat());
                             let ir = IR::Call(ptr!(IR::Variable(name.clone())), args_ir.clone());
                             if let Some(typ) = ctx.used.get(&name) {
                                 return Ok((typ.clone(), ir));
@@ -183,14 +184,10 @@ impl Expr {
                                 (typ, ir)
                             })
                         };
-                        let tried = map!(define, compile);
-                        let (unify, failed) = (
-                            filter!(tried, |x| x.is_ok()),
-                            filter!(tried, |x| x.is_err()),
-                        );
-                        unify.first().map_or_else(|| failed[0], |v| v).clone()
+                        let unify = define.iter().find_map(|x| compile(x.clone()).ok());
+                        unify.ok_or_else(|| compile(define[0].clone()).unwrap_err())
                     }
-                    _ => Err(CompileError::Invalid),
+                    _ => Err(CompileError::Invalid(*func)),
                 }
             }
             Expr::Dict(value) => {
@@ -199,7 +196,10 @@ impl Expr {
                 let layout: IndexMap<String, Type> =
                     count!(dict, |(_, (key, (typ, _)))| (key, typ));
                 let id = ctx.local.mangle.len().to_string();
-                ctx.local.mangle.push(Type::Dict(layout.clone()));
+                let typ = Type::Class(ctx.local.table.len());
+                ctx.local.table.push(layout.clone());
+                ctx.local.mangle.push(typ.clone());
+
                 let int_arg = |x| (BasicType::Integer, IR::Integer(x));
                 let size = vec![int_arg(dict.len() as i64), int_arg(8)];
                 let call = ptr!(IR::Call(ptr!(IR::Variable(String::from("calloc"))), size));
@@ -210,7 +210,7 @@ impl Expr {
                     IR::Write(typ.to_basic(), addr, ptr!(val.clone()))
                 });
                 let ir = IR::Block([vec![init], set_member, vec![name]].concat());
-                Ok((Type::Dict(layout), ir))
+                Ok((typ, ir))
             }
             Expr::Member(value, key) => {
                 let (typ, addr) = dict!(value, key);
@@ -226,10 +226,7 @@ use std::fmt::{Display, Formatter, Result as DisplayResult};
 impl Display for Type {
     fn fmt(&self, f: &mut Formatter<'_>) -> DisplayResult {
         match self {
-            Type::Dict(layout) => {
-                let typ = map!(layout, |(_, x)| format!("{x}"));
-                write!(f, "Dict{}", typ.concat())
-            }
+            Type::Class(id) => write!(f, "Class{id}"),
             Type::Extern(typ) => write!(f, "Extern{typ}"),
             Type::Lambda(name) => write!(f, "Lambda{}", name.to_uppercase()),
             typ => write!(f, "{typ:?}"),
@@ -245,6 +242,7 @@ impl PartialEq for Type {
             | (Type::String, Type::String)
             | (Type::Float, Type::Float) => true,
             (Type::Extern(n), Type::Extern(m)) => n == m,
+            (Type::Class(n), Type::Class(m)) => n == m,
             (Type::Lambda(_), Type::Lambda(_)) => true,
             (Type::Any, _) | (_, Type::Any) => true,
             _ => false,
