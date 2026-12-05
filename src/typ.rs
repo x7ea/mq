@@ -184,12 +184,8 @@ impl Expr {
                                 (typ, ir)
                             })
                         };
-                        let tried = map!(define, compile);
-                        let (unify, failed) = (
-                            filter!(tried, |x| x.is_ok()),
-                            filter!(tried, |x| x.is_err()),
-                        );
-                        unify.first().map_or_else(|| failed[0], |v| v).clone()
+                        let unify = map!(define, compile).into_iter().find_map(|x| x.ok());
+                        unify.ok_or_else(|| CompileError::Undefined(name))
                     }
                     _ => Err(CompileError::Invalid(*func)),
                 }
