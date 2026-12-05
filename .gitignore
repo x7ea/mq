@@ -1,6 +1,5 @@
 /target
-*.asm
-*.o
+main.asm
+main.o
 main
-main.mq
 main.ml
