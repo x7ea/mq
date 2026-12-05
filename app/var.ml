@@ -2,6 +2,9 @@ let add(n, m) = n + m in
 let plus(i) = add(i, 0.1) in
 let plus(i) = add(i, 1) in
 
+let add(a,b,c,d,e) = e in
+let _ = print add(1,2,3,4,5) in
+
 let x = 4.3 in
 let Float = x in
 let _ = print x in
