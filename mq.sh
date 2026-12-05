@@ -1,6 +1,6 @@
 compile() {
     cat ./lib/std.ml ./lib/gtk.ml $1 > main.ml
-    cargo run --quiet ./main.ml --abi ./config/Linux.toml
+    cargo run --quiet ./main.ml --abi ./config/Windows.toml
 }
 
 link() {
