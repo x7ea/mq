@@ -72,7 +72,6 @@ pub enum Type {
     Bool,
     Class(usize),
     Extern(Box<Type>),
-    Dict(IndexMap<String, Type>),
     Lambda(String),
     None,
     Any,

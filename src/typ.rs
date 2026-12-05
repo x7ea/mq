@@ -31,7 +31,10 @@ impl Expr {
             }};
         }
         macro_rules! dict {
-            ($value: expr, $key: expr) => {
+            ($value: expr, $key: expr) => {{
+                let (Type::Class(typ) value_ir) = $value.infer(ctx)? else {
+                    return Err(CompileError::Invalid);
+                };
                 match $value.infer(ctx)? {
                     (Type::Dict(layout), value_ir) => match layout.get_index_of(&$key) {
                         Some(offset) => {
@@ -44,7 +47,7 @@ impl Expr {
                     },
                     (typ, _) => return Err(CompileError::Type(Type::Dict(IndexMap::new()), typ)),
                 }
-            };
+            }};
         }
         match self.clone() {
             Expr::Integer(i) => Ok((Type::Integer, IR::Integer(i))),
