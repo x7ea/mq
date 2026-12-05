@@ -147,7 +147,7 @@ impl Expr {
                         let Some(define) = ctx.define.get(&key).cloned() else {
                             return Err(CompileError::Undefined(name));
                         };
-                        let compile = |(params, body): (Vec<String>, Expr)| {
+                        let mut compile = |(params, body): (Vec<String>, Expr)| {
                             let into = |(typ, _): (Type, _)| asm!("_{typ}");
                             let name = asm!("{name}{}", map!(args, into).concat());
                             let ir = IR::Call(ptr!(IR::Variable(name.clone())), args_ir.clone());
@@ -184,9 +184,8 @@ impl Expr {
                                 (typ, ir)
                             })
                         };
-                        let case = map!(define, compile);
-                        let unify = case.iter().find_map(|x| x.clone().ok());
-                        unify.ok_or_else(|| case[0].clone().unwrap_err())
+                        let unify = define.iter().find_map(|x| compile(x.clone()).ok());
+                        unify.ok_or_else(|| compile(define[0].clone()).unwrap_err())
                     }
                     _ => Err(CompileError::Invalid(*func)),
                 }
