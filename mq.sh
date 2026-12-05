@@ -9,5 +9,5 @@ link() {
 }
 
 for src; do
-    compile $src # && link && ./main
+    compile $src && ./main
 done
