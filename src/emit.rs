@@ -125,8 +125,10 @@ impl Frame {
             }
             let (i, f) = if is_win64 { (i, i) } else { (idx, xmm) };
             let abi = (ctx.abi.integer.args.get(i), ctx.abi.float.args.get(f));
+
             let rax = ctx.abi.integer.register.accumulator.clone();
             let xmm0 = ctx.abi.float.register.accumulator.clone();
+
             alloc += &match (typ, abi) {
                 (Type::Integer, (Some(reg), _)) => asm!("\tmov [rbp-{ptr}], {reg}\n"),
                 (Type::Float, (_, Some(reg))) => asm!("\tmovsd [rbp-{ptr}], {reg}\n"),
