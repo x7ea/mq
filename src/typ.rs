@@ -246,6 +246,7 @@ impl PartialEq for Type {
             | (Type::String, Type::String)
             | (Type::Float, Type::Float) => true,
             (Type::Extern(n), Type::Extern(m)) => n == m,
+            (Type::Class(n), Type::Class(m)) => n == m,
             (Type::Lambda(_), Type::Lambda(_)) => true,
             (Type::Any, _) | (_, Type::Any) => true,
             _ => false,
