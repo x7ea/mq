@@ -282,12 +282,7 @@ impl IR {
                 Type::Float => spill!(Type::Integer, (m, n)) + &asm!("\tmovsd [{rdx}], {xmm0}\n"),
             },
             IR::Call(func, args) => {
-                let (mut push, mut is_win64) = (String::new(), false);
-                if ctx.abi.shadow_space != 0 {
-                    let size = ceil!(ctx.abi.shadow_space, ctx.abi.stack_alignment);
-                    push += &asm!("\tsub rsp, {size}\n");
-                    is_win64 = true;
-                }
+                let (mut push, is_win64) = (String::new(), ctx.abi.shadow_space != 0);
                 for (typ, arg) in args.iter().rev() {
                     push += &arg.emit(ctx);
                     push += &match typ {
