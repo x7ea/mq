@@ -60,6 +60,7 @@ type Lambda = (Vec<String>, Expr);
 pub struct LocalContext {
     lib: IndexMap<String, Type>,
     scope: IndexMap<String, (Type, usize)>,
+    table: Vec<IndexMap<String, Type>>,
     mangle: Vec<Type>,
 }
 
@@ -69,6 +70,7 @@ pub enum Type {
     Float,
     String,
     Bool,
+    Class(usize),
     Extern(Box<Type>),
     Dict(IndexMap<String, Type>),
     Lambda(String),
