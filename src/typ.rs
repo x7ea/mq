@@ -298,11 +298,11 @@ macro_rules! filter {
 
 #[macro_export]
 macro_rules! ptr {
-    ($x: expr) => {{ Box::new($x) }};
+    ($value: expr) => {{ Box::new($value) }};
 }
 #[macro_export]
 macro_rules! void {
-    ($x: expr) => {{
-        $x;
+    ($value: expr) => {{
+        $value;
     }};
 }
