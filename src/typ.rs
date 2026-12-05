@@ -33,7 +33,7 @@ impl Expr {
         macro_rules! dict {
             ($value: expr, $key: expr) => {{
                 let (Type::Class(typ), value_ir) = $value.infer(ctx)? else {
-                    return Err(CompileError::Invalid);
+                    return Err(CompileError::Invalid(*$value.clone()));
                 };
                 let layout = ctx.local.table[typ].clone();
                 match layout.get_index_of(&$key) {
@@ -64,7 +64,7 @@ impl Expr {
             Expr::Leq(n, m) => operator!(Leq, n, m, Some(Type::Bool), Type::Integer | Type::Float),
             Expr::If(cond, then, els) => {
                 let (Type::Bool, cond) = cond.infer(ctx)? else {
-                    return Err(CompileError::Invalid);
+                    return Err(CompileError::Invalid(*cond.clone()));
                 };
                 let ((n, then), (m, els)) = (then.infer(ctx)?, els.infer(ctx)?);
                 let Some(typ) = n.unify(&m) else {
@@ -78,7 +78,7 @@ impl Expr {
                 (_, Some(typ)) => Ok((typ.clone(), IR::Variable(name))),
                 (None, None) => Err(CompileError::Undefined(name.clone())),
             },
-            Expr::Bind(name, value, expr) => match (*name, *value) {
+            Expr::Bind(name, value, expr) => match (*name.clone(), *value) {
                 (Expr::Type(bind), value) => {
                     let (typ, _) = value.infer(ctx)?;
                     if bind != typ {
@@ -111,11 +111,11 @@ impl Expr {
                 }
                 (Expr::Apply(name, args), value) => transaction!(ctx.local.scope, {
                     let Expr::Variable(name) = *name else {
-                        return Err(CompileError::Invalid);
+                        return Err(CompileError::Invalid(*name.clone()));
                     };
                     let args: Vec<String> = remap!(args, |arg| {
                         let Expr::Variable(arg) = arg else {
-                            return Err(CompileError::Invalid);
+                            return Err(CompileError::Invalid(arg.clone()));
                         };
                         Ok(arg.to_owned())
                     });
@@ -133,7 +133,7 @@ impl Expr {
                     ctx.local.lib.insert(name, Type::Extern(Box::new(typ)));
                     expr.infer(ctx)?
                 }),
-                _ => Err(CompileError::Invalid),
+                _ => Err(CompileError::Invalid(*name)),
             },
             Expr::Apply(func, args) => {
                 let args: Vec<(Type, IR)> = remap!(args, |x| x.infer(ctx));
@@ -191,7 +191,7 @@ impl Expr {
                         );
                         unify.first().map_or_else(|| failed[0], |v| v).clone()
                     }
-                    _ => Err(CompileError::Invalid),
+                    _ => Err(CompileError::Invalid(*func)),
                 }
             }
             Expr::Dict(value) => {

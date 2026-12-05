@@ -82,7 +82,7 @@ pub enum CompileError {
     Undefined(String),
     Duplicate(String),
     Type(Type, Type),
-    Invalid,
+    Invalid(Expr),
 }
 
 #[derive(Clone, Debug)]
