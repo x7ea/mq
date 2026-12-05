@@ -144,7 +144,7 @@ impl Frame {
         let body = self.body.emit(ctx);
         let frame = asm!(
             "\tpush rbp\n\tmov rbp, rsp\n\tsub rsp, {}\n",
-            ceil!(self.var.len() * 8, ctx.abi.stack_alignment)
+            ceil!(self.var.len() * 8, ctx.abi.stack_alignment).max(48)
         );
         asm!("{}:\n{frame}{alloc}{body}\tleave\n\tret\n\n", self.name)
     }
@@ -327,7 +327,7 @@ macro_rules! asm {
 
 #[macro_export]
 macro_rules! ceil {
-    ($x: expr, $y: expr) => {{ if $x % $y == 0 { $x } else { $x + ($x % $y) } }};
+    ($x: expr, $y: expr) => {{ $x.div_ceil($y) * $y }};
 }
 
 #[macro_export]
