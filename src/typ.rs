@@ -136,10 +136,9 @@ impl Expr {
             Expr::Apply(func, args) => {
                 let args: Vec<(Type, IR)> = remap!(args, |x| x.infer(ctx));
                 let args_ir = map!(args, |(t, x)| (t.to_basic(), x.clone()));
+
                 match func.infer(ctx)? {
-                    (Type::Extern(typ), func_ir) => {
-                        Ok((*typ, IR::Call(Box::new(func_ir), args_ir)))
-                    }
+                    (Type::Extern(typ), ir) => Ok((*typ, IR::Call(Box::new(ir), args_ir))),
                     (Type::Lambda(name), _) => {
                         let key = (name.clone(), args.len());
                         let Some(define) = ctx.define.get(&key).cloned() else {
