@@ -93,14 +93,14 @@ pub enum ParseError {
 
 #[derive(Parser, Debug)]
 #[command(version, about, long_about = None)]
-struct Args {
+struct Mq {
     src: String,
     #[arg(long)]
     abi: String,
 }
 
 fn main() {
-    let args = Args::parse();
+    let args = Mq::parse();
     macro_rules! ok {
         ($val: expr) => {
             match $val {
