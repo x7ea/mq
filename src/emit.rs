@@ -226,7 +226,7 @@ impl IR {
             IR::Add(typ @ Type::Integer, val) => op!("add", typ, val),
             IR::Sub(typ @ Type::Integer, val) => op!("sub", typ, val),
             IR::Mul(typ @ Type::Integer, val) => op!("imul", typ, val),
-            IR::Div(typ, val) => spill!(typ, val) + &asm!("\tmov rsi, {rdx}\n\tcqo\n\tidiv rsi\n"),
+            IR::Div(typ, val) => asm!("{}\tmov rsi, {rdx}\n\tcqo\n\tidiv rsi\n", spill!(typ, val)),
             IR::Eql(typ, val) => cmp!("e", typ, val),
             IR::Neq(typ, val) => cmp!("ne", typ, val),
             IR::Les(typ @ Type::Integer, val) => cmp!("l", typ, val),
@@ -316,5 +316,5 @@ impl IR {
 
 #[macro_export]
 macro_rules! asm {
-    ($x: literal) => {{ format!($x) }};
+    ($x: literal $(, $args: expr)*) => {{ format!($x, $($args)*) }};
 }
