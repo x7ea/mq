@@ -86,7 +86,7 @@ pub enum IR {
 
 type Operand = (Box<IR>, Box<IR>);
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Type {
     Integer,
     Float,
@@ -130,11 +130,9 @@ impl Frame {
             alloc += &match (typ, abi) {
                 (Type::Integer, (Some(reg), _)) => asm!("\tmov [rbp-{ptr}], {reg}\n"),
                 (Type::Float, (_, Some(reg))) => asm!("\tmovsd [rbp-{ptr}], {reg}\n"),
-                (typ, _) => match (inc!(offset, 8), typ) {
-                    (i, Type::Integer) => {
-                        asm!("\tmov {rax}, [rbp+{i}]\n\tmov [rbp-{ptr}], {rax}\n")
-                    }
-                    _ => asm!("\tmovsd {xmm0}, [rbp+{i}]\n\tmovsd [rbp-{ptr}], {xmm0}\n"),
+                (typ, _) => match (inc!(offset, 8), typ == &Type::Integer) {
+                    (i, true) => asm!("\tmov {rax}, [rbp+{i}]\n\tmov [rbp-{ptr}], {rax}\n"),
+                    (i, false) => asm!("\tmovsd {xmm0}, [rbp+{i}]\n\tmovsd [rbp-{ptr}], {xmm0}\n"),
                 },
             };
             match typ {
