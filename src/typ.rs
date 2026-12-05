@@ -200,9 +200,9 @@ impl Expr {
                     count!(dict, |(_, (key, (typ, _)))| (key, typ));
 
                 let id = ctx.local.mangle.len().to_string();
-                let typ_id = ctx.local.table.len();
-                ctx.local.mangle.push(Type::Class(typ_id));
+                let typ = Type::Class(ctx.local.table.len());
                 ctx.local.table.push(layout.clone());
+                ctx.local.mangle.push(typ.clone());
 
                 let int_arg = |x| (BasicType::Integer, IR::Integer(x));
                 let size = vec![int_arg(dict.len() as i64), int_arg(8)];
@@ -214,7 +214,7 @@ impl Expr {
                     IR::Write(typ.to_basic(), addr, ptr!(val.clone()))
                 });
                 let ir = IR::Block([vec![init], set_member, vec![name]].concat());
-                Ok((Type::Dict(layout), ir))
+                Ok((typ, ir))
             }
             Expr::Member(value, key) => {
                 let (typ, addr) = dict!(value, key);
