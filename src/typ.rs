@@ -35,8 +35,8 @@ impl Expr {
                 let (Type::Class(typ), value_ir) = $value.infer(ctx)? else {
                     return Err(CompileError::Invalid);
                 };
-                match $value.infer(ctx)? {
-                    (Type::Dict(layout), value_ir) => match layout.get_index_of(&$key) {
+                match ctx.local.table.get(typ) {
+                    Some(layout) => match layout.get_index_of(&$key) {
                         Some(offset) => {
                             let typ = layout[&$key].clone();
                             let offset = ptr!(IR::Integer(offset as i64 * 8));
@@ -45,7 +45,7 @@ impl Expr {
                         }
                         None => return Err(CompileError::Undefined($key)),
                     },
-                    (typ, _) => return Err(CompileError::Type(Type::Dict(IndexMap::new()), typ)),
+                    None => return Err(CompileError::Invalid),
                 }
             }};
         }
