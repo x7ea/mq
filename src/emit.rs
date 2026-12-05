@@ -114,13 +114,17 @@ impl Frame {
         ctx.used.insert(self.name.clone());
         ctx.frame = self.clone();
 
+        let is_win64 = ctx.abi.shadow_space != 0;
+        let mut stack_offset = 16 + ctx.abi.shadow_space as isize;
+
         let (mut ptr, mut alloc) = (8, String::new());
         let (mut idx, mut xmm) = (0, 0);
         for (i, (_, typ)) in self.var.iter().enumerate() {
             if i == self.argc {
                 break;
             }
-            let abi = (ctx.abi.integer.args.get(idx), ctx.abi.float.args.get(xmm));
+            let (i, f) = if is_win64 { (i, i) } else { (idx, xmm) };
+            let abi = (ctx.abi.integer.args.get(i), ctx.abi.float.args.get(f));
             let rax = ctx.abi.integer.register.accumulator.clone();
             let xmm0 = ctx.abi.float.register.accumulator.clone();
             alloc += &match ((i as isize - 4) * 8, typ, abi) {
