@@ -199,10 +199,10 @@ impl Expr {
                 let layout: IndexMap<String, Type> =
                     count!(dict, |(_, (key, (typ, _)))| (key, typ));
 
-                let typ_id = ctx.local.table.len();
                 let id = ctx.local.mangle.len().to_string();
-                ctx.local.table.push(layout.clone());
+                let typ_id = ctx.local.table.len();
                 ctx.local.mangle.push(Type::Class(typ_id));
+                ctx.local.table.push(layout.clone());
 
                 let int_arg = |x| (BasicType::Integer, IR::Integer(x));
                 let size = vec![int_arg(dict.len() as i64), int_arg(8)];
