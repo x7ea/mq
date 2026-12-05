@@ -16,4 +16,4 @@ let _ = (
     print z
 ) in
 let y = plus x in
-print y
+print (y - 1)
