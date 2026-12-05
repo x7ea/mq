@@ -138,7 +138,7 @@ impl Expr {
                 let args_ir = map!(args, |(t, x)| (t.to_basic(), x.clone()));
                 let name = match func.infer(ctx)? {
                     (Type::Extern(typ), ir) => return Ok((*typ, IR::Call(Box::new(ir), args_ir))),
-                    (Type::Lambda(name), _) => (name.clone(), args.len()),
+                    (Type::Lambda(name), _phantom) => (name.clone(), args.len()),
                     _ => return Err(CompileError::Invalid(*func)),
                 };
                 let Some(define) = ctx.define.get(&name).cloned() else {
