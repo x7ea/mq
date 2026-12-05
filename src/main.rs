@@ -91,9 +91,9 @@ pub enum ParseError {
     Operator(String),
 }
 
-/// Mq
+/// Mq Compiler
 #[derive(Parser, Debug)]
-#[command(version, about, long_about)]
+#[command(version, about)]
 struct Mq {
     src: String,
     #[arg(long)]
