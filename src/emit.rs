@@ -115,7 +115,7 @@ impl Frame {
         ctx.frame = self.clone();
 
         let is_win64 = ctx.abi.shadow_space != 0;
-        let mut offset = 16 + ctx.abi.shadow_space as isize;
+        let mut offset = 16 + ctx.abi.shadow_space;
 
         let (mut ptr, mut alloc) = (8, String::new());
         let (mut idx, mut xmm) = (0, 0);
