@@ -139,16 +139,15 @@ impl Expr {
 
                 let name = match func.infer(ctx)? {
                     (Type::Extern(typ), ir) => return Ok((*typ, IR::Call(Box::new(ir), args_ir))),
-                    (Type::Lambda(name), _) => name,
+                    (Type::Lambda(name), _) => (name.clone(), args.len()),
                     _ => return Err(CompileError::Invalid(*func)),
                 };
-                let key = (name.clone(), args.len());
-                let Some(define) = ctx.define.get(&key).cloned() else {
-                    return Err(CompileError::Undefined(name));
+                let Some(define) = ctx.define.get(&name).cloned() else {
+                    return Err(CompileError::Undefined(name.0));
                 };
                 let mut compile = |(params, body): (Vec<String>, Expr)| {
                     let into = |(typ, _): (Type, _)| asm!("_{typ}");
-                    let name = asm!("{name}{}", map!(args, into).concat());
+                    let name = name.0.clone() + &map!(args, into).concat();
                     let ir = IR::Call(ptr!(IR::Variable(name.clone())), args_ir.clone());
                     if let Some(typ) = ctx.used.get(&name) {
                         return Ok((typ.clone(), ir));
