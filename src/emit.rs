@@ -327,7 +327,7 @@ macro_rules! asm {
 
 #[macro_export]
 macro_rules! ceil {
-    ($x: expr, $y: expr) => {{ $x.div_ceil($y) * $y }};
+    ($x: expr, $y: expr) => {{ if $x % $y == 0 { $x } else { $x + ($x % $y) } }};
 }
 
 #[macro_export]
