@@ -32,7 +32,7 @@ impl Expr {
         }
         macro_rules! dict {
             ($value: expr, $key: expr) => {{
-                let (Type::Class(typ) value_ir) = $value.infer(ctx)? else {
+                let (Type::Class(typ), value_ir) = $value.infer(ctx)? else {
                     return Err(CompileError::Invalid);
                 };
                 match $value.infer(ctx)? {
