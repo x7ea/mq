@@ -312,7 +312,7 @@ impl IR {
                 }
                 let bytes = stack * 8;
                 let shadow = ceil!(ctx.abi.shadow_space, ctx.abi.stack_alignment);
-                let pad = omit!((shadow + bytes) % 16 != 0, 8);
+                let pad = not_zero!((shadow + bytes) % 16, 8);
                 let clean = pad + bytes + shadow;
 
                 let pad = omit!(pad != 0, asm!("\tsub rsp, {pad}\n"));
@@ -348,7 +348,10 @@ macro_rules! inc {
 }
 
 #[macro_export]
+macro_rules! not_zero {
+    ($x: expr, $y: expr) => {{ if $x != 0 { $y } else { 0 } }};
+}
+#[macro_export]
 macro_rules! omit {
-    ($x: expr, $y: literal) => {{ if $x { $y } else { 0 } }};
     ($x: expr, $y: expr) => {{ if $x { $y } else { String::default() } }};
 }
