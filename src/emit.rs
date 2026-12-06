@@ -310,11 +310,21 @@ impl IR {
                         Type::Float => xmm += 1,
                     }
                 }
-                let size = ceil!(ctx.abi.shadow_space, ctx.abi.stack_alignment);
-                let shadow = omit!(is_win64, asm!("\tsub rsp, {size}\n"));
-                let cleanup = omit!(is_win64, asm!("\tadd rsp, {}\n", size + stack * 8));
+                let shadow_size = if is_win64 {
+                    ceil!(ctx.abi.shadow_space, ctx.abi.stack_alignment)
+                } else {
+                    0
+                };
+                let bytes = stack * 8;
+                let pad = omit!((shadow_size + bytes) % 16 != 0, 8);
+                let total_cleanup = pad + bytes + shadow_size;
+
+                let pad = omit!(pad != 0, asm!("\tsub rsp, {pad}\n"));
+                let shadow = omit!(shadow_size != 0, asm!("\tsub rsp, {shadow_size}\n"));
+                let clean = omit!(total_cleanup != 0, asm!("\tadd rsp, {total_cleanup}\n"));
+
                 let (func, len) = (func.emit(ctx), IR::Integer(xmm as i64).emit(ctx));
-                asm!("{push}{mov}{shadow}{func}\tmov {rdx}, {rax}\n{len}\tcall {rdx}\n{cleanup}")
+                asm!("{pad}{push}{mov}{shadow}{func}\tmov {rdx}, {rax}\n{len}\tcall {rdx}\n{clean}")
             }
             IR::Block(line) => map!(line, |x| x.emit(ctx)).concat(),
             IR::Null => String::new(),
@@ -343,5 +353,6 @@ macro_rules! inc {
 
 #[macro_export]
 macro_rules! omit {
+    ($x: expr, $y: literal) => {{ if $x { $y } else { 0 } }};
     ($x: expr, $y: expr) => {{ if $x { $y } else { String::default() } }};
 }
