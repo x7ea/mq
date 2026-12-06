@@ -312,15 +312,16 @@ impl IR {
                 }
                 let bytes = stack * 8;
                 let shadow = ceil!(ctx.abi.shadow_space, ctx.abi.stack_alignment);
-                let pad = not_zero!((shadow + bytes) % 16, 8);
-                let clean = pad + bytes + shadow;
+                let padding = not_zero!((shadow + bytes) % 16, 8);
+                let clean = padding + bytes + shadow;
 
-                let pad = omit!(pad != 0, asm!("\tsub rsp, {pad}\n"));
+                let padding = omit!(padding != 0, asm!("\tsub rsp, {padding}\n"));
                 let shadow = omit!(shadow != 0, asm!("\tsub rsp, {shadow}\n"));
                 let clean = omit!(clean != 0, asm!("\tadd rsp, {clean}\n"));
 
                 let (func, len) = (func.emit(ctx), IR::Integer(xmm as i64).emit(ctx));
-                asm!("{pad}{push}{mov}{shadow}{func}\tmov {rdx}, {rax}\n{len}\tcall {rdx}\n{clean}")
+                let setup = padding + &push + &mov + &shadow + &func;
+                asm!("{setup}\tmov {rdx}, {rax}\n{len}\tcall {rdx}\n{clean}")
             }
             IR::Block(line) => map!(line, |x| x.emit(ctx)).concat(),
             IR::Null => String::new(),
