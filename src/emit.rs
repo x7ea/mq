@@ -312,7 +312,7 @@ impl IR {
                 }
                 let size = ceil!(ctx.abi.shadow_space, ctx.abi.stack_alignment);
                 let shadow = omit!(is_win64, asm!("\tsub rsp, {size}\n"));
-                let cleanup = omit!(is_win64, asm!("\tadd rsp, {}\n", size * stack * 8));
+                let cleanup = omit!(is_win64, asm!("\tadd rsp, {}\n", size + stack * 8));
                 let (func, len) = (func.emit(ctx), IR::Integer(xmm as i64).emit(ctx));
                 asm!("{push}{mov}{shadow}{func}\tmov {rdx}, {rax}\n{len}\tcall {rdx}\n{cleanup}")
             }
