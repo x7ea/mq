@@ -146,7 +146,7 @@ impl Frame {
         let (name, body) = (self.name.clone(), self.body.emit(ctx));
         let frame = asm!(
             "\tpush rbp\n\tmov rbp, rsp\n\tsub rsp, {}\n",
-            ceil!(self.var.len() * 8, ctx.abi.stack_alignment).max(if is_win64 { 48 } else { 0 })
+            ceil!(self.var.len() * 8, ctx.abi.stack_alignment)
         );
         asm!("{name}:\n{frame}{alloc}{body}\tleave\n\tret\n\n")
     }
