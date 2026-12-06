@@ -310,18 +310,15 @@ impl IR {
                         Type::Float => xmm += 1,
                     }
                 }
-                let shadow_size = if is_win64 {
-                    ceil!(ctx.abi.shadow_space, ctx.abi.stack_alignment)
-                } else {
-                    0
-                };
                 let bytes = stack * 8;
-                let pad = omit!((shadow_size + bytes) % 16 != 0, 8);
-                let total_cleanup = pad + bytes + shadow_size;
+                let shadow = ceil!(ctx.abi.shadow_space, ctx.abi.stack_alignment);
+                let shadow = if is_win64 { shadow } else { 0 };
+                let pad = if (shadow + bytes) % 16 != 0 { 8 } else { 0 };
+                let clean = pad + bytes + shadow;
 
                 let pad = omit!(pad != 0, asm!("\tsub rsp, {pad}\n"));
-                let shadow = omit!(shadow_size != 0, asm!("\tsub rsp, {shadow_size}\n"));
-                let clean = omit!(total_cleanup != 0, asm!("\tadd rsp, {total_cleanup}\n"));
+                let shadow = omit!(shadow != 0, asm!("\tsub rsp, {shadow}\n"));
+                let clean = omit!(clean != 0, asm!("\tadd rsp, {clean}\n"));
 
                 let (func, len) = (func.emit(ctx), IR::Integer(xmm as i64).emit(ctx));
                 asm!("{pad}{push}{mov}{shadow}{func}\tmov {rdx}, {rax}\n{len}\tcall {rdx}\n{clean}")
@@ -353,6 +350,6 @@ macro_rules! inc {
 
 #[macro_export]
 macro_rules! omit {
-    ($x: expr, $y: literal) => {{ if $x { $y } else { 0 } }};
+    ($x: expr => $y: expr) => {{ if $x { $y } else { 0 } }};
     ($x: expr, $y: expr) => {{ if $x { $y } else { String::default() } }};
 }
