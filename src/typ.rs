@@ -170,8 +170,8 @@ impl Expr {
                             body: func_ir,
                             var: scope,
                         };
-                        ctx.used.insert(name.clone(), typ.clone());
                         ctx.frame.insert(name.clone(), func);
+                        ctx.used.insert(name, typ.clone());
                         (typ, ir)
                     })
                 };
