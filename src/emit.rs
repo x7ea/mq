@@ -312,16 +312,15 @@ impl IR {
                 }
                 let bytes = stack * 8;
                 let shadow = ceil!(ctx.abi.shadow_space, ctx.abi.stack_alignment);
-                let padding = not_zero!((shadow + bytes) % 16, 8);
-                let clean = padding + bytes + shadow;
+                let pad = if (shadow + bytes) % 16 != 0 { 8 } else { 0 };
+                let clean = pad + bytes + shadow;
 
-                let padding = omit!(padding != 0, asm!("\tsub rsp, {padding}\n"));
+                let pad = omit!(pad != 0, asm!("\tsub rsp, {pad}\n"));
                 let shadow = omit!(shadow != 0, asm!("\tsub rsp, {shadow}\n"));
                 let clean = omit!(clean != 0, asm!("\tadd rsp, {clean}\n"));
 
                 let (func, len) = (func.emit(ctx), IR::Integer(xmm as i64).emit(ctx));
-                let setup = padding + &push + &mov + &shadow + &func;
-                asm!("{setup}\tmov {rdx}, {rax}\n{len}\tcall {rdx}\n{clean}")
+                asm!("{pad}{push}{mov}{shadow}{func}\tmov {rdx}, {rax}\n{len}\tcall {rdx}\n{clean}")
             }
             IR::Block(line) => map!(line, |x| x.emit(ctx)).concat(),
             IR::Null => String::new(),
@@ -333,12 +332,10 @@ impl IR {
 macro_rules! asm {
     ($x: literal $(, $args: expr)*) => {{ format!($x, $($args)*) }};
 }
-
 #[macro_export]
 macro_rules! ceil {
     ($x: expr, $y: expr) => {{ $x.div_ceil($y) * $y }};
 }
-
 #[macro_export]
 macro_rules! inc {
     ($x: expr, $y: expr) => {{
@@ -346,11 +343,6 @@ macro_rules! inc {
         $x += $y;
         offset
     }};
-}
-
-#[macro_export]
-macro_rules! not_zero {
-    ($x: expr, $y: expr) => {{ if $x != 0 { $y } else { 0 } }};
 }
 #[macro_export]
 macro_rules! omit {
