@@ -20,8 +20,8 @@ pub struct ABIConfig {
     stack_alignment: usize,
     shadow_space: usize,
     relative_address: bool,
-    float: Convention,
     integer: Convention,
+    float: Convention,
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]
