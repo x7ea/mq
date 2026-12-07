@@ -102,12 +102,14 @@ impl Assembly {
         let lib: String = self.extrn.iter().map(ext).collect();
         let asm: String = self.define.iter().map(|i| i.emit(ctx)).collect();
 
-        let mut data = asm!("section .data\n{}\n", ctx.data);
         if ctx.asm.abi.relative_address {
             let rel = map!(self.extrn, |name| format!("\tr_{name} dq {name}\n"));
-            data += &rel.concat();
+            let data = asm!("section .data\n\talign 8\n{}{}\n", rel.concat(), ctx.data);
+            asm!("{data}section .text\n\tglobal main\n{lib}\n{asm}")
+        } else {
+            let data = asm!("section .data\n{}\n", ctx.data);
+            asm!("{data}section .text\n\tglobal main\n{lib}\n{asm}")
         }
-        asm!("{data}section .text\n\tglobal main\n{lib}\n{asm}")
     }
 }
 
@@ -329,7 +331,7 @@ impl IR {
 
 #[macro_export]
 macro_rules! asm {
-    ($x: literal $(, $args: expr)*) => {{ format!($x, $($args)*) }};
+    ($x: literal $(, $args: expr)*) => {{ format!($x $(, $args)*) }};
 }
 #[macro_export]
 macro_rules! ceil {
