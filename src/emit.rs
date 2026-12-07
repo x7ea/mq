@@ -115,7 +115,7 @@ impl Frame {
         ctx.used.insert(self.name.clone());
         ctx.frame = self.clone();
 
-        let is_win64 = ctx.abi.shadow_space != 0;
+        let is_shadow = ctx.abi.shadow_space != 0;
         let mut offset = 16 + ctx.abi.shadow_space;
 
         let (mut ptr, mut alloc) = (8, String::new());
@@ -124,7 +124,7 @@ impl Frame {
             if i == self.argc {
                 break;
             }
-            let (i, f) = if is_win64 { (i, i) } else { (idx, xmm) };
+            let (i, f) = if is_shadow { (i, i) } else { (idx, xmm) };
             let abi = (ctx.abi.integer.args.get(i), ctx.abi.float.args.get(f));
 
             let rax = ctx.abi.integer.register.accumulator.clone();
@@ -292,7 +292,7 @@ impl IR {
                 Type::Float => spill!(Type::Integer, (m, n)) + &asm!("\tmovsd [{rdx}], {xmm0}\n"),
             },
             IR::Call(func, args) => {
-                let (mut push, is_win64) = (String::new(), ctx.abi.shadow_space != 0);
+                let (mut push, is_shadow) = (String::new(), ctx.abi.shadow_space != 0);
                 for (typ, arg) in args.iter().rev() {
                     push += &arg.emit(ctx);
                     push += &match typ {
@@ -306,11 +306,11 @@ impl IR {
                     macro_rules! arg {
                         ($typ: ident) => {{ ctx.abi.$typ.args.clone() }};
                     }
-                    let (i, f) = if is_win64 { (i, i) } else { (idx, xmm) };
+                    let (i, f) = if is_shadow { (i, i) } else { (idx, xmm) };
                     mov += &match (typ, (arg!(integer).get(i), arg!(float).get(f))) {
                         (Type::Integer, (Some(reg), _)) => asm!("\tpop {reg}\n"),
                         (Type::Float, (Some(i), Some(f))) => asm!("{}\tmovq {i}, {f}\n", fpop!(f)),
-                        (Type::Float, (_, Some(reg))) if !is_win64 => fpop!(reg),
+                        (Type::Float, (_, Some(reg))) if !is_shadow => fpop!(reg),
                         _ => (stack += 1, String::default()).1,
                     };
                     match typ {
