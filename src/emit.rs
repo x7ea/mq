@@ -124,12 +124,12 @@ impl Frame {
         let mut offset = 16 + ctx.asm.abi.shadow_space;
 
         let (mut ptr, mut alloc) = (8, String::new());
-        let (mut idx, mut xmm) = (0, 0);
-        for (i, (_, typ)) in self.var.iter().enumerate() {
-            if i == self.argc {
+        let (mut idx, mut fdx) = (0, 0);
+        for (n, (_, typ)) in self.var.iter().enumerate() {
+            if n == self.argc {
                 break;
             }
-            let (i, f) = if is_shadow!(ctx) { (i, i) } else { (idx, xmm) };
+            let (i, f) = if is_shadow!(ctx) { (n, n) } else { (idx, fdx) };
             let abi = (arg!(ctx, integer).get(i), arg!(ctx, float).get(f));
             let ((rax, _), (xmm0, _)) = (reg!(ctx, integer), reg!(ctx, float));
             alloc += &match (typ, abi) {
@@ -142,7 +142,7 @@ impl Frame {
             };
             match typ {
                 Type::Integer => idx += 1,
-                Type::Float => xmm += 1,
+                Type::Float => fdx += 1,
             }
             ptr += 8;
         }
