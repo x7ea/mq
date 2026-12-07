@@ -1,5 +1,3 @@
-use clap::builder::Str;
-
 use crate::*;
 
 #[derive(Clone, Debug, Default)]
@@ -117,7 +115,6 @@ impl Frame {
         ctx.used.insert(self.name.clone());
         ctx.frame = self.clone();
 
-        let is_shadow = ctx.asm.abi.shadow_space != 0;
         let mut offset = 16 + ctx.asm.abi.shadow_space;
 
         let (mut ptr, mut alloc) = (8, String::new());
@@ -126,7 +123,7 @@ impl Frame {
             if i == self.argc {
                 break;
             }
-            let (i, f) = if is_shadow { (i, i) } else { (idx, xmm) };
+            let (i, f) = if is_shadow!(ctx) { (i, i) } else { (idx, xmm) };
             let abi = (arg!(ctx, integer).get(i), arg!(ctx, float).get(f));
             let ((rax, _), (xmm0, _)) = (reg!(ctx, integer), reg!(ctx, float));
             alloc += &match (typ, abi) {
@@ -284,7 +281,7 @@ impl IR {
                 Type::Float => spill!(Type::Integer, (m, n)) + &asm!("\tmovsd [{rdx}], {xmm0}\n"),
             },
             IR::Call(func, args) => {
-                let (mut push, is_shadow) = (String::new(), ctx.abi.shadow_space != 0);
+                let mut push = String::new();
                 for (typ, arg) in args.iter().rev() {
                     push += &arg.emit(ctx);
                     push += &match typ {
@@ -295,11 +292,11 @@ impl IR {
                 let mut mov = String::new();
                 let (mut idx, mut xmm, mut stack) = (0, 0, 0);
                 for (i, (typ, _)) in args.iter().enumerate() {
-                    let (i, f) = if is_shadow { (i, i) } else { (idx, xmm) };
+                    let (i, f) = if is_shadow!(ctx) { (i, i) } else { (idx, xmm) };
                     mov += &match (typ, (arg!(ctx, integer).get(i), arg!(ctx, float).get(f))) {
                         (Type::Integer, (Some(reg), _)) => asm!("\tpop {reg}\n"),
                         (Type::Float, (Some(i), Some(f))) => asm!("{}\tmovq {i}, {f}\n", fpop!(f)),
-                        (Type::Float, (_, Some(reg))) if !is_shadow => fpop!(reg),
+                        (Type::Float, (_, Some(reg))) if !is_shadow!(ctx) => fpop!(reg),
                         _ => (stack += 1, String::default()).1,
                     };
                     match typ {
@@ -356,4 +353,8 @@ macro_rules! reg {
 #[macro_export]
 macro_rules! arg {
     ($ctx: expr, $typ: ident) => {{ &$ctx.asm.abi.$typ.args }};
+}
+#[macro_export]
+macro_rules! is_shadow {
+    ($ctx: expr) => {{ $ctx.asm.abi.shadow_space != 0 }};
 }
