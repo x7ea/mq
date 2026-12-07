@@ -296,18 +296,18 @@ impl IR {
                     };
                 }
                 let mut mov = String::new();
-                let (mut idx, mut xmm, mut stack) = (0, 0, 0);
+                let (mut idx, mut fdx, mut stack) = (0, 0, 0);
                 for (i, (typ, _)) in args.iter().enumerate() {
-                    let (i, f) = if is_shadow!(ctx) { (i, i) } else { (idx, xmm) };
+                    let (i, f) = if is_shadow!(ctx) { (i, i) } else { (idx, fdx) };
                     mov += &match (typ, (arg!(ctx, integer).get(i), arg!(ctx, float).get(f))) {
                         (Type::Integer, (Some(reg), _)) => asm!("\tpop {reg}\n"),
-                        (Type::Float, (Some(i), Some(f))) => asm!("{}\tmovq {i}, {f}\n", fpop!(f)),
                         (Type::Float, (_, Some(reg))) if !is_shadow!(ctx) => fpop!(reg),
+                        (Type::Float, (Some(i), Some(f))) => asm!("{}\tmovq {i}, {f}\n", fpop!(f)),
                         _ => (stack += 1, String::default()).1,
                     };
                     match typ {
                         Type::Integer => idx += 1,
-                        Type::Float => xmm += 1,
+                        Type::Float => fdx += 1,
                     }
                 }
                 let bytes = stack * 8;
@@ -319,7 +319,7 @@ impl IR {
                 let shadow = omit!(shadow != 0, asm!("\tsub rsp, {shadow}\n"));
                 let clean = omit!(clean != 0, asm!("\tadd rsp, {clean}\n"));
 
-                let (func, len) = (func.emit(ctx), IR::Integer(xmm as i64).emit(ctx));
+                let (func, len) = (func.emit(ctx), IR::Integer(fdx as i64).emit(ctx));
                 asm!("{pad}{push}{mov}{shadow}{func}\tmov {rdx}, {rax}\n{len}\tcall {rdx}\n{clean}")
             }
             IR::Block(line) => map!(line, |x| x.emit(ctx)).concat(),
