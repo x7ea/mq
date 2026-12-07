@@ -2,7 +2,7 @@ let msgbox(text) = (
     let s(value) = (
          let "CFStringCreateWithCString" = Str in
          CFStringCreateWithCString(NULL, value, 134217984)
-    in
+    ) in
 
     let "CFUserNotificationDisplayAlert" = Int in
     let Str = text in let res = { status: 0 } in
