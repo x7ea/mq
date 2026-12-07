@@ -337,16 +337,16 @@ macro_rules! ceil {
     ($x: expr, $y: expr) => {{ $x.div_ceil($y) * $y }};
 }
 #[macro_export]
+macro_rules! omit {
+    ($x: expr, $y: expr) => {{ if $x { $y } else { String::default() } }};
+}
+#[macro_export]
 macro_rules! inc {
     ($x: expr, $y: expr) => {{
         let offset = $x;
         $x += $y;
         offset
     }};
-}
-#[macro_export]
-macro_rules! omit {
-    ($x: expr, $y: expr) => {{ if $x { $y } else { String::default() } }};
 }
 
 #[macro_export]
