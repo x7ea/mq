@@ -6,6 +6,7 @@ function Run-Mq {
     .\main.exe
 }
 
-foreach ($src in $args) {
-    Get-Item -Path $src | Run-Mq
+$files = Get-Item -Path $args[0]
+foreach ($src in $files) {
+    Run-Mq  $src
 }
