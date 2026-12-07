@@ -300,8 +300,8 @@ impl IR {
                 for (i, (typ, _)) in args.iter().enumerate() {
                     let (i, f) = if is_shadow!(ctx) { (i, i) } else { (idx, fdx) };
                     mov += &match (typ, (arg!(ctx, integer).get(i), arg!(ctx, float).get(f))) {
-                        (Type::Integer, (Some(reg), _)) => asm!("\tpop {reg}\n"),
-                        (Type::Float, (_, Some(reg))) if !is_shadow!(ctx) => fpop!(reg),
+                        (Type::Integer, (Some(reg), _unknown)) => asm!("\tpop {reg}\n"),
+                        (Type::Float, (_unknown, Some(reg))) if !is_shadow!(ctx) => fpop!(reg),
                         (Type::Float, (Some(i), Some(f))) => fpop!(f) + &asm!("\tmovq {i}, {f}\n"),
                         _ => (stack += 1, String::default()).1,
                     };
