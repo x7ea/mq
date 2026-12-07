@@ -10,22 +10,11 @@ let toFloat(x) = (
     atof x
 ) in
 
-let print(x) = (
-    let "printf" = None in
-    let Str = x in printf("%s\n", x)
-) in
-let print(x) = (
-    let "printf" = None in
-    let Int = x in printf("%ld\n", x)
-) in
-let print(x) = (
-    let "printf" = None in
-    let Float = x in printf("%g\n", x)
-) in
-let print(x) = (
-    let "printf" = None in
-    printf("%s\n", if x then "true" else "false")
-) in
+let "printf" = None in
+let print(x) = (let Str = x in printf("%s\n", x)) in
+let print(x) = (let Int = x in printf("%ld\n", x)) in
+let print(x) = (let Float = x in printf("%g\n", x)) in
+let print(x) = (printf("%s\n", if x then "true" else "false")) in
 
 let input() = (
     let "calloc" = Str in
