@@ -1,8 +1,10 @@
 let msgbox(text) = (
-    let "CFStringCreateWithCString" = Str in
-    let "CFUserNotificationDisplayAlert" = Int in
+    let s(value) = (
+         let "CFStringCreateWithCString" = Str in
+         CFStringCreateWithCString(NULL, value, 134217984)
+    in
 
-    let Str = text in
-    let
-    CFUserNotificationDisplayAlert(0, 0, NULL, NULL, NULL, CFSTR("Mq"), CFSTR(text), CFSTR("OK"), CFSTR("キャンセル"), NULL, &response)
+    let "CFUserNotificationDisplayAlert" = Int in
+    let Str = text in let res = { status: 0 } in
+    CFUserNotificationDisplayAlert(0, 0, 0, 0, 0, s("Mq"), s(text), s("OK"), s("Cancel"), 0, res)
 )
