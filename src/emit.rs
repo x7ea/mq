@@ -1,3 +1,5 @@
+use clap::builder::Str;
+
 use crate::*;
 
 #[derive(Clone, Debug, Default)]
@@ -44,6 +46,7 @@ struct Context {
     data: String,
     frame: Frame,
     asm: Assembly,
+    used: IndexSet<String>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -114,8 +117,8 @@ impl Frame {
         ctx.used.insert(self.name.clone());
         ctx.frame = self.clone();
 
-        let is_shadow = ctx.abi.shadow_space != 0;
-        let mut offset = 16 + ctx.abi.shadow_space;
+        let is_shadow = ctx.asm.abi.shadow_space != 0;
+        let mut offset = 16 + ctx.asm.abi.shadow_space;
 
         let (mut ptr, mut alloc) = (8, String::new());
         let (mut idx, mut xmm) = (0, 0);
@@ -125,9 +128,7 @@ impl Frame {
             }
             let (i, f) = if is_shadow { (i, i) } else { (idx, xmm) };
             let abi = (arg!(ctx, integer).get(i), arg!(ctx, float).get(f));
-
             let ((rax, _), (xmm0, _)) = (reg!(ctx, integer), reg!(ctx, float));
-
             alloc += &match (typ, abi) {
                 (Type::Integer, (Some(reg), _)) => asm!("\tmov [rbp-{ptr}], {reg}\n"),
                 (Type::Float, (_, Some(reg))) => asm!("\tmovsd [rbp-{ptr}], {reg}\n"),
@@ -145,7 +146,7 @@ impl Frame {
         let (name, body) = (self.name.clone(), self.body.emit(ctx));
         let frame = asm!(
             "\tpush rbp\n\tmov rbp, rsp\n\tsub rsp, {}\n",
-            ceil!(self.var.len() * 8, ctx.abi.stack_alignment)
+            ceil!(self.var.len() * 8, ctx.asm.abi.stack_alignment)
         );
         asm!("{name}:\n{frame}{alloc}{body}\tleave\n\tret\n\n")
     }
@@ -307,7 +308,7 @@ impl IR {
                     }
                 }
                 let bytes = stack * 8;
-                let shadow = ceil!(ctx.abi.shadow_space, ctx.abi.stack_alignment);
+                let shadow = ceil!(ctx.asm.abi.shadow_space, ctx.asm.abi.stack_alignment);
                 let pad = if (shadow + bytes) % 16 != 0 { 8 } else { 0 };
                 let clean = pad + bytes + shadow;
 
@@ -354,5 +355,5 @@ macro_rules! reg {
 }
 #[macro_export]
 macro_rules! arg {
-    ($ctx: expr, $typ: ident) => {{ $ctx.asm.abi.$typ.args.clone() }};
+    ($ctx: expr, $typ: ident) => {{ &$ctx.asm.abi.$typ.args }};
 }
