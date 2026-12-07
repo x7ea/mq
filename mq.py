@@ -4,6 +4,8 @@ import sys
 
 
 def run_build(file: str):
-    subprocess.run([f"./build/{file}.sh", sys.argv[1]], check=False)
+    cmd = ["pwsh", f"./build/{file}.ps1"] if file == "Windows" else ["bash", f"./build/{file}.sh"]
+    subprocess.run(cmd + [sys.argv[1]], check=False)
 
-run_build(platform.system())
+os = platform.system()
+run_build(os)
