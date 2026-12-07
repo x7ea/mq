@@ -105,7 +105,7 @@ impl Assembly {
         if ctx.asm.abi.relative_address {
             let rel = map!(self.extrn, |name| format!("\tr_{name} dq {name}\n"));
             let data = asm!("section .data\n\talign 8\n{}{}\n", rel.concat(), ctx.data);
-            asm!("{data}section .text\n\tglobal main\n{lib}\n{asm}")
+            asm!("{data}section .text\n\talign 16\n\tglobal main\n{lib}\n{asm}")
         } else {
             let data = asm!("section .data\n{}\n", ctx.data);
             asm!("{data}section .text\n\tglobal main\n{lib}\n{asm}")
