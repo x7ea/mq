@@ -19,6 +19,7 @@ pub struct Frame {
 pub struct ABIConfig {
     stack_alignment: usize,
     shadow_space: usize,
+    relative_address: bool,
     float: Convention,
     integer: Convention,
 }
@@ -218,7 +219,10 @@ impl IR {
                     .replace("\"\", ", "");
                 let name = asm!("Str{}", label!());
                 ctx.data += &asm!("\t{name} db {val}\n");
-                asm!("\tmov {rax}, {name}\n")
+                match ctx.abi.relative_address {
+                    false => asm!("\tmov {rax}, {name}\n"),
+                    true => asm!("\tlea {rax}, [rel {name}]\n"),
+                }
             }
             IR::Cast(Type::Integer, i) => i.emit(ctx) + &asm!("\tcvtsd2si {rax}, {xmm0}\n"),
             IR::Cast(Type::Float, f) => f.emit(ctx) + &asm!("\tcvtsi2sd {xmm0}, {rax}\n"),
@@ -261,7 +265,11 @@ impl IR {
             }
             IR::Variable(name) => {
                 let Some(addr) = ctx.frame.var.get_index_of(name) else {
-                    return asm!("\tlea {rax}, [{name}]\n");
+                    return if ctx.abi.relative_address {
+                        asm!("\tlea {rax}, [{name}]\n")
+                    } else {
+                        asm!("\tlea {rax}, [{name}]\n")
+                    };
                 };
                 match (ctx.frame.var[name], (addr + 1) * 8) {
                     (Type::Integer, addr) => asm!("\tmov {rax}, [rbp-{addr}]\n"),
