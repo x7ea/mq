@@ -5,7 +5,9 @@ let msgbox(text) = (
     ) in
     let "CFUserNotificationDisplayAlert" = Int in
     let Str = text in let res = { status: 0 } in
-    let text = CFSTR(text) in let ok = CFSTR("OK") in let cancel = CFSTR("Cancel") in
-    let _ = CFUserNotificationDisplayAlert(0, 1, 0, 0, 0, text, ok, cancel, 0, res) in
+    let _ = (
+        let text = CFSTR(text) in let ok = CFSTR("OK") in let cancel = CFSTR("Cancel") in
+        CFUserNotificationDisplayAlert(0, 0, 0, 0, 0, text, ok, cancel, 0, res)
+    ) in
     res.status == 0
 ) in
