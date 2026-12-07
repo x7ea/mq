@@ -43,8 +43,7 @@ struct Context {
     idx: usize,
     data: String,
     frame: Frame,
-    abi: ABIConfig,
-    used: IndexSet<String>,
+    asm: Assembly,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -96,7 +95,7 @@ pub enum Type {
 impl Assembly {
     pub fn emit(&self) -> String {
         let ctx = &mut Context::default();
-        ctx.abi = self.abi.clone();
+        ctx.asm = self.clone();
 
         let ext = |lib| asm!("\textern {lib}\n");
         let lib: String = self.extrn.iter().map(ext).collect();
@@ -125,10 +124,9 @@ impl Frame {
                 break;
             }
             let (i, f) = if is_shadow { (i, i) } else { (idx, xmm) };
-            let abi = (ctx.abi.integer.args.get(i), ctx.abi.float.args.get(f));
+            let abi = (arg!(ctx, integer).get(i), arg!(ctx, float).get(f));
 
-            let rax = ctx.abi.integer.register.accumulator.clone();
-            let xmm0 = ctx.abi.float.register.accumulator.clone();
+            let ((rax, _), (xmm0, _)) = (reg!(ctx, integer), reg!(ctx, float));
 
             alloc += &match (typ, abi) {
                 (Type::Integer, (Some(reg), _)) => asm!("\tmov [rbp-{ptr}], {reg}\n"),
@@ -155,14 +153,8 @@ impl Frame {
 
 impl IR {
     fn emit(&self, ctx: &mut Context) -> String {
-        macro_rules! reg {
-            ($typ: ident) => {{
-                let reg = ctx.abi.$typ.register.clone();
-                (reg.accumulator.clone(), reg.data.clone())
-            }};
-        }
-        let (rax, rdx) = reg!(integer);
-        let (xmm0, xmm1) = reg!(float);
+        let (rax, rdx) = reg!(ctx, integer);
+        let (xmm0, xmm1) = reg!(ctx, float);
         macro_rules! label {
             () => {{ asm!(".L{}", inc!(ctx.idx, 1)) }};
         }
@@ -219,7 +211,7 @@ impl IR {
                     .replace("\"\", ", "");
                 let name = asm!("Str{}", label!());
                 ctx.data += &asm!("\t{name} db {val}\n");
-                match ctx.abi.relative_address {
+                match ctx.asm.abi.relative_address {
                     false => asm!("\tmov {rax}, {name}\n"),
                     true => asm!("\tlea {rax}, [rel {name}]\n"),
                 }
@@ -265,10 +257,9 @@ impl IR {
             }
             IR::Variable(name) => {
                 let Some(addr) = ctx.frame.var.get_index_of(name) else {
-                    return if ctx.abi.relative_address {
-                        asm!("\tlea {rax}, [{name}]\n")
-                    } else {
-                        asm!("\tlea {rax}, [{name}]\n")
+                    return match (ctx.asm.abi.relative_address) {
+                        false => asm!("\tlea {rax}, [{name}]\n"),
+                        true => asm!("\tlea {rax}, [{name}]\n"),
                     };
                 };
                 match (ctx.frame.var[name], (addr + 1) * 8) {
@@ -303,11 +294,8 @@ impl IR {
                 let mut mov = String::new();
                 let (mut idx, mut xmm, mut stack) = (0, 0, 0);
                 for (i, (typ, _)) in args.iter().enumerate() {
-                    macro_rules! arg {
-                        ($typ: ident) => {{ ctx.abi.$typ.args.clone() }};
-                    }
                     let (i, f) = if is_shadow { (i, i) } else { (idx, xmm) };
-                    mov += &match (typ, (arg!(integer).get(i), arg!(float).get(f))) {
+                    mov += &match (typ, (arg!(ctx, integer).get(i), arg!(ctx, float).get(f))) {
                         (Type::Integer, (Some(reg), _)) => asm!("\tpop {reg}\n"),
                         (Type::Float, (Some(i), Some(f))) => asm!("{}\tmovq {i}, {f}\n", fpop!(f)),
                         (Type::Float, (_, Some(reg))) if !is_shadow => fpop!(reg),
@@ -355,4 +343,16 @@ macro_rules! inc {
 #[macro_export]
 macro_rules! omit {
     ($x: expr, $y: expr) => {{ if $x { $y } else { String::default() } }};
+}
+
+#[macro_export]
+macro_rules! reg {
+    ($ctx: expr, $typ: ident) => {{
+        let reg = $ctx.asm.abi.$typ.register.clone();
+        (reg.accumulator.clone(), reg.data.clone())
+    }};
+}
+#[macro_export]
+macro_rules! arg {
+    ($ctx: expr, $typ: ident) => {{ $ctx.asm.abi.$typ.args.clone() }};
 }
