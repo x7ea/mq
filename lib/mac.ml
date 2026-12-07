@@ -1,7 +1,7 @@
 let msgbox(text) = (
     let CFSTR(value) = (
          let "CFStringCreateWithCString" = Str in
-         CFStringCreateWithCString(NULL, value, 134217984)
+         CFStringCreateWithCString(0, value, 134217984)
     ) in
 
     let "CFUserNotificationDisplayAlert" = Int in
