@@ -7,5 +7,5 @@ function Run-Mq {
 }
 
 foreach ($src in $args) {
-    Get-Item $src | Run-Mq
+    Get-Item -Path $src | Run-Mq
 }
