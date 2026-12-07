@@ -261,10 +261,9 @@ impl IR {
             }
             IR::Variable(name) => {
                 let Some(addr) = ctx.frame.var.get_index_of(name) else {
-                    if ctx.asm.abi.relative_address && ctx.asm.extrn.contains(name) {
-                        return asm!("\tmov {rax}, [rel r_{name}]\n");
-                    } else {
-                        return asm!("\tlea {rax}, [{name}]\n");
+                    match ctx.asm.abi.relative_address && ctx.asm.extrn.contains(name) {
+                        true => return asm!("\tmov {rax}, [rel r_{name}]\n"),
+                        false => return asm!("\tlea {rax}, [{name}]\n"),
                     };
                 };
                 match (ctx.frame.var[name], (addr + 1) * 8) {
