@@ -302,7 +302,7 @@ impl IR {
                     mov += &match (typ, (arg!(ctx, integer).get(i), arg!(ctx, float).get(f))) {
                         (Type::Integer, (Some(reg), _)) => asm!("\tpop {reg}\n"),
                         (Type::Float, (_, Some(reg))) if !is_shadow!(ctx) => fpop!(reg),
-                        (Type::Float, (Some(i), Some(f))) => asm!("{}\tmovq {i}, {f}\n", fpop!(f)),
+                        (Type::Float, (Some(i), Some(f))) => fpop!(f) + &asm!("\tmovq {i}, {f}\n"),
                         _ => (stack += 1, String::default()).1,
                     };
                     match typ {
