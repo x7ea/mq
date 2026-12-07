@@ -8,5 +8,6 @@ let msgbox(text) = (
     let Str = text in let res = { status: 0 } in
     CFUserNotificationDisplayAlert(0, 0, 0, 0, 0,
         CFSTR("Mq"), CFSTR(text), CFSTR("OK"), CFSTR("Cancel"), 0, res
-    )
+    ) in
+    res.status == 1
 ) in
