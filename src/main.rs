@@ -92,6 +92,7 @@ pub enum ParseError {
     NotClosed(String),
     Expected(String),
     Operator(String),
+    Invalid(String),
 }
 
 /// Mq Compiler
