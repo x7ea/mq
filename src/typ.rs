@@ -78,8 +78,8 @@ impl Expr {
             },
             Expr::Bind(name, value, expr) => match (*name.clone(), *value) {
                 (Expr::Type(bind), value) => {
-                    let (typ, _) = value.infer(ctx)?;
-                    if bind != typ {
+                    let (typ, _) = solve!(value.infer(ctx));
+                    if bind.solve(ctx)? != typ {
                         return Err(CompileError::Type(bind, typ.clone()));
                     }
                     expr.infer(ctx)
