@@ -42,6 +42,8 @@ impl Expr {
             Ok(Expr::String(src.to_string()))
         } else if let Ok((obj, key)) = rsplit!(&src, ".") {
             Ok(Expr::Member(parse!(obj), key))
+        } else if let Some(typ) = Type::parse(&src) {
+            Ok(Expr::Type(typ))
         } else {
             Ok(Expr::Variable(src.clone()))
         }
