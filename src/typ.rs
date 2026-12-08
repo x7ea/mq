@@ -195,8 +195,10 @@ impl Expr {
                     ));
                     IR::Write(typ.to_basic(), addr, ptr!(val.clone()))
                 });
-                let name = ctx.local.class.get(&name.unwrap_or_default());
-                let typ = Type::Dict(*name.unwrap_or(&ctx.local.table.len()));
+                let typ = {
+                    let name = ctx.local.class.get(&name.unwrap_or_default());
+                    Type::Dict(*name.unwrap_or(&ctx.local.table.len()))
+                };
                 (ctx.local.table.push(map), ctx.local.var.push(typ.clone()));
                 Ok((typ, IR::Block([init, set, vec![id]].concat())))
             }
