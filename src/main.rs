@@ -62,7 +62,6 @@ type Lambda = (Vec<String>, Expr);
 pub struct LexicalScope {
     lib: IndexMap<String, Type>,
     scope: IndexMap<String, (Type, usize)>,
-    class: IndexMap<String, usize>,
     table: Vec<IndexMap<String, Type>>,
     var: Vec<Type>,
 }
