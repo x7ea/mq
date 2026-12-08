@@ -13,6 +13,7 @@ use std::{
     fs::{File, read_to_string},
     io::Write,
     path::PathBuf,
+    thread::Builder,
 };
 
 #[derive(Clone, Debug)]
@@ -105,7 +106,6 @@ struct Mq {
 }
 
 fn main() {
-    let args = Mq::parse();
     macro_rules! ok {
         ($val: expr) => {
             match $val {
@@ -114,11 +114,27 @@ fn main() {
             }
         };
     }
-    let expr = ok!(Expr::parse(&ok!(read_to_string(&args.src))));
-    let asm = ok!(expr.compile(ok!(toml::from_str(&ok!(read_to_string(args.abi))))));
-    {
-        let mut path = PathBuf::from(&args.src);
-        path.set_extension("asm");
-        ok!(ok!(File::create(path)).write_all(asm.as_bytes()));
-    }
+    let compile = || {
+        let args = Mq::parse();
+
+        let src = ok!(read_to_string(&args.src));
+        let expr = ok!(Expr::parse(&src));
+
+        let config = ok!(read_to_string(args.abi));
+        let config = ok!(toml::from_str(&config));
+        let asm = ok!(expr.compile(config));
+        {
+            let mut path = PathBuf::from(&args.src);
+            path.set_extension("asm");
+
+            let mut file = ok!(File::create(path));
+            ok!(file.write_all(asm.as_bytes()));
+        }
+    };
+    let extend = 16 * 1024 * 1024;
+    let proc = Builder::new()
+        .name("mq_compile".into())
+        .stack_size(extend)
+        .spawn(compile);
+    proc.unwrap().join().unwrap()
 }
