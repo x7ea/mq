@@ -45,7 +45,8 @@ impl Expr {
         } else if let Some(typ) = Type::parse(&src) {
             Ok(Expr::Type(typ))
         } else {
-            Ok(Expr::Variable(src.clone()))
+            let name = src.strip_prefix("r#").unwrap_or(&src).to_string();
+            Ok(Expr::Variable(name))
         }
     }
 }
