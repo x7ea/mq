@@ -245,6 +245,16 @@ impl Type {
         }
     }
 
+    fn desolve(&self, ctx: &mut Context) -> Result<Type, CompileError> {
+        match self {
+            Type::Dict(id) => match ctx.local.class.iter().find(|(_, v)| *v == id) {
+                Some((name, _)) => Ok(Type::Class(name.clone())),
+                None => Err(CompileError::Undefined(id.to_string())),
+            },
+            _ => Ok(self.clone()),
+        }
+    }
+
     fn to_basic(&self) -> BasicType {
         match self {
             Type::Float => BasicType::Float,
