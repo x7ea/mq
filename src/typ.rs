@@ -170,7 +170,7 @@ impl Expr {
                 let unify = define.iter().find_map(|x| compile(x.clone()).ok());
                 unify.ok_or_else(|| compile(define[0].clone()).unwrap_err())
             }
-            Expr::Dict(_name, val) => {
+            Expr::Dict(name, val) => {
                 let dict: Vec<(String, (Type, IR))> = remap!(val, |(k, v)| Ok((k, v.infer(ctx)?)));
                 let map: IndexMap<String, Type> = count!(dict, |x| (x.1.0, x.1.1.0));
                 let id = ctx.local.var.len().to_string();
@@ -187,8 +187,12 @@ impl Expr {
                     ));
                     IR::Write(typ.to_basic(), addr, ptr!(val.clone()))
                 });
-                let typ = Type::Dict(ctx.local.table.len());
-                (ctx.local.table.push(map), ctx.local.var.push(typ.clone()));
+                let typ = {
+                    let name = name.unwrap_or(ctx.local.table.len().to_string());
+                    ctx.local.table.insert(name, map);
+                    Type::Class(name)
+                };
+                ctx.local.var.push(typ.clone());
                 Ok((typ, IR::Block([init, set, vec![temp]].concat())))
             }
             Expr::Member(value, key) => {
@@ -203,7 +207,6 @@ impl Expr {
 impl Display for Type {
     fn fmt(&self, f: &mut Formatter<'_>) -> DisplayResult {
         match self {
-            Type::Dict(id) => write!(f, "Dict{id}"),
             Type::Extern(typ) => write!(f, "Extern{typ}"),
             Type::Lambda(name) => write!(f, "Lambda{}", name.to_uppercase()),
             Type::Class(name) => write!(f, "{name}"),
@@ -230,16 +233,6 @@ impl PartialEq for Type {
 }
 
 impl Type {
-    fn solve(&self, ctx: &mut Context) -> Result<Type, CompileError> {
-        match self {
-            Type::Class(name) => match ctx.local.class.get(name) {
-                Some(id) => Ok(Type::Dict(*id)),
-                None => Err(CompileError::Undefined(name.clone())),
-            },
-            _ => Ok(self.clone()),
-        }
-    }
-
     fn to_basic(&self) -> BasicType {
         match self {
             Type::Float => BasicType::Float,
