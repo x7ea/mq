@@ -1,4 +1,4 @@
-use crate::{emit::Assembly, *};
+use crate::{CompileError::Duplicate, emit::Assembly, *};
 
 impl Expr {
     pub fn compile(&self, abi: ABIConfig) -> Result<String, CompileError> {
@@ -173,6 +173,12 @@ impl Expr {
             Expr::Dict(name, val) => {
                 let dict: Vec<(String, (Type, IR))> = remap!(val, |(k, v)| Ok((k, v.infer(ctx)?)));
                 let map: IndexMap<String, Type> = count!(dict, |x| (x.1.0, x.1.1.0));
+                if let Some(name) = name.clone()
+                    && let Some(layout) = ctx.local.table.get(&name)
+                    && *layout != map
+                {
+                    return Err(Duplicate(name));
+                }
                 let temp = ctx.local.var.len().to_string();
                 let size = vec![
                     (BasicType::Integer, IR::Integer(dict.len() as i64)),
