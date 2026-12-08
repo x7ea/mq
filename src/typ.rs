@@ -178,7 +178,7 @@ impl Expr {
                 let unify = define.iter().find_map(|x| compile(x.clone()).ok());
                 unify.ok_or_else(|| compile(define[0].clone()).unwrap_err())
             }
-            Expr::Dict(val) => {
+            Expr::Dict(name, val) => {
                 let dict: Vec<(String, (Type, IR))> = remap!(val, |(k, v)| Ok((k, v.infer(ctx)?)));
                 let layout: IndexMap<String, Type> = count!(dict, |x| (x.1.0, x.1.1.0));
 
