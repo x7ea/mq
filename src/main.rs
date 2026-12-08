@@ -12,7 +12,7 @@ use std::{
     fmt::{Display, Formatter, Result as DisplayResult},
     fs::{File, read_to_string},
     io::Write,
-    path::PathBuf,
+    path::Path,
     thread::Builder,
 };
 
@@ -118,12 +118,8 @@ fn main() {
         let args = Mq::parse();
         let expr = ok!(Expr::parse(&ok!(read_to_string(&args.src))));
         let asm = ok!(expr.compile(ok!(toml::from_str(&ok!(read_to_string(args.abi))))));
-        {
-            let mut path = PathBuf::from(&args.src);
-            path.set_extension("asm");
-
-            ok!(ok!(File::create(path)).write_all(asm.as_bytes()));
-        }
+        let file = Path::new(&args.src).with_extension("asm");
+        ok!(ok!(File::create(file)).write_all(asm.as_bytes()));
     };
     let extend = 16 * 1024 * 1024;
     let proc = Builder::new()
