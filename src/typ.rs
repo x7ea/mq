@@ -164,12 +164,7 @@ impl Expr {
                             let into = |x: (usize, Type)| (x.0.to_string(), x.1.to_basic());
                             (body.infer(ctx)?.clone(), count!(ctx.local.var, into))
                         })?;
-                        let func = Frame {
-                            name: name.clone(),
-                            argc: args.len(),
-                            body: func_ir,
-                            var: scope,
-                        };
+                        let func = Frame::new(name.clone(), args.len(), scope, func_ir);
                         ctx.frame.insert(name.clone(), func);
                         ctx.used.insert(name, typ.clone());
                         (typ, ir)
