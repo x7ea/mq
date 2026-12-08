@@ -43,7 +43,9 @@ impl Expr {
         {
             Ok(Expr::Apply(parse!(&tok[0]), vec![*parse!(&tok[1])]))
         } else if let Some(src) = surround!("{", src, "}") {
-            Ok(Expr::Dict(args!(src)))
+            Ok(Expr::Dict(None, args!(src)))
+        } else if let Ok((name, src)) = surround!(&src, "{", "}") {
+            Ok(Expr::Dict(Some(name.trim().to_owned()), args!(&src)))
         } else if let Some(src) = surround!("(", src, ")") {
             Expr::parse(src)
         } else if let Ok((func, args)) = surround!(&src, "(", ")") {
