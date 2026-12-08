@@ -27,7 +27,7 @@ impl Expr {
         }
         macro_rules! dict {
             ($value: expr, $key: expr) => {{
-                let (Type::Class(typ), value_ir) = $value.infer(ctx)? else {
+                let (Type::Dict(typ), value_ir) = $value.infer(ctx)? else {
                     return Err(CompileError::Invalid(*$value.clone()));
                 };
                 let layout = ctx.local.table[typ].clone();
@@ -189,7 +189,7 @@ impl Expr {
                     ));
                     IR::Write(typ.to_basic(), addr, ptr!(val.clone()))
                 });
-                let typ = Type::Class(ctx.local.table.len());
+                let typ = Type::Dict(ctx.local.table.len());
                 (ctx.local.table.push(map), ctx.local.var.push(typ.clone()));
                 Ok((typ, IR::Block([init, set, vec![name]].concat())))
             }
@@ -207,7 +207,7 @@ use std::fmt::{Display, Formatter, Result as DisplayResult};
 impl Display for Type {
     fn fmt(&self, f: &mut Formatter<'_>) -> DisplayResult {
         match self {
-            Type::Class(id) => write!(f, "Class{id}"),
+            Type::Dict(id) => write!(f, "Dict{id}"),
             Type::Extern(typ) => write!(f, "Extern{typ}"),
             Type::Lambda(name) => write!(f, "Lambda{}", name.to_uppercase()),
             typ => write!(f, "{typ:?}"),
@@ -223,7 +223,7 @@ impl PartialEq for Type {
             | (Type::String, Type::String)
             | (Type::Float, Type::Float) => true,
             (Type::Extern(n), Type::Extern(m)) => n == m,
-            (Type::Class(n), Type::Class(m)) => n == m,
+            (Type::Dict(n), Type::Dict(m)) => n == m,
             (Type::Lambda(_), Type::Lambda(_)) => true,
             (Type::Any, _) | (_, Type::Any) => true,
             _ => false,
