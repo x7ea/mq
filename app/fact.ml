@@ -4,5 +4,5 @@ let fact(n) = (
         else 1
 ) in
 
-let n = (toInt input()) in
+let n = toInt(input()) in
 print fact(n)
