@@ -1,18 +1,18 @@
 use crate::*;
 
-#[derive(Clone, Debug, Default)]
+#[derive(new, Clone, Debug, Default)]
 pub struct Assembly {
-    pub extrn: Vec<String>,
-    pub define: Vec<Frame>,
-    pub abi: ABIConfig,
+    extrn: Vec<String>,
+    define: Vec<Frame>,
+    abi: ABIConfig,
 }
 
-#[derive(Clone, Debug, Default)]
+#[derive(new, Clone, Debug, Default)]
 pub struct Frame {
-    pub name: String,
-    pub argc: usize,
-    pub var: Scope,
-    pub body: IR,
+    name: String,
+    argc: usize,
+    var: Scope,
+    body: IR,
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]
