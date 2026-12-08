@@ -1,7 +1,7 @@
 let msgbox(content) = (
     let "gtk_init" = None in
     let "gtk_dialog_run" = Int in
-    let "gtk_message_dialog_new" = None in
+    let "gtk_message_dialog_new" = Dialog in
     let "gtk_widget_destroy" = None in
 
     let Str = content in
