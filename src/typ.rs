@@ -99,8 +99,8 @@ impl Expr {
                 }),
                 (Expr::Member(value, key), update) => {
                     let (typ, addr) = dict!(value, key);
-                    let (update, up_ir) = update.infer(ctx)?;
-                    let Some(typ) = typ.unify(&update) else {
+                    let (update, up_ir) = solve!(update.infer(ctx));
+                    let Some(typ) = typ.solve(ctx)?.unify(&update) else {
                         return Err(CompileError::Type(typ, update));
                     };
                     let (ret, expr_ir) = expr.infer(ctx)?;
