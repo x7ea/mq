@@ -1,14 +1,14 @@
 use crate::{emit::Assembly, *};
 
 impl Expr {
-    pub fn compile(&self, abi: &ABIConfig) -> Result<String, CompileError> {
+    pub fn compile(&self, abi: ABIConfig) -> Result<String, CompileError> {
         let ctx = &mut Context::default();
         let main = ptr!(Expr::Apply(
             ptr!(Expr::Variable(String::from("main"))),
             Vec::default()
         ));
         Expr::Bind(main.clone(), ptr!(self.clone()), main).infer(ctx)?;
-        let asm = Assembly::new(ctx.extrn.clone(), map!(ctx.frame, |x| x.1), abi.clone());
+        let asm = Assembly::new(ctx.extrn.clone(), map!(ctx.frame, |x| x.1), abi);
         Ok(asm.emit())
     }
 
