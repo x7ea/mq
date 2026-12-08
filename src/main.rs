@@ -63,8 +63,7 @@ pub struct LexicalScope {
     var: Vec<Type>,
     lib: IndexMap<String, Type>,
     scope: IndexMap<String, (Type, usize)>,
-    class: IndexMap<String, Type>,
-    table: Vec<IndexMap<String, Type>>,
+    table: IndexMap<String, IndexMap<String, Type>>,
 }
 
 #[derive(Clone, Debug, Eq)]
@@ -74,7 +73,6 @@ pub enum Type {
     String,
     Bool,
     Class(String),
-    Dict(usize),
     Extern(Box<Type>),
     Lambda(String),
     None,
