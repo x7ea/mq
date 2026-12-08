@@ -189,7 +189,7 @@ impl Expr {
                 });
                 let typ = {
                     let name = name.unwrap_or(ctx.local.table.len().to_string());
-                    ctx.local.table.insert(name, map);
+                    ctx.local.table.insert(name.clone(), map);
                     Type::Class(name)
                 };
                 ctx.local.var.push(typ.clone());
