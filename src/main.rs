@@ -44,12 +44,12 @@ pub enum Expr {
 
 #[derive(Clone, Debug, Default)]
 pub struct Context {
-    touch: IndexSet<String>,
     local: LexicalScope,
+    touch: IndexSet<String>,
     frame: IndexMap<String, Frame>,
     define: IndexMap<Proto, Vec<Lambda>>,
-    extrn: IndexSet<String>,
     used: IndexMap<String, Type>,
+    extrn: IndexSet<String>,
 }
 
 type Proto = (String, usize);
