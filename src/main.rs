@@ -5,6 +5,7 @@ pub mod typ;
 use emit::{ABIConfig, Frame, IR, Type as BasicType};
 
 use clap::Parser;
+use derive_new::new;
 use indexmap::{IndexMap, IndexSet};
 use serde::Deserialize;
 use std::{
