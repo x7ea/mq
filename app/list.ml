@@ -1,7 +1,7 @@
 let proto = List { car: "AA", cdr: List } in
 let car(x) = (let List = x in x.car) in
-let cdr(x) = (let List = x in x.cdr) in
+let cdr(x) = x.cdr in
 
 let _ = print(proto |> car) in
 let proto.cdr = List { car: 200, cdr: List } in
-print(proto.cdr |> car)
+print(proto |> cdr |> car)
