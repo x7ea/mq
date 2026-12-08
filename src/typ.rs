@@ -25,12 +25,9 @@ impl Expr {
                 }
             }};
         }
-        macro_rules! solve {
-            ($value:expr) => {{ $value.and_then(|(typ, ir)| Ok((typ.solve(ctx)?, ir)))? }};
-        }
         macro_rules! dict {
             ($value: expr, $key: expr) => {{
-                let (Type::Dict(typ), value_ir) = solve!($value.infer(ctx)) else {
+                let (Type::Dict(typ), value_ir) = $value.infer(ctx)? else {
                     return Err(CompileError::Invalid(*$value.clone()));
                 };
                 let layout = ctx.local.table[typ].clone();
@@ -65,7 +62,7 @@ impl Expr {
                 let (Type::Bool, cond) = cond.infer(ctx)? else {
                     return Err(CompileError::Invalid(*cond.clone()));
                 };
-                let ((n, then), (m, els)) = (solve!(then.infer(ctx)), solve!(els.infer(ctx)));
+                let ((n, then), (m, els)) = (then.infer(ctx)?, els.infer(ctx)?);
                 let Some(typ) = n.unify(&m) else {
                     return Err(CompileError::Type(n, m));
                 };
@@ -80,7 +77,7 @@ impl Expr {
             Expr::Bind(name, value, expr) => match (*name.clone(), *value) {
                 (Expr::Type(bind), value) => {
                     let (typ, _) = value.infer(ctx)?;
-                    if bind.desolve(ctx) != typ.desolve(ctx) {
+                    if bind != typ {
                         return Err(CompileError::Type(bind, typ.clone()));
                     }
                     expr.infer(ctx)
@@ -100,8 +97,8 @@ impl Expr {
                 }),
                 (Expr::Member(value, key), update) => {
                     let (typ, addr) = dict!(value, key);
-                    let (update, up_ir) = solve!(update.infer(ctx));
-                    let Some(typ) = typ.solve(ctx)?.unify(&update) else {
+                    let (update, up_ir) = update.infer(ctx)?;
+                    let Some(typ) = typ.unify(&update) else {
                         return Err(CompileError::Type(typ, update));
                     };
                     let (ret, expr_ir) = expr.infer(ctx)?;
@@ -173,18 +170,9 @@ impl Expr {
                 let unify = define.iter().find_map(|x| compile(x.clone()).ok());
                 unify.ok_or_else(|| compile(define[0].clone()).unwrap_err())
             }
-            Expr::Dict(name, val) => {
+            Expr::Dict(_name, val) => {
                 let dict: Vec<(String, (Type, IR))> = remap!(val, |(k, v)| Ok((k, v.infer(ctx)?)));
                 let map: IndexMap<String, Type> = count!(dict, |x| (x.1.0, x.1.1.0));
-                if let Some(name) = &name {
-                    if let Some(layout) = ctx.local.class.get(name)
-                        && ctx.local.table.get(*layout) != Some(&map)
-                    {
-                        return Err(CompileError::Duplicate(name.clone()));
-                    } else {
-                        ctx.local.class.insert(name.clone(), ctx.local.table.len());
-                    }
-                }
                 let id = ctx.local.var.len().to_string();
                 let size = vec![
                     (BasicType::Integer, IR::Integer(dict.len() as i64)),
@@ -199,10 +187,7 @@ impl Expr {
                     ));
                     IR::Write(typ.to_basic(), addr, ptr!(val.clone()))
                 });
-                let typ = {
-                    let name = ctx.local.class.get(&name.unwrap_or_default());
-                    Type::Dict(*name.unwrap_or(&ctx.local.table.len()))
-                };
+                let typ = Type::Dict(ctx.local.table.len());
                 (ctx.local.table.push(map), ctx.local.var.push(typ.clone()));
                 Ok((typ, IR::Block([init, set, vec![temp]].concat())))
             }
@@ -245,26 +230,6 @@ impl PartialEq for Type {
 }
 
 impl Type {
-    fn solve(&self, ctx: &mut Context) -> Result<Type, CompileError> {
-        match self {
-            Type::Class(name) => match ctx.local.class.get(name) {
-                Some(id) => Ok(Type::Dict(*id)),
-                None => Err(CompileError::Undefined(name.clone())),
-            },
-            _ => Ok(self.clone()),
-        }
-    }
-
-    fn desolve(&self, ctx: &mut Context) -> Type {
-        match self {
-            Type::Dict(id) => match ctx.local.class.iter().find(|(_, v)| *v == id) {
-                Some((name, _)) => Type::Class(name.clone()),
-                None => self.clone(),
-            },
-            typ => typ.clone(),
-        }
-    }
-
     fn to_basic(&self) -> BasicType {
         match self {
             Type::Float => BasicType::Float,
