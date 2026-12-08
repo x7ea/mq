@@ -185,7 +185,6 @@ impl Expr {
                     ctx.local.class.insert(name, ctx.local.table.len());
                 }
                 let id = ctx.local.mangle.len().to_string();
-                let typ = Type::Class(ctx.local.table.len());
                 let int_arg = |x| (BasicType::Integer, IR::Integer(x));
                 let call = ptr!(IR::Call(
                     ptr!(IR::Variable(String::from("calloc"))),
@@ -199,9 +198,12 @@ impl Expr {
                     ));
                     IR::Write(typ.to_basic(), addr, ptr!(val.clone()))
                 });
-                let dict = (typ.clone(), IR::Block([init, set, vec![name]].concat()));
-                (ctx.local.table.push(layout), ctx.local.mangle.push(typ));
-                Ok(dict)
+                let typ = Type::Class(ctx.local.table.len());
+                (
+                    ctx.local.table.push(layout),
+                    ctx.local.mangle.push(typ.clone()),
+                );
+                Ok((typ, IR::Block([init, set, vec![name]].concat())))
             }
             Expr::Member(value, key) => {
                 let (typ, addr) = dict!(value, key);
