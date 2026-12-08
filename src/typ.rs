@@ -173,13 +173,13 @@ impl Expr {
             Expr::Dict(name, val) => {
                 let dict: Vec<(String, (Type, IR))> = remap!(val, |(k, v)| Ok((k, v.infer(ctx)?)));
                 let map: IndexMap<String, Type> = count!(dict, |x| (x.1.0, x.1.1.0));
-                let id = ctx.local.var.len().to_string();
+                let temp = ctx.local.var.len().to_string();
                 let size = vec![
                     (BasicType::Integer, IR::Integer(dict.len() as i64)),
                     (BasicType::Integer, IR::Integer(8)),
                 ];
                 let call = ptr!(IR::Call(ptr!(IR::Variable(String::from("calloc"))), size));
-                let (init, temp) = (vec![IR::Local(id.to_owned(), call)], IR::Variable(id));
+                let (init, temp) = (vec![IR::Local(temp.to_owned(), call)], IR::Variable(temp));
                 let set: Vec<IR> = count!(dict, |(offset, (_, (typ, val)))| {
                     let addr = ptr!(IR::Add(
                         BasicType::Integer,
