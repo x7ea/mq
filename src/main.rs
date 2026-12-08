@@ -67,7 +67,7 @@ pub struct LexicalScope {
     var: Vec<Type>,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Eq)]
 pub enum Type {
     Integer,
     Float,
