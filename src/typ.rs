@@ -65,7 +65,7 @@ impl Expr {
                 let (Type::Bool, cond) = cond.infer(ctx)? else {
                     return Err(CompileError::Invalid(*cond.clone()));
                 };
-                let ((n, then), (m, els)) = (then.infer(ctx)?, els.infer(ctx)?);
+                let ((n, then), (m, els)) = (solve!(then.infer(ctx)), solve!(els.infer(ctx)));
                 let Some(typ) = n.unify(&m) else {
                     return Err(CompileError::Type(n, m));
                 };
