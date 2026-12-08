@@ -5,7 +5,7 @@ impl Expr {
         let ctx = &mut Context::default();
         let main = ptr!(Expr::Apply(
             ptr!(Expr::Variable(String::from("main"))),
-            vec![],
+            Vec::default()
         ));
         Expr::Bind(main.clone(), ptr!(self.clone()), main).infer(ctx)?;
         let asm = Assembly::new(ctx.extrn.clone(), map!(ctx.frame, |(_, x)| x), abi.clone());
