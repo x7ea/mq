@@ -2,7 +2,7 @@ use crate::*;
 
 #[derive(new, Clone, Debug, Default)]
 pub struct Assembly {
-    extrn: Vec<String>,
+    extrn: IndexSet<String>,
     define: Vec<Frame>,
     abi: ABIConfig,
 }
