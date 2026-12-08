@@ -206,8 +206,6 @@ impl Expr {
     }
 }
 
-use std::fmt::{Display, Formatter, Result as DisplayResult};
-
 impl Display for Type {
     fn fmt(&self, f: &mut Formatter<'_>) -> DisplayResult {
         match self {
