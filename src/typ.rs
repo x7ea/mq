@@ -25,9 +25,12 @@ impl Expr {
                 }
             }};
         }
+        macro_rules! solve {
+            ($value:expr) => {{ $value.and_then(|(typ, ir)| Ok((typ.solve(ctx)?, ir)))? }};
+        }
         macro_rules! dict {
             ($value: expr, $key: expr) => {{
-                let (Type::Dict(typ), value_ir) = $value.infer(ctx)? else {
+                let (Type::Dict(typ), value_ir) = solve!($value.infer(ctx)) else {
                     return Err(CompileError::Invalid(*$value.clone()));
                 };
                 let layout = ctx.local.table[typ].clone();
