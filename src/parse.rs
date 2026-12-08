@@ -56,7 +56,7 @@ impl Type {
             "Float" => Some(Type::Float),
             "Str" => Some(Type::String),
             "None" => Some(Type::None),
-            name if is_class(name) => Some(Type::Class(name.to_owned()))
+            name if is_class(name) => Some(Type::Class(name.to_owned())),
             _ => None,
         }
     }
