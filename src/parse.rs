@@ -33,9 +33,9 @@ impl Expr {
                 "==" => Eql, "!=" => Neq, ">" => Grt, "<" => Les, ">=" => Geq, "<=" => Leq,
                 "|>" => Pipeline,)
         } else if let Some(src) = surround!("{", src, "}") {
-            Ok(Expr::Dict(None, args!(src)))
+            Ok(Expr::Dict(None, key_value!(src)))
         } else if let Ok((name, src)) = surround!(&src, "{", "}") {
-            Ok(Expr::Dict(Some(name.trim().to_owned()), args!(&src)))
+            Ok(Expr::Dict(Some(name.trim().to_owned()), key_value!(&src)))
         } else if let Some(src) = surround!("(", src, ")") {
             Expr::parse(src)
         } else if let Ok((func, args)) = surround!(&src, "(", ")") {
@@ -159,7 +159,7 @@ macro_rules! surround {
 }
 
 #[macro_export]
-macro_rules! args {
+macro_rules! key_value {
     ($args: expr) => {{
         let mut map = IndexMap::new();
         for arg in lexer($args, ",")? {
