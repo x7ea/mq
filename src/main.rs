@@ -71,7 +71,7 @@ pub enum Type {
     Float,
     String,
     Bool,
-    Class(usize),
+    Dict(usize),
     Extern(Box<Type>),
     Lambda(String),
     None,
