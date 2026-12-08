@@ -10,7 +10,7 @@ impl Expr {
         Expr::Bind(main.clone(), ptr!(self.clone()), main).infer(ctx)?;
         let asm = Assembly::new(
             ctx.extrn.clone().into_iter().collect(),
-            ctx.frame.values().cloned().collect(),
+            map!(ctx.frame, |(_, x)| x),
             abi.clone(),
         );
         Ok(asm.emit())
