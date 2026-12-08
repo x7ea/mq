@@ -116,19 +116,13 @@ fn main() {
     }
     let compile = || {
         let args = Mq::parse();
-
-        let src = ok!(read_to_string(&args.src));
-        let expr = ok!(Expr::parse(&src));
-
-        let config = ok!(read_to_string(args.abi));
-        let config = ok!(toml::from_str(&config));
-        let asm = ok!(expr.compile(config));
+        let expr = ok!(Expr::parse(&ok!(read_to_string(&args.src))));
+        let asm = ok!(expr.compile(ok!(toml::from_str(&ok!(read_to_string(args.abi))))));
         {
             let mut path = PathBuf::from(&args.src);
             path.set_extension("asm");
 
-            let mut file = ok!(File::create(path));
-            ok!(file.write_all(asm.as_bytes()));
+            ok!(ok!(File::create(path)).write_all(asm.as_bytes()));
         }
     };
     let extend = 16 * 1024 * 1024;
