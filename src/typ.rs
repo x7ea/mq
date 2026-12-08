@@ -214,7 +214,7 @@ impl Display for Type {
             Type::Dict(id) => write!(f, "Dict{id}"),
             Type::Extern(typ) => write!(f, "Extern{typ}"),
             Type::Lambda(name) => write!(f, "Lambda{}", name.to_uppercase()),
-            Type::Class(name) => write!(f, "Class{}", name.to_uppercase()),
+            Type::Class(name) => write!(f, "{name}"),
             typ => write!(f, "{typ:?}"),
         }
     }
