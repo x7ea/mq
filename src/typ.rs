@@ -112,7 +112,7 @@ impl Expr {
                     let Expr::Variable(name) = *name else {
                         return Err(CompileError::Invalid(*name.clone()));
                     };
-                    let is_var = |arg: &Expr| match arg {
+                    let is_var = |arg: Expr| match arg {
                         Expr::Variable(arg) => Ok(arg.to_owned()),
                         _ => return Err(CompileError::Invalid(arg.clone())),
                     };
@@ -180,7 +180,7 @@ impl Expr {
             }
             Expr::Dict(value) => {
                 let dict: Vec<(String, (Type, IR))> =
-                    remap!(value, |(k, v)| Ok((k.to_owned(), v.infer(ctx)?)));
+                    remap!(value, |(k, v)| Ok((k, v.infer(ctx)?)));
                 let layout: IndexMap<String, Type> =
                     count!(dict, |(_, (key, (typ, _)))| (key, typ));
                 let id = ctx.local.mangle.len().to_string();
@@ -280,7 +280,7 @@ macro_rules! map {
 }
 #[macro_export]
 macro_rules! remap {
-    ($x: expr, $f: expr) => {{ $x.iter().map($f).collect::<Result<Vec<_>, _>>()? }};
+    ($x: expr, $f: expr) => {{ $x.clone().into_iter().map($f).collect::<Result<_, _>>()? }};
 }
 #[macro_export]
 macro_rules! filter {
