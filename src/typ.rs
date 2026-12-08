@@ -27,10 +27,10 @@ impl Expr {
         }
         macro_rules! dict {
             ($value: expr, $key: expr) => {{
-                let (Type::Dict(typ), value_ir) = $value.infer(ctx)? else {
+                let (Type::Class(typ), value_ir) = $value.infer(ctx)? else {
                     return Err(CompileError::Invalid(*$value.clone()));
                 };
-                let layout = ctx.local.table[typ].clone();
+                let layout = ctx.local.table[&typ].clone();
                 match layout.get_index_of(&$key) {
                     Some(offset) => {
                         let typ = layout[&$key].clone();
@@ -223,7 +223,6 @@ impl PartialEq for Type {
             | (Type::String, Type::String)
             | (Type::Float, Type::Float) => true,
             (Type::Class(n), Type::Class(m)) => n == m,
-            (Type::Dict(n), Type::Dict(m)) => n == m,
             (Type::Extern(n), Type::Extern(m)) => n == m,
             (Type::Lambda(_), Type::Lambda(_)) => true,
             (Type::Any, _) | (_, Type::Any) => true,
