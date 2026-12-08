@@ -91,8 +91,8 @@ impl Expr {
                         let (ret, expr_ir) = expr.infer(ctx)?;
                         return Ok((ret, IR::Block(vec![value_ir, expr_ir])));
                     }
-                    let id = ctx.local.mangle.len();
-                    ctx.local.mangle.push(typ.clone());
+                    let id = ctx.local.var.len();
+                    ctx.local.var.push(typ.clone());
                     ctx.local.scope.insert(name.clone(), (typ, id));
                     let (ret, expr_ir) = expr.infer(ctx)?;
                     let bind_ir = IR::Local(id.to_string(), ptr!(value_ir));
@@ -156,13 +156,13 @@ impl Expr {
                         }
                         ctx.touch.insert(name.clone());
                         let ((typ, func_ir), scope) = transaction!(ctx.local, {
-                            (ctx.local.scope.clear(), ctx.local.mangle.clear());
+                            (ctx.local.scope.clear(), ctx.local.var.clear());
                             for (id, (param, (typ, _))) in params.iter().zip(&args).enumerate() {
                                 ctx.local.scope.insert(param.clone(), (typ.clone(), id));
-                                ctx.local.mangle.push(typ.clone());
+                                ctx.local.var.push(typ.clone());
                             }
                             let into = |x: (usize, Type)| (x.0.to_string(), x.1.to_basic());
-                            (body.infer(ctx)?.clone(), count!(ctx.local.mangle, into))
+                            (body.infer(ctx)?.clone(), count!(ctx.local.var, into))
                         })?;
                         let func = Frame {
                             name: name.clone(),
@@ -184,7 +184,7 @@ impl Expr {
                 if let Some(name) = name {
                     ctx.local.class.insert(name, ctx.local.table.len());
                 }
-                let id = ctx.local.mangle.len().to_string();
+                let id = ctx.local.var.len().to_string();
                 let int_arg = |x| (BasicType::Integer, IR::Integer(x));
                 let call = ptr!(IR::Call(
                     ptr!(IR::Variable(String::from("calloc"))),
@@ -201,7 +201,7 @@ impl Expr {
                 let typ = Type::Class(ctx.local.table.len());
                 (
                     ctx.local.table.push(layout),
-                    ctx.local.mangle.push(typ.clone()),
+                    ctx.local.var.push(typ.clone()),
                 );
                 Ok((typ, IR::Block([init, set, vec![name]].concat())))
             }
