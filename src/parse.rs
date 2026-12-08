@@ -135,12 +135,10 @@ fn lexer(src: &str, del: &str) -> Result<Vec<String>, ParseError> {
 macro_rules! parse {
     ($src: expr) => {{ (Box::new(Expr::parse(&$src)?)) }};
 }
-
 #[macro_export]
 macro_rules! prefix {
     ($x: literal, $src: expr) => {{ $src.strip_prefix(&asm!("{} ", $x)) }};
 }
-
 #[macro_export]
 macro_rules! serial {
     ($arr: expr, $lambda: expr) => {{
@@ -157,7 +155,6 @@ macro_rules! surround {
     ($ls: literal, $rs: literal, $x: expr) => {{ $x.trim().strip_suffix($rs).and_then(|x| x.split_once($ls)) }};
     ($src: expr, $ls: literal, $rs: literal) => {{ rsplit!($src, &$ls).and_then(|(f, args)| Ok((f, args[1..args.len() - 1].to_string()))) }};
 }
-
 #[macro_export]
 macro_rules! key_value {
     ($args: expr) => {{
