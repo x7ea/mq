@@ -22,7 +22,7 @@ pub enum Expr {
     String(String),
     Type(Type),
     // Collection
-    Dict(IndexMap<String, Expr>),
+    Dict(Option<String>, IndexMap<String, Expr>),
     Member(Box<Expr>, String),
     // Reference
     Variable(String),
