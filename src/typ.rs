@@ -176,7 +176,9 @@ impl Expr {
             Expr::Dict(name, val) => {
                 let dict: Vec<(String, (Type, IR))> = remap!(val, |(k, v)| Ok((k, v.infer(ctx)?)));
                 let map: IndexMap<String, Type> = count!(dict, |x| (x.1.0, x.1.1.0));
-                if let Some(name) = &name {
+                if let Some(name) = &name
+                    && !ctx.local.class.contains_key(name)
+                {
                     ctx.local.class.insert(name.clone(), ctx.local.table.len());
                 }
                 let id = ctx.local.var.len().to_string();
