@@ -3,7 +3,7 @@ run() {
     cargo run --quiet ./main.ml --abi ./config/abi/macOS.toml
     nasm -w-implicit-abs-deprecated -f macho64 --prefix _ -g -o main.o main.asm
     gcc main.o  -O3 -pthread -o main -Wl,-w -framework CoreFoundation
-    codesign -s - -i "org.mq-compiler.main" -f ./main
+    codesign -s - -i "main.mq-compiler.org" -f ./main
     ./main
 }
 
