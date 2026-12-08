@@ -61,7 +61,7 @@ pub struct LexicalScope {
     scope: IndexMap<String, (Type, usize)>,
     class: IndexMap<String, usize>,
     table: Vec<IndexMap<String, Type>>,
-    mangle: Vec<Type>,
+    var: Vec<Type>,
 }
 
 #[derive(Clone, Debug)]
