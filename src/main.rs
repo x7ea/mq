@@ -113,7 +113,7 @@ fn main() {
         };
     }
     let expr = ok!(Expr::parse(&ok!(read_to_string(&args.src))));
-    let asm = ok!(expr.compile(&ok!(toml::from_str(&ok!(read_to_string(args.abi))))));
+    let asm = ok!(expr.compile(ok!(toml::from_str(&ok!(read_to_string(args.abi))))));
     {
         let mut path = PathBuf::from(&args.src);
         path.set_extension("asm");
