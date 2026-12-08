@@ -230,6 +230,16 @@ impl PartialEq for Type {
 }
 
 impl Type {
+    fn solve(&self, ctx: &mut Context) -> Result<Type, CompileError> {
+        match self {
+            Type::Class(name) => match ctx.local.class.get(name) {
+                Some(id) => Ok(Type::Dict(*id)),
+                None => Err(CompileError::Undefined(name.clone())),
+            },
+            _ => Ok(self.clone()),
+        }
+    }
+
     fn to_basic(&self) -> BasicType {
         match self {
             Type::Float => BasicType::Float,
