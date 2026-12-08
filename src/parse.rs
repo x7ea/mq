@@ -3,15 +3,7 @@ use crate::*;
 impl Expr {
     pub fn parse(src: &str) -> Result<Expr, ParseError> {
         let src = src.trim().to_string();
-        if src == "Int" {
-            Ok(Expr::Type(Type::Integer))
-        } else if src == "Float" {
-            Ok(Expr::Type(Type::Float))
-        } else if src == "Str" {
-            Ok(Expr::Type(Type::String))
-        } else if src == "None" {
-            Ok(Expr::Type(Type::None))
-        } else if let Ok(int) = src.parse() {
+        if let Ok(int) = src.parse() {
             Ok(Expr::Integer(int))
         } else if let Ok(float) = src.parse() {
             Ok(Expr::Float(float))
@@ -52,6 +44,20 @@ impl Expr {
             Ok(Expr::Member(parse!(obj), key))
         } else {
             Ok(Expr::Variable(src.clone()))
+        }
+    }
+}
+
+impl Type {
+    pub fn parse(src: &str) -> Option<Type> {
+        let is_class = |s: &str| s.chars().next().map_or(false, |c| c.is_uppercase());
+        match src.trim() {
+            "Int" => Some(Type::Integer),
+            "Float" => Some(Type::Float),
+            "Str" => Some(Type::String),
+            "None" => Some(Type::None),
+            name if is_class(name) => Some(Type::Class(name.to_owned()))
+            _ => None,
         }
     }
 }
