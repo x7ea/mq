@@ -176,8 +176,11 @@ impl Expr {
             Expr::Dict(name, val) => {
                 let dict: Vec<(String, (Type, IR))> = remap!(val, |(k, v)| Ok((k, v.infer(ctx)?)));
                 let map: IndexMap<String, Type> = count!(dict, |x| (x.1.0, x.1.1.0));
-                if let Some(name) = name {
+                if let Some(name) = name
+                    && !ctx.local.table.contains(&map)
+                {
                     ctx.local.class.insert(name, ctx.local.table.len());
+                    ctx.local.table.push(map.clone());
                 }
                 let id = ctx.local.var.len().to_string();
                 let int_arg = |x| (BasicType::Integer, IR::Integer(x));
@@ -194,7 +197,7 @@ impl Expr {
                     IR::Write(typ.to_basic(), addr, ptr!(val.clone()))
                 });
                 let typ = Type::Dict(ctx.local.table.len());
-                (ctx.local.table.push(map), ctx.local.var.push(typ.clone()));
+                ctx.local.var.push(typ.clone());
                 Ok((typ, IR::Block([init, set, vec![name]].concat())))
             }
             Expr::Member(value, key) => {
