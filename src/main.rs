@@ -9,6 +9,7 @@ use derive_new::new;
 use indexmap::{IndexMap, IndexSet};
 use serde::Deserialize;
 use std::{
+    fmt::{Display, Formatter, Result as DisplayResult},
     fs::{File, read_to_string},
     io::Write,
     path::PathBuf,
