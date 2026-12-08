@@ -80,7 +80,7 @@ impl Expr {
             Expr::Bind(name, value, expr) => match (*name.clone(), *value) {
                 (Expr::Type(bind), value) => {
                     let (typ, _) = value.infer(ctx)?;
-                    if bind.desolve(ctx)? != typ.desolve(ctx)? {
+                    if bind.desolve(ctx) != typ.desolve(ctx) {
                         return Err(CompileError::Type(bind, typ.clone()));
                     }
                     expr.infer(ctx)
@@ -246,13 +246,13 @@ impl Type {
         }
     }
 
-    fn desolve(&self, ctx: &mut Context) -> Result<Type, CompileError> {
+    fn desolve(&self, ctx: &mut Context) -> Type {
         match self {
             Type::Dict(id) => match ctx.local.class.iter().find(|(_, v)| *v == id) {
-                Some((name, _)) => Ok(Type::Class(name.clone())),
-                None => Err(CompileError::Undefined(id.to_string())),
+                Some((name, _)) => Type::Class(name.clone()),
+                None => self.clone(),
             },
-            _ => Ok(self.clone()),
+            typ => typ.clone(),
         }
     }
 
