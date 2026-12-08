@@ -8,7 +8,7 @@ impl Expr {
             Vec::default()
         ));
         Expr::Bind(main.clone(), ptr!(self.clone()), main).infer(ctx)?;
-        let asm = Assembly::new(ctx.extrn.clone(), map!(ctx.frame, |(_, x)| x), abi.clone());
+        let asm = Assembly::new(ctx.extrn.clone(), map!(ctx.frame, |x| x.1), abi.clone());
         Ok(asm.emit())
     }
 
