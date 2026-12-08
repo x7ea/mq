@@ -60,6 +60,7 @@ impl Expr {
             Expr::Geq(n, m) => operator!(Geq, n, m, Some(Type::Bool), Type::Integer | Type::Float),
             Expr::Les(n, m) => operator!(Les, n, m, Some(Type::Bool), Type::Integer | Type::Float),
             Expr::Leq(n, m) => operator!(Leq, n, m, Some(Type::Bool), Type::Integer | Type::Float),
+            Expr::Pipeline(n, m) => Expr::Apply(m, vec![*n]).infer(ctx),
             Expr::If(cond, then, els) => {
                 let (Type::Bool, cond) = cond.infer(ctx)? else {
                     return Err(CompileError::Invalid(*cond.clone()));
