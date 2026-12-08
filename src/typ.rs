@@ -79,8 +79,8 @@ impl Expr {
             },
             Expr::Bind(name, value, expr) => match (*name.clone(), *value) {
                 (Expr::Type(bind), value) => {
-                    let (typ, _) = solve!(value.infer(ctx));
-                    if bind.solve(ctx)? != typ {
+                    let (typ, _) = value.infer(ctx)?;
+                    if bind.desolve(ctx)? != typ.desolve(ctx)? {
                         return Err(CompileError::Type(bind, typ.clone()));
                     }
                     expr.infer(ctx)
@@ -225,8 +225,9 @@ impl PartialEq for Type {
             | (Type::Bool, Type::Bool)
             | (Type::String, Type::String)
             | (Type::Float, Type::Float) => true,
-            (Type::Extern(n), Type::Extern(m)) => n == m,
+            (Type::Class(n), Type::Class(m)) => n == m,
             (Type::Dict(n), Type::Dict(m)) => n == m,
+            (Type::Extern(n), Type::Extern(m)) => n == m,
             (Type::Lambda(_), Type::Lambda(_)) => true,
             (Type::Any, _) | (_, Type::Any) => true,
             _ => false,
