@@ -8,11 +8,11 @@ impl Expr {
             vec![],
         ));
         Expr::Bind(main.clone(), ptr!(self.clone()), main).infer(ctx)?;
-        let asm = Assembly {
-            abi: abi.clone(),
-            define: ctx.frame.values().cloned().collect(),
-            extrn: ctx.extrn.clone().into_iter().collect(),
-        };
+        let asm = Assembly::new(
+            ctx.extrn.clone().into_iter().collect(),
+            ctx.frame.values().cloned().collect(),
+            abi.clone(),
+        );
         Ok(asm.emit())
     }
 
