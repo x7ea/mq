@@ -178,11 +178,10 @@ impl Expr {
                 let unify = define.iter().find_map(|x| compile(x.clone()).ok());
                 unify.ok_or_else(|| compile(define[0].clone()).unwrap_err())
             }
-            Expr::Dict(value) => {
-                let dict: Vec<(String, (Type, IR))> =
-                    remap!(value, |(k, v)| Ok((k, v.infer(ctx)?)));
-                let layout: IndexMap<String, Type> =
-                    count!(dict, |(_, (key, (typ, _)))| (key, typ));
+            Expr::Dict(val) => {
+                let dict: Vec<(String, (Type, IR))> = remap!(val, |(k, v)| Ok((k, v.infer(ctx)?)));
+                let layout: IndexMap<String, Type> = count!(dict, |x| (x.1.0, x.1.1.0));
+
                 let id = ctx.local.mangle.len().to_string();
                 let typ = Type::Class(ctx.local.table.len());
                 ctx.local.table.push(layout.clone());
