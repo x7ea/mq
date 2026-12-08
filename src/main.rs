@@ -45,7 +45,7 @@ pub enum Expr {
 #[derive(Clone, Debug, Default)]
 pub struct Context {
     touch: IndexSet<String>,
-    local: LocalContext,
+    local: LexicalScope,
     frame: IndexMap<String, Frame>,
     define: IndexMap<Proto, Vec<Lambda>>,
     extrn: IndexSet<String>,
@@ -56,7 +56,7 @@ type Proto = (String, usize);
 type Lambda = (Vec<String>, Expr);
 
 #[derive(Clone, Debug, Default)]
-pub struct LocalContext {
+pub struct LexicalScope {
     lib: IndexMap<String, Type>,
     scope: IndexMap<String, (Type, usize)>,
     table: Vec<IndexMap<String, Type>>,
