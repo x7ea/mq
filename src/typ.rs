@@ -161,7 +161,6 @@ impl Expr {
                                 ctx.local.scope.insert(param.clone(), (typ.clone(), id));
                                 ctx.local.var.push(typ.clone());
                             }
-                            dbg!(&ctx.local.class, &ctx.local.table);
                             let into = |x: (usize, Type)| (x.0.to_string(), x.1.to_basic());
                             (body.infer(ctx)?.clone(), count!(ctx.local.var, into))
                         })?;
