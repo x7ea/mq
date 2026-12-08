@@ -180,6 +180,7 @@ impl Expr {
                     if let Some(layout) = ctx.local.class.get(name)
                         && ctx.local.table.get(*layout) != Some(&map)
                     {
+                        return Err(CompileError::Duplicate(name.clone()));
                     } else {
                         ctx.local.class.insert(name.clone(), ctx.local.table.len());
                     }
