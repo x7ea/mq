@@ -1,0 +1,17 @@
+# System V amd64 ABI
+stack_alignment = 16
+shadow_space = 0
+relative_address = false
+
+[integer]
+register.accumulator = "rax"
+register.data = "r10"
+args = ["rdi", "rsi", "rdx", "rcx", "r8", "r9"]
+
+[float]
+register.accumulator = "xmm0"
+register.data = "xmm1"
+args = [
+    "xmm0", "xmm1", "xmm2", "xmm3",
+    "xmm4", "xmm5", "xmm6", "xmm7"
+]
