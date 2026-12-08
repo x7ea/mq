@@ -60,10 +60,11 @@ type Lambda = (Vec<String>, Expr);
 
 #[derive(Clone, Debug, Default)]
 pub struct LexicalScope {
+    var: Vec<Type>,
     lib: IndexMap<String, Type>,
     scope: IndexMap<String, (Type, usize)>,
+    class: IndexMap<String, Type>,
     table: Vec<IndexMap<String, Type>>,
-    var: Vec<Type>,
 }
 
 #[derive(Clone, Debug, Eq)]
