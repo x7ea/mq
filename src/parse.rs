@@ -29,9 +29,7 @@ impl Expr {
                     }
                 };
             }
-            op!("+"  => Add, "-"  => Sub, "*" => Mul, "/" => Div,
-                "==" => Eql, "!=" => Neq, ">" => Grt, "<" => Les, ">=" => Geq, "<=" => Leq,
-                "|>" => Pipeline,)
+            op!("+" => Add, "-" => Sub, "*" => Mul, "/" => Div, "==" => Eql, "!=" => Neq, ">" => Grt, "<" => Les, ">=" => Geq, "<=" => Leq, "|>" => Pipeline,)
         } else if let Some(src) = surround!("{", src, "}") {
             Ok(Expr::Dict(None, key_value!(src)))
         } else if let Ok((name, src)) = surround!(&src, "{", "}") {
