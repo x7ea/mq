@@ -39,7 +39,6 @@ pub enum Expr {
     Sub(Box<Expr>, Box<Expr>),
     Mul(Box<Expr>, Box<Expr>),
     Div(Box<Expr>, Box<Expr>),
-    Mod(Box<Expr>, Box<Expr>),
     Eql(Box<Expr>, Box<Expr>),
     Neq(Box<Expr>, Box<Expr>),
     Les(Box<Expr>, Box<Expr>),
