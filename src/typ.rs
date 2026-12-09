@@ -13,20 +13,17 @@ impl Expr {
     }
 
     pub fn infer(&self, ctx: &mut Context) -> Result<(Type, IR), CompileError> {
-        macro_rules! op_ {
-            ($op: ident, $n: expr, $m: expr, $ret: expr, $arg: pat $(, $to_basic: ident)?) => {{
+        macro_rules! op {
+            ($op: ident, $n: expr, $m: expr, $ret: expr, $arg: pat) => {{
                 let ((n, ir_n), (m, ir_m)) = ($n.infer(ctx)?, $m.infer(ctx)?);
                 match n.unify(&m) {
                     Some(typ @ $arg) => Ok((
                         $ret.unwrap_or(typ.clone()),
-                        IR::$op($(typ.$to_basic(), )? (ptr!(ir_n), ptr!(ir_m))),
+                        IR::$op(typ.to_basic(), (ptr!(ir_n), ptr!(ir_m))),
                     )),
                     _ => Err(CompileError::Type(n, m)),
                 }
             }};
-        }
-        macro_rules! op {
-            ($op: ident, $n: expr, $m: expr, $ret: expr, $arg: pat) => {{ op_!($op, $n, $m, $ret, $arg, to_basic) }};
         }
         macro_rules! dict {
             ($value: expr, $key: expr) => {{
@@ -86,12 +83,12 @@ impl Expr {
             Expr::Sub(n, m) => op!(Sub, n, m, None, Type::Integer | Type::Float),
             Expr::Mul(n, m) => op!(Mul, n, m, None, Type::Integer | Type::Float),
             Expr::Div(n, m) => op!(Div, n, m, None, Type::Integer | Type::Float),
-            Expr::Mod(n, m) => op_!(Mod, n, m, None, Type::Integer),
             Expr::Eql(n, m) => op!(Eql, n, m, Some(Type::Bool), _),
             Expr::Neq(n, m) => op!(Neq, n, m, Some(Type::Bool), _),
             Expr::Grt(n, m) => op!(Grt, n, m, Some(Type::Bool), Type::Integer | Type::Float),
             Expr::Geq(n, m) => op!(Geq, n, m, Some(Type::Bool), Type::Integer | Type::Float),
             Expr::Les(n, m) => op!(Les, n, m, Some(Type::Bool), Type::Integer | Type::Float),
+            Expr::Leq(n, m) => op!(Leq, n, m, Some(Type::Bool), Type::Integer | Type::Float),
             Expr::Leq(n, m) => op!(Leq, n, m, Some(Type::Bool), Type::Integer | Type::Float),
             Expr::Pipeline(n, m) => Expr::Apply(m, vec![*n]).infer(ctx),
             Expr::If(cond, then, els) => {
