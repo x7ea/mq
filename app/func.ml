@@ -3,4 +3,4 @@ let inc(n) = n + 1 in
 let dup(n) = n * 2 in
 
 let x = compose(inc, dup, 2) in
-print(x)
+println(x)
