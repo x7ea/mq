@@ -263,10 +263,11 @@ impl PartialEq for Type {
             (Type::Integer, Type::Integer)
             | (Type::Bool, Type::Bool)
             | (Type::String, Type::String)
-            | (Type::Float, Type::Float) => true,
+            | (Type::Float, Type::Float)
+            | (Type::Lambda(_), Type::Lambda(_)) => true,
             (Type::Class(n), Type::Class(m)) => n == m,
             (Type::Extern(n), Type::Extern(m)) => n == m,
-            (Type::Lambda(_), Type::Lambda(_)) => true,
+            (Type::Array(n, _), Type::Array(m, _)) => n == m,
             (Type::Any, _) | (_, Type::Any) => true,
             _ => false,
         }
