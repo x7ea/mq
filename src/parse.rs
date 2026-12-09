@@ -15,9 +15,6 @@ impl Expr {
             let (cond, expr) = split!(src, "then")?;
             let (then, els) = split!(&expr, "else")?;
             Ok(Expr::If(parse!(cond), parse!(then), parse!(els)))
-        } else if let Some(src) = prefix!("while", src) {
-            let (cond, body) = split!(src, "do")?;
-            Ok(Expr::While(parse!(cond), parse!(body)))
         } else if let Ok(tok) = lexer(&src, " ")
             && tok.len() >= 3
         {
