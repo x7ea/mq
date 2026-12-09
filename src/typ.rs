@@ -214,15 +214,14 @@ impl Expr {
                 unify.ok_or_else(|| compile(define[0].clone()).unwrap_err())
             }
             Expr::Array(val) => {
-                let array: Vec<(Type, IR)> = remap!(val, |v| v.infer(ctx));
-                let Some((typ, _)) = array.first() else {
-                    return Err(CompileError::EmptyArray);
-                };
-                if !array[1..].iter().all(|(x, _)| x == typ) {
+                let arr: Vec<(Type, IR)> = remap!(val, |v| v.infer(ctx));
+                let Some((typ, _)) = arr.first() else {
                     return Err(CompileError::Invalid);
+                };
+                match arr[1..].iter().all(|(x, _)| x == typ) {
+                    true => Ok(alloc!(arr, Type::Array(ptr!(typ.clone()), arr.len()))),
+                    false => Err(CompileError::Invalid),
                 }
-                let typ = Type::Array(ptr!(typ.clone()), array.len());
-                Ok(alloc!(array, typ))
             }
             Expr::Dict(name, val) => {
                 let dict: Vec<(String, (Type, IR))> = remap!(val, |(k, v)| Ok((k, v.infer(ctx)?)));
