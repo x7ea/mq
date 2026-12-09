@@ -74,7 +74,7 @@ impl Expr {
             }};
         }
         macro_rules! alloc {
-            ($value: expr) => {{
+            ($value: expr, $typ: expr) => {{
                 let temp = ctx.local.var.len().to_string();
                 let size = vec![
                     (BasicType::Integer, IR::Integer($value.len() as i64)),
@@ -89,7 +89,8 @@ impl Expr {
                     ));
                     IR::Write(typ.to_basic(), addr, ptr!(val.clone()))
                 });
-                IR::Block([init, set, vec![temp]].concat())
+                ctx.local.var.push($typ.clone());
+                ($typ, IR::Block([init, set, vec![temp]].concat()))
             }};
         }
         match self.clone() {
@@ -221,8 +222,7 @@ impl Expr {
                     return Err(CompileError::Invalid);
                 }
                 let typ = Type::Array(ptr!(typ.clone()), array.len());
-                ctx.local.var.push(typ.clone());
-                Ok((typ, alloc!(array)))
+                Ok(alloc!(array, typ))
             }
             Expr::Dict(name, val) => {
                 let dict: Vec<(String, (Type, IR))> = remap!(val, |(k, v)| Ok((k, v.infer(ctx)?)));
@@ -238,8 +238,7 @@ impl Expr {
                     ctx.local.table.insert(name.clone(), map);
                     Type::Class(name)
                 };
-                ctx.local.var.push(typ.clone());
-                Ok((typ, alloc!(map!(dict, |x| x.1))))
+                Ok(alloc!(map!(dict, |x| x.1), typ))
             }
             Expr::Index(value, idx) => read!(array, value, idx),
             Expr::Member(value, key) => read!(dict, value, key),
