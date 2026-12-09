@@ -231,7 +231,7 @@ impl IR {
             IR::Mul(typ @ Type::Float, val) => op!("mulsd", typ, val),
             IR::Div(typ @ Type::Float, val) => op!("divsd", typ, val),
             IR::Div(typ, val) => asm!("{}\tmov rsi, {rdx}\n\tcqo\n\tidiv rsi\n", spill!(typ, val)),
-            IR::Mod(val) => op!("divsd", Type::Integer, val) + &asm!("\tmov {rax}, rdx\n"),
+            IR::Mod(val) => op!("div", Type::Integer, val) + &asm!("\tmov {rax}, rdx\n"),
             IR::Eql(typ, val) => cmp!("e", typ, val),
             IR::Neq(typ, val) => cmp!("ne", typ, val),
             IR::Les(typ @ Type::Integer, val) => cmp!("l", typ, val),
