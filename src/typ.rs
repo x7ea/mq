@@ -167,7 +167,7 @@ impl Expr {
                 }),
                 (Expr::String(name), Expr::Type(typ)) => transaction!(ctx.local.lib, {
                     ctx.extrn.insert(name.clone());
-                    ctx.local.lib.insert(name, Type::Extern(Box::new(typ)));
+                    ctx.local.lib.insert(name, Type::Extern(ptr!(typ)));
                     expr.infer(ctx)?
                 }),
                 _ => Err(CompileError::Invalid),
@@ -176,7 +176,7 @@ impl Expr {
                 let args: Vec<(Type, IR)> = remap!(args, |x| x.infer(ctx));
                 let args_ir = map!(args, |(t, x)| (t.to_basic(), x.clone()));
                 let name = match func.infer(ctx)? {
-                    (Type::Extern(typ), ir) => return Ok((*typ, IR::Call(Box::new(ir), args_ir))),
+                    (Type::Extern(typ), ir) => return Ok((*typ, IR::Call(ptr!(ir), args_ir))),
                     (Type::Lambda(name), _phantom) => (name.clone(), args.len()),
                     _ => return Err(CompileError::Invalid),
                 };
