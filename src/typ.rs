@@ -13,7 +13,7 @@ impl Expr {
     }
 
     pub fn infer(&self, ctx: &mut Context) -> Result<(Type, IR), CompileError> {
-        macro_rules! operator {
+        macro_rules! op_ {
             ($op: ident, $n: expr, $m: expr, $ret: expr, $arg: pat $(, $to_basic: ident)?) => {{
                 let ((n, ir_n), (m, ir_m)) = ($n.infer(ctx)?, $m.infer(ctx)?);
                 match n.unify(&m) {
@@ -26,7 +26,7 @@ impl Expr {
             }};
         }
         macro_rules! op {
-            ($op: ident, $n: expr, $m: expr, $ret: expr, $arg: pat) => {{ operator!($op, $n, $m, $ret, $arg, to_basic) }};
+            ($op: ident, $n: expr, $m: expr, $ret: expr, $arg: pat) => {{ op_!($op, $n, $m, $ret, $arg, to_basic) }};
         }
         macro_rules! dict {
             ($value: expr, $key: expr) => {{
@@ -86,6 +86,7 @@ impl Expr {
             Expr::Sub(n, m) => op!(Sub, n, m, None, Type::Integer | Type::Float),
             Expr::Mul(n, m) => op!(Mul, n, m, None, Type::Integer | Type::Float),
             Expr::Div(n, m) => op!(Div, n, m, None, Type::Integer | Type::Float),
+            Expr::Mod(n, m) => op_!(Mod, n, m, None, Type::Integer),
             Expr::Eql(n, m) => op!(Eql, n, m, Some(Type::Bool), _),
             Expr::Neq(n, m) => op!(Neq, n, m, Some(Type::Bool), _),
             Expr::Grt(n, m) => op!(Grt, n, m, Some(Type::Bool), Type::Integer | Type::Float),
