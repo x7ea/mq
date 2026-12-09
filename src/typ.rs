@@ -42,6 +42,25 @@ impl Expr {
                 }
             }};
         }
+        macro_rules! alloc {
+            ($value: expr) => {{
+                let temp = ctx.local.var.len().to_string();
+                let size = vec![
+                    (BasicType::Integer, IR::Integer($value.len() as i64)),
+                    (BasicType::Integer, IR::Integer(8)),
+                ];
+                let call = ptr!(IR::Call(ptr!(IR::Variable(String::from("calloc"))), size));
+                let (init, temp) = (vec![IR::Local(temp.to_owned(), call)], IR::Variable(temp));
+                let set: Vec<IR> = count!($value, |(offset, (typ, val))| {
+                    let addr = ptr!(IR::Add(
+                        BasicType::Integer,
+                        (ptr!(temp.clone()), ptr!(IR::Integer(offset as i64 * 8)))
+                    ));
+                    IR::Write(typ.to_basic(), addr, ptr!(val.clone()))
+                });
+                IR::Block([init, set, vec![temp]].concat())
+            }};
+        }
         match self.clone() {
             Expr::Integer(i) => Ok((Type::Integer, IR::Integer(i))),
             Expr::Bool(i) => Ok((Type::Bool, IR::Integer(if i { 1 } else { 0 }))),
@@ -170,6 +189,14 @@ impl Expr {
                 let unify = define.iter().find_map(|x| compile(x.clone()).ok());
                 unify.ok_or_else(|| compile(define[0].clone()).unwrap_err())
             }
+            Expr::Array(val) => {
+                let array: Vec<(Type, IR)> = remap!(val, |v| v.infer(ctx));
+                let map: IndexMap<String, Type> = count!(array, |x| (x.0.to_string(), x.1.0));
+                let name = ctx.local.table.len().to_string();
+                ctx.local.table.insert(name.clone(), map);
+                ctx.local.var.push(Type::Class(name));
+                Ok((Type::Class(name), alloc!(array)))
+            }
             Expr::Dict(name, val) => {
                 let dict: Vec<(String, (Type, IR))> = remap!(val, |(k, v)| Ok((k, v.infer(ctx)?)));
                 let map: IndexMap<String, Type> = count!(dict, |x| (x.1.0, x.1.1.0));
@@ -178,28 +205,14 @@ impl Expr {
                     && *layout != map
                 {
                     return Err(Duplicate(name));
-                }
-                let temp = ctx.local.var.len().to_string();
-                let size = vec![
-                    (BasicType::Integer, IR::Integer(dict.len() as i64)),
-                    (BasicType::Integer, IR::Integer(8)),
-                ];
-                let call = ptr!(IR::Call(ptr!(IR::Variable(String::from("calloc"))), size));
-                let (init, temp) = (vec![IR::Local(temp.to_owned(), call)], IR::Variable(temp));
-                let set: Vec<IR> = count!(dict, |(offset, (_, (typ, val)))| {
-                    let addr = ptr!(IR::Add(
-                        BasicType::Integer,
-                        (ptr!(temp.clone()), ptr!(IR::Integer(offset as i64 * 8)))
-                    ));
-                    IR::Write(typ.to_basic(), addr, ptr!(val.clone()))
-                });
+                };
                 let typ = {
                     let name = name.unwrap_or(ctx.local.table.len().to_string());
                     ctx.local.table.insert(name.clone(), map);
                     Type::Class(name)
                 };
-                ctx.local.var.push(typ.clone());
-                Ok((typ, IR::Block([init, set, vec![temp]].concat())))
+                ctx.local.var.push(typ);
+                Ok((typ, alloc!(map!(dict, |(_, x)| x))))
             }
             Expr::Member(value, key) => {
                 let (typ, addr) = dict!(value, key);
