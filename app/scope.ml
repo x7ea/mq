@@ -4,13 +4,13 @@ let plus(i) = add(i, 1) in
 
 let x = 4.3 in
 let Float = x in
-let _ = print(x) in
+let _ = println(x) in
 
 let x = 5 in
 let _ = (
     let x = 3.14 in
     let z = plus(x) in
-    print(z)
+    println(z)
 ) in
 let y = plus(x) in
-print(y)
+println(y)
