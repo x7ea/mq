@@ -1,2 +1,4 @@
-let a = [1, 2, 3] in
-print(a[-1])
+let a = [[1, 2, 3]] in
+let a[0] = [1,0,0] in
+let b = a[-1] in
+print(b[2])
