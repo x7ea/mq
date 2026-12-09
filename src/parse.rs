@@ -8,7 +8,7 @@ impl Expr {
         } else if let Ok(float) = src.parse() {
             Ok(Expr::Float(float))
         } else if let Some(src) = prefix!("let", src) {
-            let (bind, expr) = split!(src, "in")?;
+            let (bind, expr) = split!(src, " in")?;
             let (name, value) = split!(&bind, " = ")?;
             Ok(Expr::Bind(parse!(name), parse!(value), parse!(expr)))
         } else if let Some(src) = prefix!("if", src) {
