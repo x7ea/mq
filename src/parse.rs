@@ -7,14 +7,17 @@ impl Expr {
             Ok(Expr::Integer(int))
         } else if let Ok(float) = src.parse() {
             Ok(Expr::Float(float))
-        } else if let Some(src) = prefix!("if", src) {
-            let (cond, expr) = split!(src, "then")?;
-            let (then, els) = split!(&expr, "else")?;
-            Ok(Expr::If(parse!(cond), parse!(then), parse!(els)))
         } else if let Some(src) = prefix!("let", src) {
             let (bind, expr) = split!(src, " in")?;
             let (name, value) = split!(&bind, " = ")?;
             Ok(Expr::Bind(parse!(name), parse!(value), parse!(expr)))
+        } else if let Some(src) = prefix!("if", src) {
+            let (cond, expr) = split!(src, "then")?;
+            let (then, els) = split!(&expr, "else")?;
+            Ok(Expr::If(parse!(cond), parse!(then), parse!(els)))
+        } else if let Some(src) = prefix!("while", src) {
+            let (cond, body) = split!(src, "do")?;
+            Ok(Expr::While(parse!(cond), parse!(body)))
         } else if let Ok(tok) = lexer(&src, " ")
             && tok.len() >= 3
         {
