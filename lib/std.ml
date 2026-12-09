@@ -7,7 +7,7 @@ let toFloat(x) = (let Str = x in let "atof" = Float in atof(x)) in
 let print(x) = (let Str = x in printf("%s", x)) in
 let print(x) = (let Int = x in printf("%ld", x)) in
 let print(x) = (let Float = x in printf("%g", x)) in
-let print(x) = (printf("%s\n", if x then "true" else "false")) in
+let print(x) = (printf("%s", if x then "true" else "false")) in
 
 let print(arr, idx) = (
     if arr.len != idx then (
