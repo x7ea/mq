@@ -46,11 +46,9 @@ impl Expr {
             ($arr: expr, $idx: expr) => {
                 match ($arr.infer(ctx)?, $idx.infer(ctx)?) {
                     ((Type::Array(typ, len), arr_ir), (Type::Integer, idx_ir)) => {
-                        let offset = ptr!(IR::Add(
-                            BasicType::Integer,
-                            (ptr!(IR::Integer(8)), ptr!(idx_ir))
-                        ));
-                        let addr = ptr!(IR::Add(BasicType::Integer, (ptr!(arr_ir), offset)));
+                        let round = ptr!(IR::Mod((ptr!(idx_ir), ptr!(IR::Integer(len as i64)))));
+                        let addr = ptr!(IR::Mul(BasicType::Integer, (ptr!(IR::Integer(8)), round)));
+                        let addr = ptr!(IR::Add(BasicType::Integer, (ptr!(arr_ir), addr)));
                         (typ, addr)
                     }
                     ((arr, _), (idx, _)) => return Err(CompileError::Index(arr, idx)),
