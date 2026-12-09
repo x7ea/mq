@@ -89,7 +89,6 @@ impl Expr {
             Expr::Geq(n, m) => op!(Geq, n, m, Some(Type::Bool), Type::Integer | Type::Float),
             Expr::Les(n, m) => op!(Les, n, m, Some(Type::Bool), Type::Integer | Type::Float),
             Expr::Leq(n, m) => op!(Leq, n, m, Some(Type::Bool), Type::Integer | Type::Float),
-            Expr::Leq(n, m) => op!(Leq, n, m, Some(Type::Bool), Type::Integer | Type::Float),
             Expr::Pipeline(n, m) => Expr::Apply(m, vec![*n]).infer(ctx),
             Expr::If(cond, then, els) => {
                 let (Type::Bool, cond) = cond.infer(ctx)? else {
