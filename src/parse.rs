@@ -135,7 +135,7 @@ fn lexer(src: &str, del: &str) -> Result<Vec<String>, ParseError> {
 
 #[macro_export]
 macro_rules! parse {
-    ($src: expr) => {{ (Box::new(Expr::parse(&$src)?)) }};
+    ($src: expr) => {{ (ptr!(Expr::parse(&$src)?)) }};
 }
 #[macro_export]
 macro_rules! prefix {
