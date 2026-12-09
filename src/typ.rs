@@ -14,16 +14,19 @@ impl Expr {
 
     pub fn infer(&self, ctx: &mut Context) -> Result<(Type, IR), CompileError> {
         macro_rules! operator {
-            ($op: ident, $n: expr, $m: expr, $ret: expr, $arg: pat) => {{
+            ($op: ident, $n: expr, $m: expr, $ret: expr, $arg: pat $(, $to_basic: ident)?) => {{
                 let ((n, ir_n), (m, ir_m)) = ($n.infer(ctx)?, $m.infer(ctx)?);
                 match n.unify(&m) {
                     Some(typ @ $arg) => Ok((
                         $ret.unwrap_or(typ.clone()),
-                        IR::$op(typ.to_basic(), (ptr!(ir_n), ptr!(ir_m))),
+                        IR::$op($(typ.$to_basic(), )? (ptr!(ir_n), ptr!(ir_m))),
                     )),
                     _ => Err(CompileError::Type(n, m)),
                 }
             }};
+        }
+        macro_rules! op {
+            ($op: ident, $n: expr, $m: expr, $ret: expr, $arg: pat) => {{ operator!($op, $n, $m, $ret, $arg, to_basic) }};
         }
         macro_rules! dict {
             ($value: expr, $key: expr) => {{
@@ -79,16 +82,16 @@ impl Expr {
             Expr::Bool(i) => Ok((Type::Bool, IR::Integer(if i { 1 } else { 0 }))),
             Expr::Float(i) => Ok((Type::Float, IR::Float(i))),
             Expr::String(i) => Ok((Type::String, IR::String(i))),
-            Expr::Add(n, m) => operator!(Add, n, m, None, Type::Integer | Type::Float),
-            Expr::Sub(n, m) => operator!(Sub, n, m, None, Type::Integer | Type::Float),
-            Expr::Mul(n, m) => operator!(Mul, n, m, None, Type::Integer | Type::Float),
-            Expr::Div(n, m) => operator!(Div, n, m, None, Type::Integer | Type::Float),
-            Expr::Eql(n, m) => operator!(Eql, n, m, Some(Type::Bool), _),
-            Expr::Neq(n, m) => operator!(Neq, n, m, Some(Type::Bool), _),
-            Expr::Grt(n, m) => operator!(Grt, n, m, Some(Type::Bool), Type::Integer | Type::Float),
-            Expr::Geq(n, m) => operator!(Geq, n, m, Some(Type::Bool), Type::Integer | Type::Float),
-            Expr::Les(n, m) => operator!(Les, n, m, Some(Type::Bool), Type::Integer | Type::Float),
-            Expr::Leq(n, m) => operator!(Leq, n, m, Some(Type::Bool), Type::Integer | Type::Float),
+            Expr::Add(n, m) => op!(Add, n, m, None, Type::Integer | Type::Float),
+            Expr::Sub(n, m) => op!(Sub, n, m, None, Type::Integer | Type::Float),
+            Expr::Mul(n, m) => op!(Mul, n, m, None, Type::Integer | Type::Float),
+            Expr::Div(n, m) => op!(Div, n, m, None, Type::Integer | Type::Float),
+            Expr::Eql(n, m) => op!(Eql, n, m, Some(Type::Bool), _),
+            Expr::Neq(n, m) => op!(Neq, n, m, Some(Type::Bool), _),
+            Expr::Grt(n, m) => op!(Grt, n, m, Some(Type::Bool), Type::Integer | Type::Float),
+            Expr::Geq(n, m) => op!(Geq, n, m, Some(Type::Bool), Type::Integer | Type::Float),
+            Expr::Les(n, m) => op!(Les, n, m, Some(Type::Bool), Type::Integer | Type::Float),
+            Expr::Leq(n, m) => op!(Leq, n, m, Some(Type::Bool), Type::Integer | Type::Float),
             Expr::Pipeline(n, m) => Expr::Apply(m, vec![*n]).infer(ctx),
             Expr::If(cond, then, els) => {
                 let (Type::Bool, cond) = cond.infer(ctx)? else {
