@@ -239,8 +239,7 @@ impl Expr {
                 };
                 Ok(alloc!(map!(dict, |x| x.1), typ))
             }
-            Expr::Index(value, idx) => read!(array, value, idx),
-            Expr::Member(value, key) if key != "len" => match value.infer(ctx)? {
+            Expr::Member(value, key) if key == "len" => match value.infer(ctx)? {
                 (Type::Array(_, size), _) => Ok((Type::Integer, IR::Integer(size as i64))),
                 (Type::Class(name), _) => match ctx.local.table.get(&name) {
                     Some(layout) => Ok((Type::Integer, IR::Integer(layout.len() as i64))),
@@ -248,6 +247,7 @@ impl Expr {
                 },
                 _ => Err(CompileError::Invalid),
             },
+            Expr::Index(value, idx) => read!(array, value, idx),
             Expr::Member(value, key) => read!(dict, value, key),
             Expr::Type(typ) => Ok((typ, IR::Null)),
         }
