@@ -13,5 +13,5 @@ let list(x) = List { car: x, cdr: List } in
 let a = list(100) in
 let b = link(list(200), list(300)) in
 
-let _ = print(a |> car) in
-print(b |> cdr |> car)
+let _ = println(a |> car) in
+println(b |> cdr |> car)
