@@ -137,6 +137,16 @@ impl Expr {
                     let write_ir = IR::Write(typ.to_basic(), addr, ptr!(up_ir));
                     Ok((ret, IR::Block(vec![write_ir, expr_ir])))
                 }
+                (Expr::Index(value, idx), update) => {
+                    let (typ, addr) = array!(value, idx);
+                    let (update, up_ir) = update.infer(ctx)?;
+                    let Some(typ) = typ.unify(&update) else {
+                        return Err(CompileError::Type(typ, update));
+                    };
+                    let (ret, expr_ir) = expr.infer(ctx)?;
+                    let write_ir = IR::Write(typ.to_basic(), addr, ptr!(up_ir));
+                    Ok((ret, IR::Block(vec![write_ir, expr_ir])))
+                }
                 (Expr::Apply(name, args), value) => transaction!(ctx.local.scope, {
                     let Expr::Variable(name) = *name else {
                         return Err(CompileError::Invalid);
