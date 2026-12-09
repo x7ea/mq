@@ -49,7 +49,7 @@ impl Expr {
                         let round = ptr!(IR::Mod((ptr!(idx_ir), ptr!(IR::Integer(len as i64)))));
                         let addr = ptr!(IR::Mul(BasicType::Integer, (ptr!(IR::Integer(8)), round)));
                         let addr = ptr!(IR::Add(BasicType::Integer, (ptr!(arr_ir), addr)));
-                        (typ, addr)
+                        (*typ, addr)
                     }
                     ((arr, _), (idx, _)) => return Err(CompileError::Index(arr, idx)),
                 }
@@ -204,17 +204,19 @@ impl Expr {
             }
             Expr::Array(val) => {
                 let array: Vec<(Type, IR)> = remap!(val, |v| v.infer(ctx));
-                let typ = {
-                    let name = ctx.local.table.len().to_string();
-                    ctx.local.table.insert(name.clone(), map);
-                    Type::Class(name)
+                let Some((typ, _)) = array.first() else {
+                    return Err(CompileError::EmptyArray);
                 };
-                ctx.local.var.push(typ);
+                if !array[1..].iter().all(|(x, _)| x == typ) {
+                    return Err(CompileError::Invalid);
+                }
+                let typ = Type::Array(ptr!(typ.clone()), array.len());
+                ctx.local.var.push(typ.clone());
                 Ok((typ, alloc!(array)))
             }
             Expr::Index(arr, idx) => {
                 let (typ, addr) = array!(arr, idx);
-                todo!()
+                Ok((typ.clone(), IR::Read(typ.to_basic(), addr)))
             }
             Expr::Dict(name, val) => {
                 let dict: Vec<(String, (Type, IR))> = remap!(val, |(k, v)| Ok((k, v.infer(ctx)?)));
@@ -230,7 +232,7 @@ impl Expr {
                     ctx.local.table.insert(name.clone(), map);
                     Type::Class(name)
                 };
-                ctx.local.var.push(typ);
+                ctx.local.var.push(typ.clone());
                 Ok((typ, alloc!(map!(dict, |x| x.1))))
             }
             Expr::Member(value, key) => {
