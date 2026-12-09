@@ -1,2 +1,2 @@
 let code = msgbox("Hello, world!") in
-print(if code then "Ok" else "Cancel")
+println(if code then "Ok" else "Cancel")
