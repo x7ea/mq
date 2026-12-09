@@ -1,4 +1,4 @@
-let a = [A{a: 2}, A{a: 2}] in
-let a[0] = A{a:33} in
+let a = [1, 2, 3, 4, 5] in
+let a[0] =  in
 let v = a[-2] in
 print(v.a)
