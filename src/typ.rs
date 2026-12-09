@@ -55,6 +55,12 @@ impl Expr {
                 }
             };
         }
+        macro_rules! read {
+            ($get: ident, $value: expr, $acc: expr) => {{
+                let (typ, addr) = $get!($value, $acc);
+                Ok((typ.clone(), IR::Read(typ.to_basic(), addr)))
+            }};
+        }
         macro_rules! write {
             ($get: ident, $value: expr, $acc: expr, $update: expr, $expr: expr) => {{
                 let (typ, addr) = $get!($value, $acc);
@@ -218,10 +224,6 @@ impl Expr {
                 ctx.local.var.push(typ.clone());
                 Ok((typ, alloc!(array)))
             }
-            Expr::Index(arr, idx) => {
-                let (typ, addr) = array!(arr, idx);
-                Ok((typ.clone(), IR::Read(typ.to_basic(), addr)))
-            }
             Expr::Dict(name, val) => {
                 let dict: Vec<(String, (Type, IR))> = remap!(val, |(k, v)| Ok((k, v.infer(ctx)?)));
                 let map: IndexMap<String, Type> = count!(dict, |x| (x.1.0, x.1.1.0));
@@ -239,10 +241,8 @@ impl Expr {
                 ctx.local.var.push(typ.clone());
                 Ok((typ, alloc!(map!(dict, |x| x.1))))
             }
-            Expr::Member(value, key) => {
-                let (typ, addr) = dict!(value, key);
-                Ok((typ.clone(), IR::Read(typ.to_basic(), addr)))
-            }
+            Expr::Index(value, idx) => read!(array, value, idx),
+            Expr::Member(value, key) => read!(dict, value, key),
             Expr::Type(typ) => Ok((typ, IR::Null)),
         }
     }
