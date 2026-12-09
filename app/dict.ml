@@ -3,6 +3,6 @@ let b = { name: "Mq",  value: 9 } in
 
 let getValue(this) = this.value in
 
-let _ = print(a |> getValue) in
-let _ = print(b |> getValue) in
-print(b.name)
+let _ = println(a |> getValue) in
+let _ = println(b |> getValue) in
+println(b.name)
