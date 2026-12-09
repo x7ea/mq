@@ -25,6 +25,8 @@ pub enum Expr {
     String(String),
     Type(Type),
     // Collection
+    Array(Vec<Expr>),
+    Index(Box<Expr>, Box<Expr>),
     Dict(Option<String>, IndexMap<String, Expr>),
     Member(Box<Expr>, String),
     // Reference
