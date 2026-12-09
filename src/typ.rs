@@ -110,14 +110,24 @@ impl Expr {
             Expr::Leq(n, m) => op!(Leq, n, m, Some(Type::Bool), Type::Integer | Type::Float),
             Expr::Pipeline(n, m) => Expr::Apply(m, vec![*n]).infer(ctx),
             Expr::If(cond, then, els) => {
-                let (Type::Bool, cond) = cond.infer(ctx)? else {
+                let (Type::Bool, cond_ir) = cond.infer(ctx)? else {
                     return Err(CompileError::Invalid);
                 };
-                let ((n, then), (m, els)) = (then.infer(ctx)?, els.infer(ctx)?);
+                let ((n, then_ir), (m, els_ir)) = (then.infer(ctx)?, els.infer(ctx)?);
                 let Some(typ) = n.unify(&m) else {
                     return Err(CompileError::Type(n, m));
                 };
-                Ok((typ, IR::If(ptr!(cond), ptr!(then), Some(ptr!(els)))))
+                Ok((
+                    typ,
+                    IR::If(ptr!(cond_ir), ptr!(then_ir), Some(ptr!(els_ir))),
+                ))
+            }
+            Expr::While(cond, body) => {
+                let (Type::Bool, cond_ir) = cond.infer(ctx)? else {
+                    return Err(CompileError::Invalid);
+                };
+                let (typ, body_ir) = body.infer(ctx)?;
+                Ok((typ, IR::While(ptr!(cond_ir), ptr!(body_ir))))
             }
             Expr::Variable(name) => match (ctx.local.scope.get(&name), ctx.local.lib.get(&name)) {
                 (Some((typ, id)), _) => Ok((typ.clone(), IR::Variable(id.to_string()))),
@@ -126,13 +136,10 @@ impl Expr {
                 (None, None) => Err(CompileError::Undefined(name.clone())),
             },
             Expr::Bind(name, value, expr) => match (*name.clone(), *value) {
-                (Expr::Type(bind), value) => {
-                    let (typ, _) = value.infer(ctx)?;
-                    if bind != typ {
-                        return Err(CompileError::Type(bind, typ.clone()));
-                    }
-                    expr.infer(ctx)
-                }
+                (Expr::Type(bind), value) => match value.infer(ctx)? {
+                    (typ, _) if bind != typ => return Err(CompileError::Type(bind, typ.clone())),
+                    _ => expr.infer(ctx),
+                },
                 (Expr::Variable(name), value) => transaction!(ctx.local.scope, {
                     let (typ, value_ir) = value.infer(ctx)?;
                     if name.starts_with("_") {
