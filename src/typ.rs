@@ -28,7 +28,7 @@ impl Expr {
         macro_rules! dict {
             ($value: expr, $key: expr) => {{
                 let (Type::Class(typ), value_ir) = $value.infer(ctx)? else {
-                    return Err(CompileError::Invalid(*$value.clone()));
+                    return Err(CompileError::Invalid);
                 };
                 let layout = ctx.local.table[&typ].clone();
                 match layout.get_index_of(&$key) {
@@ -79,7 +79,7 @@ impl Expr {
             Expr::Pipeline(n, m) => Expr::Apply(m, vec![*n]).infer(ctx),
             Expr::If(cond, then, els) => {
                 let (Type::Bool, cond) = cond.infer(ctx)? else {
-                    return Err(CompileError::Invalid(*cond.clone()));
+                    return Err(CompileError::Invalid);
                 };
                 let ((n, then), (m, els)) = (then.infer(ctx)?, els.infer(ctx)?);
                 let Some(typ) = n.unify(&m) else {
@@ -126,11 +126,11 @@ impl Expr {
                 }
                 (Expr::Apply(name, args), value) => transaction!(ctx.local.scope, {
                     let Expr::Variable(name) = *name else {
-                        return Err(CompileError::Invalid(*name.clone()));
+                        return Err(CompileError::Invalid);
                     };
                     let is_var = |arg: Expr| match arg {
                         Expr::Variable(arg) => Ok(arg.to_owned()),
-                        _ => return Err(CompileError::Invalid(arg.clone())),
+                        _ => return Err(CompileError::Invalid),
                     };
                     let args: Vec<String> = remap!(args, is_var);
                     let signature = (name.clone(), args.len());
@@ -200,6 +200,10 @@ impl Expr {
                 ctx.local.var.push(typ);
                 Ok((typ, alloc!(array)))
             }
+            Expr::Index(arr, idx) => match (arr.infer(ctx)?, idx.infer(ctx)?) {
+                ((Type::Array(typ, len), arr_ir), (Type::Integer, idx_ir)) => {}
+                ((arr, _), (idx, _)) => Err(CompileError::Index(arr, indx)),
+            },
             Expr::Dict(name, val) => {
                 let dict: Vec<(String, (Type, IR))> = remap!(val, |(k, v)| Ok((k, v.infer(ctx)?)));
                 let map: IndexMap<String, Type> = count!(dict, |x| (x.1.0, x.1.1.0));
@@ -216,10 +220,6 @@ impl Expr {
                 };
                 ctx.local.var.push(typ);
                 Ok((typ, alloc!(map!(dict, |(_, x)| x))))
-            }
-            Expr::Member(value, key) => {
-                let (typ, addr) = dict!(value, key);
-                Ok((typ.clone(), IR::Read(typ.to_basic(), addr)))
             }
             Expr::Member(value, key) => {
                 let (typ, addr) = dict!(value, key);
