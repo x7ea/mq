@@ -5,8 +5,8 @@ let map(arr, func, idx) = (
 ) in
 let map(arr, func) = map(arr, func, 0) in
 
-let inc(n) = n + 1 in
+let dup(n) = n * 2 in
 
 let a = [1, 2, 3, 4, 5] in
-let a = map(a, inc) in
+let a = map(a, dup) in
 println(a)
