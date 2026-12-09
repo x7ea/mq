@@ -231,10 +231,6 @@ impl IR {
             IR::Mul(typ @ Type::Float, val) => op!("mulsd", typ, val),
             IR::Div(typ @ Type::Float, val) => op!("divsd", typ, val),
             IR::Div(typ, val) => asm!("{}\tmov rsi, {rdx}\n\tcqo\n\tidiv rsi\n", spill!(typ, val)),
-            IR::Mod(v) => {
-                let div = IR::Div(Type::Integer, v.clone()).emit(ctx);
-                asm!("{div}\tadd rdx, rsi\n\tmov rax, rdx\n\tcqo\n\tidiv rsi\n\tmov rax, rdx\n")
-            }
             IR::Eql(typ, val) => cmp!("e", typ, val),
             IR::Neq(typ, val) => cmp!("ne", typ, val),
             IR::Les(typ @ Type::Integer, val) => cmp!("l", typ, val),
@@ -249,6 +245,10 @@ impl IR {
             IR::And(val) => op!("and", Type::Integer, val),
             IR::Xor(val) => op!("xor", Type::Integer, val),
             IR::Not(n) => n.emit(ctx) + &asm!("\tnot {rax}\n"),
+            IR::Mod(v) => {
+                let div = IR::Div(Type::Integer, v.clone()).emit(ctx);
+                asm!("{div}\tadd rdx, rsi\n\tmov rax, rdx\n\tcqo\n\tidiv rsi\n\tmov rax, rdx\n")
+            }
             IR::If(cond, then, None) => {
                 let l1 = label!();
                 let (cond, then) = (cond.emit(ctx), then.emit(ctx));
