@@ -263,6 +263,7 @@ impl Display for Type {
         match self {
             Type::Extern(typ) => write!(f, "Extern{typ}"),
             Type::Lambda(name) => write!(f, "Lambda{}", name.to_uppercase()),
+            Type::Array(typ, len) => write!(f, "Array{typ}{len}"),
             Type::Class(name) => write!(f, "{name}"),
             typ => write!(f, "{typ:?}"),
         }
