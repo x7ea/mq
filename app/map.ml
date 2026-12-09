@@ -7,6 +7,5 @@ let map(arr, func, idx) = (
 let map(arr, func) = map(arr, func, 0) in
 
 let dup(n) = n * 2 in
-
 let a = [1, 2, 3, 4, 5] in
 map(a, dup) |> println
