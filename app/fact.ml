@@ -5,4 +5,4 @@ let fact(n) = (
 ) in
 
 let n = (input() |> toInt) in
-fact(n) |> print
+fact(n) |> println
