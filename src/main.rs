@@ -89,6 +89,7 @@ pub enum CompileError {
     Duplicate(String),
     Type(Type, Type),
     Index(Type, Type),
+    EmptyArray,
     Invalid,
 }
 
