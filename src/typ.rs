@@ -204,7 +204,6 @@ impl Expr {
             }
             Expr::Array(val) => {
                 let array: Vec<(Type, IR)> = remap!(val, |v| v.infer(ctx));
-                let map: IndexMap<String, Type> = count!(array, |x| (x.0.to_string(), x.1.0));
                 let typ = {
                     let name = ctx.local.table.len().to_string();
                     ctx.local.table.insert(name.clone(), map);
@@ -232,7 +231,7 @@ impl Expr {
                     Type::Class(name)
                 };
                 ctx.local.var.push(typ);
-                Ok((typ, alloc!(map!(dict, |(_, x)| x))))
+                Ok((typ, alloc!(map!(dict, |x| x.1))))
             }
             Expr::Member(value, key) => {
                 let (typ, addr) = dict!(value, key);
