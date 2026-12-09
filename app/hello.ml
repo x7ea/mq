@@ -1,5 +1,1 @@
-println(
-    if msgbox("Hello, world!")
-        then "Ok"
-        else "Cancel"
-)
+msgbox("Hello, world!") |> println
