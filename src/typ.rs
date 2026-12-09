@@ -221,6 +221,10 @@ impl Expr {
                 let (typ, addr) = dict!(value, key);
                 Ok((typ.clone(), IR::Read(typ.to_basic(), addr)))
             }
+            Expr::Member(value, key) => {
+                let (typ, addr) = dict!(value, key);
+                Ok((typ.clone(), IR::Read(typ.to_basic(), addr)))
+            }
             Expr::Type(typ) => Ok((typ, IR::Null)),
         }
     }
