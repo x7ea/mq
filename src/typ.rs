@@ -146,8 +146,6 @@ impl Expr {
                     let bind_ir = IR::Local(id.to_string(), ptr!(value_ir));
                     (ret, IR::Block(vec![bind_ir, expr_ir]))
                 }),
-                (Expr::Member(value, key), update) => write!(dict, value, key, update, expr),
-                (Expr::Index(value, idx), update) => write!(array, value, idx, update, expr),
                 (Expr::Apply(name, args), value) => transaction!(ctx.local.scope, {
                     let Expr::Variable(name) = *name else {
                         return Err(CompileError::Invalid);
@@ -170,6 +168,8 @@ impl Expr {
                     ctx.local.lib.insert(name, Type::Extern(ptr!(typ)));
                     expr.infer(ctx)?
                 }),
+                (Expr::Member(value, key), update) => write!(dict, value, key, update, expr),
+                (Expr::Index(value, idx), update) => write!(array, value, idx, update, expr),
                 _ => Err(CompileError::Invalid),
             },
             Expr::Apply(func, args) => {
