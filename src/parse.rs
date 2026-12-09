@@ -29,7 +29,7 @@ impl Expr {
                     }
                 };
             }
-            op!("+"  => Add, "-"  => Sub, "*" => Mul, "/" => Div, "%"  => Mod,
+            op!("+"  => Add, "-"  => Sub, "*" => Mul, "/" => Div,
                 "==" => Eql, "!=" => Neq, ">" => Grt, "<" => Les, ">=" => Geq, "<=" => Leq,
                 "|>" => Pipeline,)
         } else if let Some(src) = surround!("{", src, "}") {
