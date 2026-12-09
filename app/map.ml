@@ -9,4 +9,4 @@ let inc(n) = n + 1 in
 
 let a = [1, 2, 3, 4, 5] in
 let a = map(a, inc) in
-print(a)
+println(a)
