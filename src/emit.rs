@@ -69,16 +69,18 @@ pub enum IR {
     Sub(Type, Operand),
     Mul(Type, Operand),
     Div(Type, Operand),
+    Mod(Operand),
+    //Compare
     Eql(Type, Operand),
     Neq(Type, Operand),
     Les(Type, Operand),
     Leq(Type, Operand),
     Grt(Type, Operand),
     Geq(Type, Operand),
+    // Logical
     Or(Operand),
     And(Operand),
     Xor(Operand),
-    Mod(Operand),
     Not(Box<IR>),
     // Others
     Cast(Type, Box<IR>),
