@@ -42,6 +42,21 @@ impl Expr {
                 }
             }};
         }
+        macro_rules! array {
+            ($arr: expr, $idx: expr) => {
+                match ($arr.infer(ctx)?, $idx.infer(ctx)?) {
+                    ((Type::Array(typ, len), arr_ir), (Type::Integer, idx_ir)) => {
+                        let offset = ptr!(IR::Add(
+                            BasicType::Integer,
+                            (ptr!(IR::Integer(8)), ptr!(idx_ir))
+                        ));
+                        let addr = ptr!(IR::Add(BasicType::Integer, (ptr!(arr_ir), offset)));
+                        (typ, addr)
+                    }
+                    ((arr, _), (idx, _)) => return Err(CompileError::Index(arr, idx)),
+                }
+            };
+        }
         macro_rules! alloc {
             ($value: expr) => {{
                 let temp = ctx.local.var.len().to_string();
@@ -146,7 +161,7 @@ impl Expr {
                     ctx.local.lib.insert(name, Type::Extern(Box::new(typ)));
                     expr.infer(ctx)?
                 }),
-                _ => Err(CompileError::Invalid(*name)),
+                _ => Err(CompileError::Invalid),
             },
             Expr::Apply(func, args) => {
                 let args: Vec<(Type, IR)> = remap!(args, |x| x.infer(ctx));
@@ -154,7 +169,7 @@ impl Expr {
                 let name = match func.infer(ctx)? {
                     (Type::Extern(typ), ir) => return Ok((*typ, IR::Call(Box::new(ir), args_ir))),
                     (Type::Lambda(name), _phantom) => (name.clone(), args.len()),
-                    _ => return Err(CompileError::Invalid(*func)),
+                    _ => return Err(CompileError::Invalid),
                 };
                 let Some(define) = ctx.define.get(&name).cloned() else {
                     return Err(CompileError::Undefined(name.0));
@@ -200,10 +215,10 @@ impl Expr {
                 ctx.local.var.push(typ);
                 Ok((typ, alloc!(array)))
             }
-            Expr::Index(arr, idx) => match (arr.infer(ctx)?, idx.infer(ctx)?) {
-                ((Type::Array(typ, len), arr_ir), (Type::Integer, idx_ir)) => {}
-                ((arr, _), (idx, _)) => Err(CompileError::Index(arr, indx)),
-            },
+            Expr::Index(arr, idx) => {
+                let (typ, addr) = array!(arr, idx);
+                todo!()
+            }
             Expr::Dict(name, val) => {
                 let dict: Vec<(String, (Type, IR))> = remap!(val, |(k, v)| Ok((k, v.infer(ctx)?)));
                 let map: IndexMap<String, Type> = count!(dict, |x| (x.1.0, x.1.1.0));
