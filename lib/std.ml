@@ -12,9 +12,9 @@ let print(x) = (printf("%s\n", if x then "true" else "false")) in
 let print(arr, idx) = (
     if arr.len != idx then (
         let _ = print(arr[idx]) in
-        let _ = printf(", ") in
+        let _ = print(", ") in
         print(arr, idx + 1)
-    ) else printf("]\n")
+    ) else print("]")
 ) in
 let print(arr) = (
     let _ = printf("[ ") in
