@@ -1,4 +1,4 @@
-use crate::{CompileError::Duplicate, emit::Assembly, *};
+use crate::*;
 
 impl Expr {
     pub fn compile(&self, abi: ABIConfig) -> Result<String, CompileError> {
@@ -227,7 +227,7 @@ impl Expr {
                     && let Some(layout) = ctx.local.table.get(&name)
                     && *layout != map
                 {
-                    return Err(Duplicate(name));
+                    return Err(CompileError::Duplicate(name));
                 };
                 let typ = {
                     let name = name.unwrap_or(ctx.local.table.len().to_string());
