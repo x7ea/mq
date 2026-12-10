@@ -175,7 +175,7 @@ macro_rules! __split {
         let token = lexer($token, $del)?;
         match token.len() {
             len if len >= 2 => Ok($f(&token, $del.to_string())),
-            _ => Err(ParseError::Expected($del.to_string())),
+            _ => Err(ParseError::Expected($del.trim().to_string())),
         }
     }};
 }
