@@ -133,7 +133,7 @@ impl Frame {
                 break;
             }
             let ((rax, _), (xmm0, _)) = (reg!(abi.integer), reg!(abi.float));
-            alloc += &match (typ, ctx.asm.abi.args(n, (idx, fdx))) {
+            alloc += &match (typ, abi.args(n, (idx, fdx))) {
                 (Type::Integer, (Some(reg), _)) => asm!("\tmov [rbp-{ptr}], {reg}\n"),
                 (Type::Float, (_, Some(reg))) => asm!("\tmovsd [rbp-{ptr}], {reg}\n"),
                 (typ, _) => match (inc!(offset, 8), *typ != Type::Integer) {
