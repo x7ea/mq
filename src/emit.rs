@@ -215,7 +215,7 @@ impl IR {
                     .replace("\"\", ", "");
                 let name = asm!("Str{}", label!());
                 ctx.data += &asm!("\t{name} db {val}\n");
-                match ctx.asm.abi.relative_address {
+                match abi!(ctx).relative_address {
                     false => asm!("\tmov {rax}, {name}\n"),
                     true => asm!("\tlea {rax}, [rel {name}]\n"),
                 }
