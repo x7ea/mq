@@ -306,8 +306,8 @@ impl IR {
                 let mut mov = String::new();
                 let (mut idx, mut fdx, mut stack) = (0, 0, 0);
                 for (n, (typ, _ir)) in args.iter().enumerate() {
-                    let is_shadow = ctx.asm.abi.shadow_space != 0;
-                    mov += &match (typ, ctx.asm.abi.args(n, (idx, fdx))) {
+                    let is_shadow = abi.shadow_space != 0;
+                    mov += &match (typ, abi.args(n, (idx, fdx))) {
                         (Type::Integer, (Some(reg), _unknown)) => asm!("\tpop {reg}\n"),
                         (Type::Float, (_unknown, Some(reg))) if !is_shadow => fpop!(reg),
                         (Type::Float, (Some(i), Some(f))) => fpop!(f) + &asm!("\tmovq {i}, {f}\n"),
