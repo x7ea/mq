@@ -105,7 +105,7 @@ impl Assembly {
         let lib: String = self.extrn.iter().map(ext).collect();
         let asm: String = self.define.iter().map(|i| i.emit(ctx)).collect();
 
-        if ctx.asm.abi.relative_address {
+        if abi!(ctx).relative_address {
             let rel = map!(self.extrn, |name| asm!("\tr_{name} dq {name}\n"));
             let data = asm!("section .data\n\talign 8\n{}{}\n", rel.concat(), ctx.data);
             asm!("default rel\n{data}section .text\n\talign 16\n\tglobal main\n{lib}\n{asm}")
