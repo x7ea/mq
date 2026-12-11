@@ -237,8 +237,8 @@ impl Expr {
                 Ok(alloc!(map!(dict, |x| x.1), typ))
             }
             Expr::Member(value, key) if key == "len" => match value.infer(ctx)? {
-                (Type::Array(_typ, size), _ir) => Ok((Type::Integer, IR::Integer(size as i64))),
-                (Type::Class(name), _ir) => match ctx.local.table.get(&name) {
+                (Type::Array(_typ, size), _) => Ok((Type::Integer, IR::Integer(size as i64))),
+                (Type::Class(name), _) => match ctx.local.table.get(&name) {
                     Some(layout) => Ok((Type::Integer, IR::Integer(layout.len() as i64))),
                     None => Err(CompileError::Undefined(name)),
                 },
