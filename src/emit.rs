@@ -133,7 +133,7 @@ impl Frame {
                 break;
             }
             let ((rax, _), (xmm0, _)) = (reg!(abi.integer), reg!(abi.float));
-            alloc += &match (typ, (args!(ctx, n, (idx, fdx)))) {
+            alloc += &match (typ, ctx.asm.abi.args(n, (idx, fdx))) {
                 (Type::Integer, (Some(reg), _)) => asm!("\tmov [rbp-{ptr}], {reg}\n"),
                 (Type::Float, (_, Some(reg))) => asm!("\tmovsd [rbp-{ptr}], {reg}\n"),
                 (typ, _) => match (inc!(offset, 8), *typ != Type::Integer) {
@@ -307,7 +307,7 @@ impl IR {
                 let (mut idx, mut fdx, mut stack) = (0, 0, 0);
                 for (n, (typ, _ir)) in args.iter().enumerate() {
                     let is_shadow = ctx.asm.abi.shadow_space != 0;
-                    mov += &match (typ, (args!(ctx, n, (idx, fdx)))) {
+                    mov += &match (typ, ctx.asm.abi.args(n, (idx, fdx))) {
                         (Type::Integer, (Some(reg), _unknown)) => asm!("\tpop {reg}\n"),
                         (Type::Float, (_unknown, Some(reg))) if !is_shadow => fpop!(reg),
                         (Type::Float, (Some(i), Some(f))) => fpop!(f) + &asm!("\tmovq {i}, {f}\n"),
@@ -357,11 +357,10 @@ macro_rules! inc {
 macro_rules! reg {
     ($x: expr) => {{ ($x.register.accumulator.clone(), $x.register.data.clone()) }};
 }
-#[macro_export]
-macro_rules! args {
-    ($ctx: expr, $n: expr, $i: expr) => {{
-        let abi = &$ctx.asm.abi;
-        let (i, f) = if abi.shadow_space != 0 { ($n, $n) } else { $i };
-        (abi.integer.args.get(i), abi.float.args.get(f))
-    }};
+
+impl ABIConfig {
+    fn args(&self, n: usize, i: (usize, usize)) -> (Option<&String>, Option<&String>) {
+        let (i, f) = if self.shadow_space != 0 { (n, n) } else { i };
+        (self.integer.args.get(i), self.float.args.get(f))
+    }
 }
