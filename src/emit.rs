@@ -133,9 +133,8 @@ impl Frame {
                 break;
             }
             let (i, f) = if is_shadow!(ctx) { (n, n) } else { (idx, fdx) };
-            let abi = (arg!(ctx, integer).get(i), arg!(ctx, float).get(f));
             let ((rax, _), (xmm0, _)) = (reg!(ctx, integer), reg!(ctx, float));
-            alloc += &match (typ, abi) {
+            alloc += &match (typ, (arg!(ctx, integer).get(i), arg!(ctx, float).get(f))) {
                 (Type::Integer, (Some(reg), _)) => asm!("\tmov [rbp-{ptr}], {reg}\n"),
                 (Type::Float, (_, Some(reg))) => asm!("\tmovsd [rbp-{ptr}], {reg}\n"),
                 (typ, _) => match (inc!(offset, 8), typ == &Type::Integer) {
