@@ -319,7 +319,7 @@ impl IR {
                     }
                 }
                 let shadow = ceil!(abi.shadow_space, abi.stack_alignment);
-                let pad = if (shadow + stack) % 16 != 0 { 8 } else { 0 };
+                let pad = if (stack + shadow) % 16 != 0 { 8 } else { 0 };
                 let clean = pad + stack + shadow;
 
                 let pad = omit!(pad != 0, asm!("\tsub rsp, {pad}\n"));
