@@ -363,10 +363,6 @@ macro_rules! reg {
     }};
 }
 #[macro_export]
-macro_rules! is_shadow {
-    ($ctx: expr) => {{ $ctx.asm.abi.shadow_space != 0 }};
-}
-#[macro_export]
 macro_rules! args {
     ($ctx: expr, $n: expr, $idx: expr) => {{
         let abi = &$ctx.asm.abi;
