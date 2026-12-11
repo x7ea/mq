@@ -359,8 +359,8 @@ macro_rules! reg {
 }
 
 impl ABIConfig {
-    fn args(&self, n: usize, i: (usize, usize)) -> (Option<&String>, Option<&String>) {
-        let (i, f) = if self.shadow_space != 0 { (n, n) } else { i };
+    fn args(&self, n: usize, idx: (usize, usize)) -> (Option<&String>, Option<&String>) {
+        let (i, f) = if self.shadow_space != 0 { (n, n) } else { idx };
         (self.integer.args.get(i), self.float.args.get(f))
     }
 }
