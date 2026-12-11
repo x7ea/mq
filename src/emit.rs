@@ -54,8 +54,8 @@ pub enum IR {
     Float(f64),
     String(String),
     // Stack frame
-    Variable(String),
-    Local(String, Box<IR>),
+    Load(String),
+    Store(String, Box<IR>),
     // Heap area
     Read(Type, Box<IR>),
     Write(Type, Box<IR>, Box<IR>),
@@ -267,7 +267,7 @@ impl IR {
                 let (cond, body) = (cond.emit(ctx), body.emit(ctx));
                 asm!("{l1}:\n{cond}\tcmp {rax}, 0\n\tje {l2}\n{body}\tjmp {l1}\n{l2}:\n")
             }
-            IR::Variable(name) => {
+            IR::Load(name) => {
                 let Some(addr) = ctx.frame.var.get_index_of(name) else {
                     match abi.relative_address && ctx.asm.extrn.contains(name) {
                         true => return asm!("\tmov {rax}, [rel r_{name}]\n"),
@@ -279,7 +279,7 @@ impl IR {
                     (Type::Float, addr) => asm!("\tmovsd {xmm0}, [rbp-{addr}]\n"),
                 }
             }
-            IR::Local(name, value) => {
+            IR::Store(name, value) => {
                 let Some(addr) = ctx.frame.var.get_index_of(name) else {
                     return asm!("\tmov [{name}], {rax}\n");
                 };
