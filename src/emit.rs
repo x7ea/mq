@@ -359,10 +359,9 @@ macro_rules! reg {
 }
 #[macro_export]
 macro_rules! args {
-    ($ctx: expr, $n: expr, $idx: expr) => {{
+    ($ctx: expr, $n: expr, $i: expr) => {{
         let abi = &$ctx.asm.abi;
-        let is_shadow = || abi.shadow_space != 0;
-        let (i, f) = if is_shadow() { ($n, $n) } else { $idx };
+        let (i, f) = if abi.shadow_space != 0 { ($n, $n) } else { $i };
         (abi.integer.args.get(i), abi.float.args.get(f))
     }};
 }
