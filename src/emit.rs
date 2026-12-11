@@ -125,7 +125,7 @@ impl Frame {
         ctx.used.insert(self.name.clone());
         ctx.frame = self.clone();
 
-        let mut offset = 16 + abi.shadow_space;
+        let mut stack = 16 + abi.shadow_space;
         let (mut ptr, mut alloc) = (8, String::new());
         let (mut idx, mut fdx) = (0, 0);
         for (n, (_, typ)) in self.var.iter().enumerate() {
@@ -136,7 +136,7 @@ impl Frame {
             alloc += &match (typ, abi.args(n, (idx, fdx))) {
                 (Type::Integer, (Some(reg), _)) => asm!("\tmov [rbp-{ptr}], {reg}\n"),
                 (Type::Float, (_, Some(reg))) => asm!("\tmovsd [rbp-{ptr}], {reg}\n"),
-                (typ, _) => match (inc!(offset, 8), *typ != Type::Integer) {
+                (typ, _) => match (inc!(stack, 8), *typ != Type::Integer) {
                     (i, true) => asm!("\tmov {rax}, [rbp+{i}]\n\tmov [rbp-{ptr}], {rax}\n"),
                     (i, false) => asm!("\tmovsd {xmm0}, [rbp+{i}]\n\tmovsd [rbp-{ptr}], {xmm0}\n"),
                 },
