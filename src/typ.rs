@@ -80,8 +80,8 @@ impl Expr {
                     (BasicType::Integer, IR::Integer($value.len() as i64)),
                     (BasicType::Integer, IR::Integer(8)),
                 ];
-                let call = ptr!(IR::Call(ptr!(IR::Variable(String::from("calloc"))), size));
-                let (init, temp) = (vec![IR::Local(temp.to_owned(), call)], IR::Variable(temp));
+                let call = ptr!(IR::Call(ptr!(IR::Load(String::from("calloc"))), size));
+                let (init, temp) = (vec![IR::Store(temp.to_owned(), call)], IR::Load(temp));
                 let set: Vec<IR> = count!($value, |(offset, (typ, val))| {
                     let addr = ptr!(IR::Add(
                         BasicType::Integer,
@@ -120,9 +120,9 @@ impl Expr {
                 Ok((typ, IR::If(ptr!(cond), ptr!(then), Some(ptr!(els)))))
             }
             Expr::Variable(name) => match (ctx.local.scope.get(&name), ctx.local.lib.get(&name)) {
-                (Some((typ, id)), _) => Ok((typ.clone(), IR::Variable(id.to_string()))),
+                (Some((typ, id)), _) => Ok((typ.clone(), IR::Load(id.to_string()))),
                 (_, Some(typ)) if !ctx.extrn.contains(&name) => Ok((typ.clone(), IR::Null)),
-                (_, Some(typ)) => Ok((typ.clone(), IR::Variable(name))),
+                (_, Some(typ)) => Ok((typ.clone(), IR::Load(name))),
                 (None, None) => Err(CompileError::Undefined(name.clone())),
             },
             Expr::Bind(name, value, expr) => match (*name.clone(), *value) {
@@ -140,7 +140,7 @@ impl Expr {
                     ctx.local.var.push(typ.clone());
                     ctx.local.scope.insert(name.clone(), (typ, id));
                     let (ret, expr_ir) = expr.infer(ctx)?;
-                    let bind_ir = IR::Local(id.to_string(), ptr!(value_ir));
+                    let bind_ir = IR::Store(id.to_string(), ptr!(value_ir));
                     (ret, IR::Block(vec![bind_ir, expr_ir]))
                 }),
                 (Expr::Apply(name, args), value) => transaction!(ctx.local.scope, {
@@ -183,7 +183,7 @@ impl Expr {
                 let mut compile = |(params, body): (Vec<String>, Expr)| {
                     let into = |(typ, _): (Type, _)| asm!("_{typ}");
                     let name = name.0.clone() + &map!(args, into).concat();
-                    let ir = IR::Call(ptr!(IR::Variable(name.clone())), args_ir.clone());
+                    let ir = IR::Call(ptr!(IR::Load(name.clone())), args_ir.clone());
                     if let Some(typ) = ctx.used.get(&name) {
                         return Ok((typ.clone(), ir));
                     }
