@@ -121,10 +121,11 @@ impl Frame {
         if ctx.used.contains(&self.name) {
             return String::default();
         }
+        let abi = ctx.asm.abi.clone();
         ctx.used.insert(self.name.clone());
         ctx.frame = self.clone();
 
-        let mut offset = 16 + abi!(ctx).shadow_space;
+        let mut offset = 16 + abi.shadow_space;
         let (mut ptr, mut alloc) = (8, String::new());
         let (mut idx, mut fdx) = (0, 0);
         for (n, (_, typ)) in self.var.iter().enumerate() {
@@ -149,7 +150,7 @@ impl Frame {
         let (name, body) = (self.name.clone(), self.body.emit(ctx));
         let frame = asm!(
             "\tpush rbp\n\tmov rbp, rsp\n\tsub rsp, {}\n",
-            ceil!(self.var.len() * 8, abi!(ctx).stack_alignment)
+            ceil!(self.var.len() * 8, abi.stack_alignment)
         );
         asm!("{name}:\n{frame}{alloc}{body}\tleave\n\tret\n\n")
     }
