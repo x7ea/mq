@@ -301,9 +301,8 @@ impl IR {
                 }
                 let mut mov = String::new();
                 let (mut idx, mut fdx, mut stack) = (0, 0, 0);
-                for (n, (typ, _)) in args.iter().enumerate() {
-                    let (i, f) = if is_shadow!(ctx) { (n, n) } else { (idx, fdx) };
-                    mov += &match (typ, (arg!(ctx, integer).get(i), arg!(ctx, float).get(f))) {
+                for (n, (typ, _ir)) in args.iter().enumerate() {
+                    mov += &match (typ, (args!(ctx, n, (idx, fdx)))) {
                         (Type::Integer, (Some(reg), _unknown)) => asm!("\tpop {reg}\n"),
                         (Type::Float, (_unknown, Some(reg))) if !is_shadow!(ctx) => fpop!(reg),
                         (Type::Float, (Some(i), Some(f))) => fpop!(f) + &asm!("\tmovq {i}, {f}\n"),
