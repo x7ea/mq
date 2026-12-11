@@ -160,6 +160,7 @@ impl IR {
     fn emit(&self, ctx: &mut Context) -> String {
         let (rax, rdx) = reg!(ctx, integer);
         let (xmm0, xmm1) = reg!(ctx, float);
+        let abi = ctx.asm.abi.clone();
         macro_rules! label {
             () => {{ asm!(".L{}", inc!(ctx.idx, 1)) }};
         }
