@@ -158,9 +158,9 @@ impl Frame {
 
 impl IR {
     fn emit(&self, ctx: &mut Context) -> String {
-        let (rax, rdx) = reg!(ctx, integer);
-        let (xmm0, xmm1) = reg!(ctx, float);
         let abi = ctx.asm.abi.clone();
+        let (rax, rdx) = (abi.integer.register.accumulator, abi.integer.register.data);
+        let (xmm0, xmm1) = (abi.float.register.accumulator, abi.float.register.data);
         macro_rules! label {
             () => {{ asm!(".L{}", inc!(ctx.idx, 1)) }};
         }
