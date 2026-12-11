@@ -8,7 +8,7 @@ let link(x, y) = (
         then (let x.cdr = y in x)
         else link(x.cdr, y)
 ) in
-let list(x) = List { car: x, cdr: List } in
+let list(x) = Lis { car: x, cdr: List } in
 
 let a = list(100) in
 let b = link(list(200), list(300)) in
