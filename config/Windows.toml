@@ -1,0 +1,14 @@
+# Windows NT x64 ABI
+stack_alignment = 16
+shadow_space = 32
+relative_address = false
+
+[integer]
+register.accumulator = "rax"
+register.data = "r10"
+args = ["rcx", "rdx", "r8", "r9"]
+
+[float]
+register.accumulator = "xmm0"
+register.data = "xmm1"
+args = ["xmm0", "xmm1", "xmm2", "xmm3"]
