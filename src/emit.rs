@@ -203,8 +203,8 @@ impl IR {
         }
         match self {
             IR::Integer(0) => asm!("\txor {rax}, {rax}\n"),
-            IR::Integer(value) => asm!("\tmov {rax}, {value}\n"),
             IR::Float(0.0) => asm!("\tpxor {xmm0}, {xmm0}\n"),
+            IR::Integer(value) => asm!("\tmov {rax}, {value}\n"),
             IR::Float(value) => {
                 let name = asm!("Float{}", label!());
                 ctx.data += &asm!("\t{name} dq {value:?}\n");
