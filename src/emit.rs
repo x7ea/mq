@@ -314,7 +314,7 @@ impl IR {
                     }
                 }
                 let bytes = stack * 8;
-                let shadow = ceil!(ctx.asm.abi.shadow_space, ctx.asm.abi.stack_alignment);
+                let shadow = ceil!(abi!(ctx).shadow_space, abi!(ctx).stack_alignment);
                 let pad = if (shadow + bytes) % 16 != 0 { 8 } else { 0 };
                 let clean = pad + bytes + shadow;
 
@@ -364,13 +364,9 @@ macro_rules! is_shadow {
     ($ctx: expr) => {{ $ctx.asm.abi.shadow_space != 0 }};
 }
 #[macro_export]
-macro_rules! abi {
-    ($ctx: expr) => {{ &$ctx.asm.abi }};
-}
-#[macro_export]
 macro_rules! args {
-    ($ctx: expr, $n: expr, $idx:expr) => {{
-        let (i, f) = if is_shadow!($ctx) { ($n, $n) } else { $idx };
-        (abi!($ctx).integer.args.get(i), abi!($ctx).float.args.get(f))
+    ($c: expr, $n: expr, $idx:expr) => {{
+        let (i, f) = if is_shadow!($c) { ($n, $n) } else { $idx };
+        ($c.asm.abi.integer.args.get(i), $c.asm.abi.float.args.get(f))
     }};
 }
