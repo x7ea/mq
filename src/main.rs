@@ -125,10 +125,9 @@ fn main() {
         let file = Path::new(&args.src).with_extension("asm");
         ok!(ok!(File::create(file)).write_all(asm.as_bytes()));
     };
-    let extend = 16 * 1024 * 1024;
     let proc = Builder::new()
         .name("mq_compile".into())
-        .stack_size(extend)
+        .stack_size(16 * 1024 * 1024)
         .spawn(compile);
     proc.unwrap().join().unwrap()
 }
