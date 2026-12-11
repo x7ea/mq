@@ -132,10 +132,7 @@ impl Frame {
             if n == self.argc {
                 break;
             }
-            let (rax, xmm0) = (
-                abi.integer.register.accumulator,
-                abi.float.register.accumulator,
-            );
+            let ((rax, _), (xmm0, _)) = (reg!(abi.integer), reg!(abi.float));
             alloc += &match (typ, (args!(ctx, n, (idx, fdx)))) {
                 (Type::Integer, (Some(reg), _)) => asm!("\tmov [rbp-{ptr}], {reg}\n"),
                 (Type::Float, (_, Some(reg))) => asm!("\tmovsd [rbp-{ptr}], {reg}\n"),
@@ -162,8 +159,7 @@ impl Frame {
 impl IR {
     fn emit(&self, ctx: &mut Context) -> String {
         let abi = ctx.asm.abi.clone();
-        let (rax, rdx) = (abi.integer.register.accumulator, abi.integer.register.data);
-        let (xmm0, xmm1) = (abi.float.register.accumulator, abi.float.register.data);
+        let ((rax, rdx), (xmm0, xmm1)) = (reg!(abi.integer), reg!(abi.float));
         macro_rules! label {
             () => {{ asm!(".L{}", inc!(ctx.idx, 1)) }};
         }
@@ -360,7 +356,7 @@ macro_rules! inc {
 
 #[macro_export]
 macro_rules! reg {
-    ($typ: expr) => {{ ($typ.register.reg.accumulator.clone(), $typ.reg.data.clone()) }};
+    ($x: expr) => {{ ($x.register.accumulator.clone(), $x.register.data.clone()) }};
 }
 #[macro_export]
 macro_rules! args {
