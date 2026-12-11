@@ -3,8 +3,7 @@ import sys
 
 
 def run_build(file: str):
-    PATH = "./config/build/"
-    cmd = ["powershell", f"{PATH}{file}.ps1"] if file == "win32" else ["bash", f"{PATH}{file}.sh"]
+    cmd = ["powershell", f"./build/{file}.ps1"] if file == "win32" else ["bash", f"./build/{file}.sh"]
     subprocess.run(cmd + sys.argv[1:], check=False)
 
 os = sys.platform
