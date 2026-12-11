@@ -125,19 +125,17 @@ impl Frame {
         ctx.frame = self.clone();
 
         let mut offset = 16 + ctx.asm.abi.shadow_space;
-
         let (mut ptr, mut alloc) = (8, String::new());
         let (mut idx, mut fdx) = (0, 0);
         for (n, (_, typ)) in self.var.iter().enumerate() {
             if n == self.argc {
                 break;
             }
-            let (i, f) = if is_shadow!(ctx) { (n, n) } else { (idx, fdx) };
             let ((rax, _), (xmm0, _)) = (reg!(ctx, integer), reg!(ctx, float));
-            alloc += &match (typ, (arg!(ctx, integer).get(i), arg!(ctx, float).get(f))) {
+            alloc += &match (typ, (args!(ctx, n, (idx, fdx)))) {
                 (Type::Integer, (Some(reg), _)) => asm!("\tmov [rbp-{ptr}], {reg}\n"),
                 (Type::Float, (_, Some(reg))) => asm!("\tmovsd [rbp-{ptr}], {reg}\n"),
-                (typ, _) => match (inc!(offset, 8), typ == &Type::Integer) {
+                (typ, _) => match (inc!(offset, 8), *typ != Type::Integer) {
                     (i, true) => asm!("\tmov {rax}, [rbp+{i}]\n\tmov [rbp-{ptr}], {rax}\n"),
                     (i, false) => asm!("\tmovsd {xmm0}, [rbp+{i}]\n\tmovsd [rbp-{ptr}], {xmm0}\n"),
                 },
@@ -363,10 +361,13 @@ macro_rules! reg {
     }};
 }
 #[macro_export]
-macro_rules! arg {
-    ($ctx: expr, $typ: ident) => {{ &$ctx.asm.abi.$typ.args }};
-}
-#[macro_export]
 macro_rules! is_shadow {
     ($ctx: expr) => {{ $ctx.asm.abi.shadow_space != 0 }};
+}
+#[macro_export]
+macro_rules! args {
+    ($c: expr, $n: expr, $idx:expr) => {{
+        let (i, f) = if is_shadow!($c) { ($n, $n) } else { $idx };
+        ($c.asm.abi.integer.args.get(i), $c.asm.abi.float.args.get(f))
+    }};
 }
