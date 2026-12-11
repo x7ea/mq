@@ -336,9 +336,16 @@ impl IR {
     }
 }
 
+impl ABIConfig {
+    fn args(&self, n: usize, idx: (usize, usize)) -> (Option<&String>, Option<&String>) {
+        let (i, f) = if self.shadow_space != 0 { (n, n) } else { idx };
+        (self.integer.args.get(i), self.float.args.get(f))
+    }
+}
+
 #[macro_export]
-macro_rules! asm {
-    ($x: literal $(, $args: expr)*) => {{ format!($x $(, $args)*) }};
+macro_rules! reg {
+    ($x: expr) => {{ ($x.register.accumulator.clone(), $x.register.data.clone()) }};
 }
 #[macro_export]
 macro_rules! ceil {
@@ -352,15 +359,7 @@ macro_rules! inc {
         offset
     }};
 }
-
 #[macro_export]
-macro_rules! reg {
-    ($x: expr) => {{ ($x.register.accumulator.clone(), $x.register.data.clone()) }};
-}
-
-impl ABIConfig {
-    fn args(&self, n: usize, idx: (usize, usize)) -> (Option<&String>, Option<&String>) {
-        let (i, f) = if self.shadow_space != 0 { (n, n) } else { idx };
-        (self.integer.args.get(i), self.float.args.get(f))
-    }
+macro_rules! asm {
+    ($x: literal $(, $args: expr)*) => {{ format!($x $(, $args)*) }};
 }
