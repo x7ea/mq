@@ -243,9 +243,9 @@ impl IR {
             IR::Or(val) => op!("or", Type::Integer, val),
             IR::And(val) => op!("and", Type::Integer, val),
             IR::Xor(val) => op!("xor", Type::Integer, val),
-            IR::Not(n) => n.emit(ctx) + &asm!("\tnot {rax}\n"),
-            IR::Mod(v) => {
-                let div = IR::Div(Type::Integer, v.clone()).emit(ctx);
+            IR::Not(val) => val.emit(ctx) + &asm!("\tnot {rax}\n"),
+            IR::Mod(val) => {
+                let div = IR::Div(Type::Integer, val.clone()).emit(ctx);
                 asm!("{div}\tadd rdx, rsi\n\tmov rax, rdx\n\tcqo\n\tidiv rsi\n\tmov rax, rdx\n")
             }
             IR::If(cond, then, None) => {
