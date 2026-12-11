@@ -217,7 +217,7 @@ impl IR {
                     .replace("\"\", ", "");
                 let name = asm!("Str{}", label!());
                 ctx.data += &asm!("\t{name} db {val}\n");
-                match abi!(ctx).relative_address {
+                match abi.relative_address {
                     false => asm!("\tmov {rax}, {name}\n"),
                     true => asm!("\tlea {rax}, [rel {name}]\n"),
                 }
@@ -316,7 +316,7 @@ impl IR {
                     }
                 }
                 let bytes = stack * 8;
-                let shadow = ceil!(abi!(ctx).shadow_space, abi!(ctx).stack_alignment);
+                let shadow = ceil!(abi.shadow_space, abi.stack_alignment);
                 let pad = if (shadow + bytes) % 16 != 0 { 8 } else { 0 };
                 let clean = pad + bytes + shadow;
 
