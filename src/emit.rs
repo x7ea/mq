@@ -311,17 +311,16 @@ impl IR {
                         (Type::Integer, (Some(reg), _unknown)) => asm!("\tpop {reg}\n"),
                         (Type::Float, (_unknown, Some(reg))) if !is_shadow => fpop!(reg),
                         (Type::Float, (Some(i), Some(f))) => fpop!(f) + &asm!("\tmovq {i}, {f}\n"),
-                        _ => (stack += 1, String::default()).1,
+                        _ => (stack += 8, String::default()).1,
                     };
                     match typ {
                         Type::Integer => idx += 1,
                         Type::Float => fdx += 1,
                     }
                 }
-                let bytes = stack * 8;
                 let shadow = ceil!(abi.shadow_space, abi.stack_alignment);
-                let pad = if (shadow + bytes) % 16 != 0 { 8 } else { 0 };
-                let clean = pad + bytes + shadow;
+                let pad = if (shadow + stack) % 16 != 0 { 8 } else { 0 };
+                let clean = pad + stack + shadow;
 
                 let pad = omit!(pad != 0, asm!("\tsub rsp, {pad}\n"));
                 let shadow = omit!(shadow != 0, asm!("\tsub rsp, {shadow}\n"));
