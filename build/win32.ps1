@@ -12,6 +12,6 @@ function Run-Mq {
     .\main.exe
 }
 
-foreach ($src in Get-Item -Path $args[0]) {
+foreach ($src in Get-Item -Path $args) {
     Run-Mq  $src
 }
