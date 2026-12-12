@@ -180,7 +180,7 @@ impl Expr {
                 let Some(define) = ctx.define.get(&name).cloned() else {
                     return Err(CompileError::Undefined(name.0));
                 };
-                let mut compile = |(params, body): (Vec<String>, Expr)| {
+                let mut compile = |(params, body): &(Vec<String>, Expr)| {
                     let into = |(typ, _): (Type, _)| asm!("_{typ}");
                     let name = name.0.clone() + &map!(args, into).concat();
                     let ir = IR::Call(ptr!(IR::Load(name.clone())), args_ir.clone());
@@ -207,8 +207,8 @@ impl Expr {
                         (typ, ir)
                     })
                 };
-                let unify = define.iter().find_map(|x| compile(x.clone()).ok());
-                unify.ok_or_else(|| compile(define[0].clone()).unwrap_err())
+                let unify = define.iter().find_map(|x| compile(x).ok());
+                unify.ok_or_else(|| compile(&define[0]).unwrap_err())
             }
             Expr::Array(val) => {
                 let arr: Vec<(Type, IR)> = remap!(val, |v| v.infer(ctx));
