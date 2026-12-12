@@ -129,5 +129,5 @@ fn main() {
         .name("mq_compile".into())
         .stack_size(16 * 1024 * 1024)
         .spawn(compile);
-    proc.unwrap().join().unwrap()
+    ok!(ok!(proc).join())
 }
