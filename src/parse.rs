@@ -57,7 +57,7 @@ impl Expr {
 
 impl Type {
     pub fn parse(src: &str) -> Option<Type> {
-        let is_class = |s: &str| s.chars().next().map_or(false, |c| c.is_uppercase());
+        let is_class = |s: &str| s.chars().next().is_some_and(|c| c.is_uppercase());
         match src.trim() {
             "Int" => Some(Type::Integer),
             "Float" => Some(Type::Float),
