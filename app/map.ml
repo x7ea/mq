@@ -6,6 +6,7 @@ let map(arr, func, idx) = (
 ) in
 let map(arr, func) = map(arr, func, 0) in
 
-let dup(n) = n * 2 in
-let a = [1, 2, 3, 4, 5] in
-map(a, dup) |> println
+let dup(n) = n * 2.5 in
+let a = [1.0, 2.0, 3.0, 4.0, 5.0] in
+let a[let a = 0.1 in 0] = (let a = 1 in 10.0) in
+a |> println
