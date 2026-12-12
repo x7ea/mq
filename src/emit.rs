@@ -173,7 +173,7 @@ impl IR {
             ($x: expr, $y: expr) => {{ if $x { $y } else { String::default() } }};
         }
         macro_rules! spill {
-            ($typ: expr, $val: expr) => {{
+            ($typ: expr, $val: expr) => {
                 match ($typ, $val.0.emit(ctx), $val.1.emit(ctx)) {
                     (Type::Float, n, m) => {
                         let (push, pop) = (fpush!(xmm0), fpop!(xmm0));
@@ -181,7 +181,7 @@ impl IR {
                     }
                     (_, n, m) => asm!("{n}\tpush {rax}\n{m}\tmov {rdx}, {rax}\n\tpop {rax}\n"),
                 }
-            }};
+            };
         }
         macro_rules! op {
             ($op: expr, $typ: expr, $val: expr) => {
