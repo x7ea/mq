@@ -281,7 +281,7 @@ impl IR {
             }
             IR::Store(name, value) => {
                 let Some(addr) = ctx.frame.var.get_index_of(name) else {
-                    return asm!("\tmov [{name}], {rax}\n");
+                    return asm!("{}\tmov [{name}], {rax}\n", value.emit(ctx));
                 };
                 match (ctx.frame.var[name], value.emit(ctx), (addr + 1) * 8) {
                     (Type::Integer, val, addr) => asm!("{val}\tmov [rbp-{addr}], {rax}\n"),
