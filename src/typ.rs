@@ -127,7 +127,7 @@ impl Expr {
             },
             Expr::Bind(name, value, expr) => match (*name.clone(), *value) {
                 (Expr::Type(bind), value) => match value.infer(ctx)? {
-                    (typ, _) if bind != typ => return Err(CompileError::Type(bind, typ.clone())),
+                    (typ, _) if bind != typ => Err(CompileError::Type(bind, typ.clone())),
                     _ => expr.infer(ctx),
                 },
                 (Expr::Variable(name), value) => transaction!(ctx.local.scope, {
@@ -149,7 +149,7 @@ impl Expr {
                     };
                     let is_var = |arg: Expr| match arg {
                         Expr::Variable(arg) => Ok(arg.to_owned()),
-                        _ => return Err(CompileError::Invalid),
+                        _ => Err(CompileError::Invalid),
                     };
                     let args: Vec<String> = remap!(args, is_var);
                     let signature = (name.clone(), args.len());
