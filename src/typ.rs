@@ -124,7 +124,7 @@ impl Expr {
                 (None, None) => Err(CompileError::Undefined(name.clone())),
             },
             Expr::Bind(name, value, expr) => match (*name.clone(), *value) {
-                (Expr::Type(bind), value) => match value.infer(ctx)? {
+                (Expr::Kind(bind), value) => match value.infer(ctx)? {
                     (typ, _) if bind != typ => Err(CompileError::Type(bind, typ.clone())),
                     _ => expr.infer(ctx),
                 },
@@ -158,7 +158,7 @@ impl Expr {
                     ctx.local.lib.insert(name.clone(), Type::Lambda(name));
                     expr.infer(ctx)?
                 }),
-                (Expr::String(name), Expr::Type(typ)) => transaction!(ctx.local.lib, {
+                (Expr::String(name), Expr::Kind(typ)) => transaction!(ctx.local.lib, {
                     ctx.extrn.insert(name.clone());
                     ctx.local.lib.insert(name, Type::Extern(ptr!(typ)));
                     expr.infer(ctx)?
@@ -244,7 +244,7 @@ impl Expr {
             },
             Expr::Index(value, idx) => read!(array, value, idx),
             Expr::Member(value, key) => read!(dict, value, key),
-            Expr::Type(typ) => Ok((typ, IR::Null)),
+            Expr::Kind(typ) => Ok((typ, IR::Null)),
         }
     }
 }
