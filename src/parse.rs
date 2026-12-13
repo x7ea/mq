@@ -7,6 +7,12 @@ impl Expr {
             Ok(Expr::Integer(int))
         } else if let Ok(float) = src.parse() {
             Ok(Expr::Float(float))
+        } else if let Some(typ) = Type::parse(&src) {
+            Ok(Expr::Kind(typ))
+        } else if let Some(name) = src.strip_prefix("r#") {
+            Expr::parse(name)
+        } else if src.chars().all(char::is_alphanumeric) {
+            Ok(Expr::Variable(src.to_string()))
         } else if let Some(src) = prefix!("let", src) {
             let (bind, expr) = split!(src, " in")?;
             let (name, value) = split!(&bind, " = ")?;
@@ -48,11 +54,7 @@ impl Expr {
             Ok(Expr::Member(parse!(obj), key))
         } else if let Ok((value, typ)) = rsplit!(&src, ":") {
             Ok(Expr::Bind(parse!(value), parse!(typ)))
-        } else if let Some(typ) = Type::parse(&src) {
-            Ok(Expr::Kind(typ))
         } else {
-            let name = src.strip_prefix("r#").unwrap_or(&src).to_string();
-            Ok(Expr::Variable(name))
         }
     }
 }
