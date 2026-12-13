@@ -1,10 +1,11 @@
-let reduce(arr, func, idx) = (
-    if idx + 1 < arr.len
-        then func(arr[idx], reduce(arr, func, idx + 1))
-        else arr[idx]
+let reduce(array, func, index) = (
+    if index + 1 < array.len then (
+        let next = reduce(array, func, index + 1) in
+        func(next, array[index])
+    ) else array[index]
 ) in
-let reduce(arr, func) = reduce(arr, func, 0) in
+let reduce(array, func) = reduce(array, func, 0) in
 
-let add(n, m) = n + m in
+let add(n, m) = n * m in
 let a = [1, 2, 3, 4, 5] in
 reduce(a, add) |> println
