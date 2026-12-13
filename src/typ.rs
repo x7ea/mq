@@ -8,8 +8,7 @@ impl Expr {
             Vec::default()
         ));
         Expr::Bind(main.clone(), ptr!(self.clone()), main).infer(ctx)?;
-        let asm = Assembly::new(ctx.extrn.clone(), map!(ctx.frame, |x| x.1), abi);
-        Ok(asm.emit())
+        Ok(Assembly::new(ctx.extrn.clone(), map!(ctx.frame, |x| x.1), abi).emit())
     }
 
     pub fn infer(&self, ctx: &mut Context) -> Result<(Type, IR), CompileError> {
