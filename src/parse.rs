@@ -11,6 +11,8 @@ impl Expr {
             Ok(Expr::Kind(typ))
         } else if let Some(name) = src.strip_prefix("r#") {
             Expr::parse(name)
+        } else if src.starts_with("_") {
+            Ok(Expr::Variable(src.to_string()))
         } else if src.chars().all(char::is_alphanumeric) {
             Ok(Expr::Variable(src.to_string()))
         } else if let Some(src) = prefix!("let", src) {
