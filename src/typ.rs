@@ -125,7 +125,7 @@ impl Expr {
             },
             Expr::Bind(name, value, expr) => match (*name.clone(), *value) {
                 (Expr::Type(bind), value) => match value.infer(ctx)? {
-                    (typ, _) if bind != typ => Err(CompileError::Type(bind, typ.clone())),
+                    (typ, _) if *bind != typ => Err(CompileError::Type(*bind, typ.clone())),
                     _ => expr.infer(ctx),
                 },
                 (Expr::Variable(name), value) => transaction!(ctx.local.scope, {
@@ -160,7 +160,7 @@ impl Expr {
                 }),
                 (Expr::String(name), Expr::Type(typ)) => transaction!(ctx.local.lib, {
                     ctx.extrn.insert(name.clone());
-                    ctx.local.lib.insert(name, Type::Extern(ptr!(typ)));
+                    ctx.local.lib.insert(name, Type::Extern(ptr!(*typ)));
                     expr.infer(ctx)?
                 }),
                 (Expr::Member(value, key), update) => write!(dict, value, key, update, expr),
@@ -244,7 +244,7 @@ impl Expr {
             },
             Expr::Index(value, idx) => read!(array, value, idx),
             Expr::Member(value, key) => read!(dict, value, key),
-            Expr::Type(typ) => Ok((typ, IR::Null)),
+            Expr::Type(typ) => Ok((*typ, IR::Null)),
         }
     }
 }
