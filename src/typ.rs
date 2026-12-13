@@ -237,13 +237,13 @@ impl Expr {
                     if !layout.iter().zip(&map).all(|((n, _), (m, _))| n == m) {
                         return Err(CompileError::Duplicate(name));
                     }
-                    let name = {
-                        let diff = |((_, n), (_, m))| if n != m { Some(m) } else { None };
-                        let args: Vec<&Type> = layout.iter().zip(&map).filter_map(diff).collect();
-                        name + &map!(args, |typ| asm!("_{typ}")).concat()
+                    let diff = |((_, n), (_, m))| if n != m { Some(m) } else { None };
+                    let args = layout.iter().zip(&map).filter_map(diff).cloned().collect();
+                    {
+                        let name = name + &map!(args, |typ| asm!("_{typ}")).concat();
+                        ctx.local.table.insert(name.clone(), map.clone());
                     };
-                    ctx.local.table.insert(name.clone(), map.clone());
-                    return Ok(alloc!(map!(dict, |x| x.1), Type::Class(name.clone())));
+                    return Ok(alloc!(map!(dict, |x| x.1), Type::Class(name.clone(), args)));
                 };
                 let typ = {
                     let name = name.unwrap_or(ctx.local.table.len().to_string());
