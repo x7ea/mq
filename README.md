@@ -1,4 +1,2 @@
 # Mq
-```bash
-python3 mq.py app/*.ml
-```
+関数型プログラミング言語（ML系）
