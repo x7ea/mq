@@ -234,7 +234,11 @@ impl Expr {
                     && let Some(layout) = ctx.local.table.get(&name)
                     && *layout != map
                 {
-                    return Err(CompileError::Duplicate(name));
+                    let mut cmp = layout.iter().zip(&map);
+                    if cmp.all(|((n, _), (m, _))| n == m) {
+                    } else {
+                        return Err(CompileError::Duplicate(name));
+                    }
                 };
                 let typ = {
                     let name = name.unwrap_or(ctx.local.table.len().to_string());
@@ -328,10 +332,6 @@ macro_rules! map {
 #[macro_export]
 macro_rules! remap {
     ($x: expr, $f: expr) => {{ $x.clone().into_iter().map($f).collect::<Result<_, _>>()? }};
-}
-#[macro_export]
-macro_rules! filter {
-    ($x: expr, $f: expr) => {{ $x.iter().filter($f).collect::<Vec<_>>() }};
 }
 
 #[macro_export]
