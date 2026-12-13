@@ -43,13 +43,12 @@ impl Expr {
         macro_rules! array {
             ($arr: expr, $idx: expr) => {
                 match ($arr.infer(ctx)?, $idx.infer(ctx)?) {
-                    ((Type::Array(typ), arr_ir), (idx @ Type::Integer, idx_ir)) => (*typ, {
-                        let (_, len) = Expr::Member($arr, String::from("len")).infer(ctx)?;
-                        let round = ptr!(IR::Mod((ptr!(idx_ir), ptr!(len))));
-                        let offset = IR::Add(idx.to_basic(), (ptr!(IR::Integer(1)), round));
-                        let addr = IR::Mul(idx.to_basic(), (ptr!(IR::Integer(8)), ptr!(offset)));
-                        ptr!(IR::Add(BasicType::Integer, (ptr!(arr_ir), ptr!(addr))))
-                    }),
+                    ((Type::Array(typ, len), arr_ir), (Type::Integer, idx_ir)) => {
+                        let round = ptr!(IR::Mod((ptr!(idx_ir), ptr!(IR::Integer(len as i64)))));
+                        let addr = ptr!(IR::Mul(BasicType::Integer, (ptr!(IR::Integer(8)), round)));
+                        let addr = ptr!(IR::Add(BasicType::Integer, (ptr!(arr_ir), addr)));
+                        (*typ, addr)
+                    }
                     ((arr, _), (idx, _)) => return Err(CompileError::Index(arr, idx)),
                 }
             };
@@ -210,13 +209,12 @@ impl Expr {
                 unify.ok_or_else(|| compile(&define[0]).unwrap_err())
             }
             Expr::Array(val) => {
-                let mut arr: Vec<(Type, IR)> = remap!(val, |v| v.infer(ctx));
-                let Some((typ, _)) = arr.first().cloned() else {
+                let arr: Vec<(Type, IR)> = remap!(val, |v| v.infer(ctx));
+                let Some((typ, _)) = arr.first() else {
                     return Err(CompileError::Invalid);
                 };
-                arr.insert(0, (Type::Integer, IR::Integer(arr.len() as i64)));
-                match arr[1..].iter().all(|(x, _)| *x == typ) {
-                    true => Ok(alloc!(arr, Type::Array(ptr!(typ.clone())))),
+                match arr[1..].iter().all(|(x, _)| x == typ) {
+                    true => Ok(alloc!(arr, Type::Array(ptr!(typ.clone()), arr.len()))),
                     false => Err(CompileError::Invalid),
                 }
             }
@@ -237,12 +235,12 @@ impl Expr {
                 Ok(alloc!(map!(dict, |x| x.1), typ))
             }
             Expr::Member(value, key) if key == "len" => match value.infer(ctx)? {
-                (Type::Array(_), ir) => Ok((Type::Integer, IR::Read(BasicType::Integer, ptr!(ir)))),
+                (Type::Array(_typ, size), _) => Ok((Type::Integer, IR::Integer(size as i64))),
                 (Type::Class(name), _) => match ctx.local.table.get(&name) {
                     Some(layout) => Ok((Type::Integer, IR::Integer(layout.len() as i64))),
                     None => Err(CompileError::Undefined(name)),
                 },
-                (typ, _) => Err(CompileError::Type(Type::Array(ptr!(Type::Integer)), typ)),
+                _ => Err(CompileError::Invalid),
             },
             Expr::Index(value, idx) => read!(array, value, idx),
             Expr::Member(value, key) => read!(dict, value, key),
@@ -256,7 +254,7 @@ impl Display for Type {
         match self {
             Type::Extern(typ) => write!(f, "Extern{typ}"),
             Type::Lambda(name) => write!(f, "Lambda{}", name.to_uppercase()),
-            Type::Array(typ) => write!(f, "Array{typ}"),
+            Type::Array(typ, len) => write!(f, "Array{typ}{len}"),
             Type::Class(name) => write!(f, "{name}"),
             typ => write!(f, "{typ:?}"),
         }
@@ -273,7 +271,8 @@ impl PartialEq for Type {
             | (Type::Lambda(_), Type::Lambda(_))
             | (Type::None, Type::None) => true,
             (Type::Class(n), Type::Class(m)) => n == m,
-            (Type::Extern(n), Type::Extern(m)) | (Type::Array(n), Type::Array(m)) => n == m,
+            (Type::Extern(n), Type::Extern(m)) => n == m,
+            (Type::Array(n, i), Type::Array(m, j)) => n == m && i == j,
             (Type::Any, _) | (_, Type::Any) => true,
             _ => false,
         }
