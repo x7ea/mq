@@ -35,7 +35,6 @@ let len(n) = (let Str = n in let "strlen" = Int in strlen(n)) in
 let r#Add(n, m) = (
     let "strcat" = None in
     let buf = calloc(len(n) + len(m), 1) in
-    let _ = strcat(buf, n) in
-    let _ = strcat(buf, m) in
+    let _ = strcat(buf, n) in let _ = strcat(buf, m) in
     buf
 ) in
