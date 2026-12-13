@@ -76,7 +76,7 @@ pub enum Type {
     String,
     Bool,
     Class(String),
-    Array(Box<Type>, usize),
+    Array(Box<Type>),
     Extern(Box<Type>),
     Lambda(String),
     None,
