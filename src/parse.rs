@@ -74,16 +74,11 @@ impl Type {
             "Str" => Ok(Type::String),
             "None" => Ok(Type::None),
             "()" => Ok(Type::Any),
-            name => {
-                if is_class(name) {
-                    return Ok(Type::Class(name.to_owned(), Vec::new()));
-                };
-                if let Ok((name, args)) = surround!(&src, "<", ">") {
-                    return Ok(Type::Class(name.to_owned(), serial!(&args, Type::parse)));
-                } else {
-                    return Err(ParseError::Invalid(name.to_owned()));
-                }
-            }
+            name => match surround!(&src, "<", ">") {
+                Ok((name, args)) => Ok(Type::Class(name, serial!(&args, Type::parse))),
+                _ if is_class(name) => Ok(Type::Class(name.to_owned(), Vec::default())),
+                _ => Err(ParseError::Invalid(name.to_owned())),
+            },
         }
     }
 }
