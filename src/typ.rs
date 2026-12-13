@@ -43,7 +43,8 @@ impl Expr {
         macro_rules! array {
             ($arr: expr, $idx: expr) => {
                 match ($arr.infer(ctx)?, $idx.infer(ctx)?) {
-                    ((Type::Array(typ, len), arr_ir), (Type::Integer, idx_ir)) => {
+                    ((Type::Array(typ), arr_ir), (Type::Integer, idx_ir)) => {
+                        let len = ptr!(IR::Read(BasicType::Integer,))
                         let round = ptr!(IR::Mod((ptr!(idx_ir), ptr!(IR::Integer(len as i64)))));
                         let addr = ptr!(IR::Mul(BasicType::Integer, (ptr!(IR::Integer(8)), round)));
                         let addr = ptr!(IR::Add(BasicType::Integer, (ptr!(arr_ir), addr)));
@@ -235,7 +236,7 @@ impl Expr {
                 Ok(alloc!(map!(dict, |x| x.1), typ))
             }
             Expr::Member(value, key) if key == "len" => match value.infer(ctx)? {
-                (Type::Array(_typ, size), _) => Ok((Type::Integer, IR::Integer(size as i64))),
+                (Type::Array(_), ir) => Ok((Type::Integer, IR::Read(BasicType::Integer, ptr!(ir)))),
                 (Type::Class(name), _) => match ctx.local.table.get(&name) {
                     Some(layout) => Ok((Type::Integer, IR::Integer(layout.len() as i64))),
                     None => Err(CompileError::Undefined(name)),
