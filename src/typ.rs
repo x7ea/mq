@@ -210,12 +210,13 @@ impl Expr {
                 unify.ok_or_else(|| compile(&define[0]).unwrap_err())
             }
             Expr::Array(val) => {
-                let arr: Vec<(Type, IR)> = remap!(val, |v| v.infer(ctx));
-                let Some((typ, _)) = arr.first() else {
+                let mut arr: Vec<(Type, IR)> = remap!(val, |v| v.infer(ctx));
+                let Some((typ, _)) = arr.first().cloned() else {
                     return Err(CompileError::Invalid);
                 };
-                match arr[1..].iter().all(|(x, _)| x == typ) {
-                    true => Ok(alloc!(arr, Type::Array(ptr!(typ.clone()), arr.len()))),
+                arr.insert(0, (Type::Integer, IR::Integer(arr.len() as i64)));
+                match arr[1..].iter().all(|(x, _)| *x == typ) {
+                    true => Ok(alloc!(arr, Type::Array(ptr!(typ.clone())))),
                     false => Err(CompileError::Invalid),
                 }
             }
