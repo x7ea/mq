@@ -15,6 +15,10 @@ impl Expr {
             Ok(Expr::Variable(src.to_string()))
         } else if src.chars().all(char::is_alphanumeric) {
             Ok(Expr::Variable(src.to_string()))
+        } else if let Some(src) = prefix!("typeof", src) {
+            Ok(Expr::TypeOf(parse!(src)))
+        } else if let Some(src) = prefix!("sizeof", src) {
+            Ok(Expr::SizeOf(parse!(src)))
         } else if let Some(src) = prefix!("let", src) {
             let (bind, expr) = split!(src, " in")?;
             let (name, value) = split!(&bind, " = ")?;
