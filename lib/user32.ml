@@ -1,5 +1,4 @@
 let msgbox(text) = (
-    let Str = text in
     let "MessageBoxA" = Int in
-    r#MessageBoxA(0, text, "Mq", 1) == 1
+    r#MessageBoxA(0, text: Str, "Mq", 1) == 1
 ) in
