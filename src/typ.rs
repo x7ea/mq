@@ -34,7 +34,7 @@ impl Expr {
                 let (typ @ Type::Class(_, _), value_ir) = $value.infer(ctx)? else {
                     return Err(CompileError::Invalid);
                 };
-                let layout = ctx.local.table[&typ.to_string()].clone();
+                let layout = ctx.table[&typ.to_string()].clone();
                 match layout.get_index_of(&$key) {
                     Some(offset) => {
                         let typ = layout[&$key].clone();
@@ -231,7 +231,7 @@ impl Expr {
                 let dict: Vec<(String, (Type, IR))> = remap!(val, |(k, v)| Ok((k, v.infer(ctx)?)));
                 let map: IndexMap<String, Type> = count!(dict, |x| (x.1.0, x.1.1.0));
                 if let Some(name) = name.clone()
-                    && let Some(layout) = ctx.local.table.get(&name)
+                    && let Some(layout) = ctx.table.get(&name)
                     && *layout != map
                 {
                     if !layout.iter().zip(&map).all(|((n, _), (m, _))| n == m) {
@@ -240,12 +240,12 @@ impl Expr {
                     let diff = |((_, n), (_, m))| if n != m { Some(m) } else { None };
                     let args = layout.iter().zip(&map).filter_map(diff).cloned().collect();
                     let class = Type::Class(name.clone(), args);
-                    ctx.local.table.insert(class.to_string(), map.clone());
+                    ctx.table.insert(class.to_string(), map.clone());
                     return Ok(alloc!(map!(dict, |x| x.1), class));
                 };
                 let typ = {
-                    let name = name.unwrap_or(ctx.local.table.len().to_string());
-                    ctx.local.table.insert(name.clone(), map);
+                    let name = name.unwrap_or(ctx.table.len().to_string());
+                    ctx.table.insert(name.clone(), map);
                     Type::Class(name, Vec::default())
                 };
                 Ok(alloc!(map!(dict, |x| x.1), typ))
@@ -254,7 +254,7 @@ impl Expr {
             Expr::Member(value, key) => read!(dict, value, key),
             Expr::SizeOf(value) => match value.infer(ctx)? {
                 (Type::Array(_typ, size), _) => Ok((Type::Integer, IR::Integer(size as i64))),
-                (Type::Class(name, _), _) => match ctx.local.table.get(&name) {
+                (Type::Class(name, _), _) => match ctx.table.get(&name) {
                     Some(layout) => Ok((Type::Integer, IR::Integer(layout.len() as i64))),
                     None => Err(CompileError::Undefined(name)),
                 },
