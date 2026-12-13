@@ -16,7 +16,7 @@ impl Expr {
             ($op: ident, $n: expr, $m: expr, $ret: expr, $arg: pat) => {{
                 let ((n, ir_n), (m, ir_m)) = ($n.infer(ctx)?, $m.infer(ctx)?);
                 let Some(typ @ $arg) = n.unify(&m) else {
-                    let overload = ptr!(Expr::Variable(String::from(stringify!($op)),));
+                    let overload = ptr!(Expr::Variable(String::from(stringify!($op))));
                     return Expr::Apply(overload, vec![*$n.clone(), *$m.clone()]).infer(ctx);
                 };
                 let ir = IR::$op(typ.to_basic(), (ptr!(ir_n), ptr!(ir_m)));
