@@ -305,7 +305,7 @@ impl PartialEq for Type {
             | (Type::Float, Type::Float)
             | (Type::Lambda(_), Type::Lambda(_))
             | (Type::Unit, Type::Unit) => true,
-            (Type::Class(n), Type::Class(m)) => n == m,
+            (Type::Class(n, _), Type::Class(m, _)) => n == m,
             (Type::Extern(n), Type::Extern(m)) => n == m,
             (Type::Array(n, i), Type::Array(m, j)) => n == m && i == j,
             (Type::Any, _) | (_, Type::Any) => true,
