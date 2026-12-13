@@ -72,28 +72,24 @@ impl Expr {
                 Ok((ret, IR::Block(vec![write_ir, expr_ir])))
             }};
         }
-        macro_rules! init {
-            ($len: expr) => {{
-                let size = vec![
-                    (BasicType::Integer, IR::Integer($len as i64)),
-                    (BasicType::Integer, IR::Integer(8)),
-                ];
-                ptr!(IR::Call(ptr!(IR::Load(String::from("calloc"))), size))
-            }};
-        }
         macro_rules! alloc {
             ($value: expr, $typ: expr) => {{
                 let temp = ctx.local.var.len().to_string();
-                let init = vec![IR::Store(temp.to_owned(), init!($value.len()))];
+                let size = vec![
+                    (BasicType::Integer, IR::Integer($value.len() as i64)),
+                    (BasicType::Integer, IR::Integer(8)),
+                ];
+                let call = ptr!(IR::Call(ptr!(IR::Load(String::from("calloc"))), size));
+                let (init, temp) = (vec![IR::Store(temp.to_owned(), call)], IR::Load(temp));
                 let set: Vec<IR> = count!($value, |(offset, (typ, val))| {
                     let addr = ptr!(IR::Add(
                         BasicType::Integer,
-                        (ptr!(IR::Load(temp)), ptr!(IR::Integer(offset as i64 * 8)))
+                        (ptr!(temp.clone()), ptr!(IR::Integer(offset as i64 * 8)))
                     ));
                     IR::Write(typ.to_basic(), addr, ptr!(val.clone()))
                 });
                 ctx.local.var.push($typ.clone());
-                ($typ, IR::Block([init, set, vec![IR::Load(temp)]].concat()))
+                ($typ, IR::Block([init, set, vec![temp]].concat()))
             }};
         }
         match self.clone() {
@@ -214,10 +210,11 @@ impl Expr {
                 unify.ok_or_else(|| compile(&define[0]).unwrap_err())
             }
             Expr::Init(typ, size) => {
-                let mut arr: Vec<(Type, IR)> = remap!(val, |v| v.infer(ctx));
-                let Some((typ, _)) = arr.first().cloned() else {
-                    return Err(CompileError::Invalid);
-                };
+                let size = vec![
+                    (BasicType::Integer, IR::Integer($value.len() as i64)),
+                    (BasicType::Integer, IR::Integer(8)),
+                ];
+                let call = ptr!(IR::Call(ptr!(IR::Load(String::from("calloc"))), size));
                 arr.insert(0, (Type::Integer, IR::Integer(arr.len() as i64)));
                 match arr[1..].iter().all(|(x, _)| *x == typ) {
                     true => Ok(alloc!(arr, Type::Array(ptr!(typ.clone())))),
