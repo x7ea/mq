@@ -16,7 +16,6 @@ let print(arr, idx) = (
     ) else print("]")
 ) in
 let print(arr) = (let _ = printf("[ ") in print(arr, 0)) in
-
 let println(x) = (let _ = print(x) in print("\n")) in
 
 let input() = (
@@ -24,10 +23,14 @@ let input() = (
     let _ = scanf("%[^\n]%*1[\n]", buf) in buf
 ) in
 
-let len(this) = (let "strlen" = Int in strlen(this: Str)) in
-
 let r#Add(n, m) = (
     let "strcat" = None in
     let buf = calloc(len(n) + len(m), 1) in
     let _ = strcat(buf, n) in let _ = strcat(buf, m) in buf
 ) in
+let len(this) = (let "strlen" = Int in strlen(this: Str)) in
+
+let clone(object) = (
+    let "calloc" = Str in
+    calloc(object.len, 8)
+)
