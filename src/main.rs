@@ -60,7 +60,6 @@ pub struct Context {
     define: IndexMap<Proto, Vec<Lambda>>,
     used: IndexMap<String, Type>,
     extrn: IndexSet<String>,
-    table: IndexMap<String, IndexMap<String, Type>>,
 }
 
 type Proto = (String, usize);
@@ -71,6 +70,7 @@ pub struct LexicalScope {
     var: Vec<Type>,
     lib: IndexMap<String, Type>,
     scope: IndexMap<String, (Type, usize)>,
+    table: IndexMap<String, IndexMap<String, Type>>,
 }
 
 #[derive(Clone, Debug, Eq)]
@@ -79,7 +79,7 @@ pub enum Type {
     Float,
     String,
     Bool,
-    Class(String, Vec<Type>),
+    Class(String),
     Array(Box<Type>, usize),
     Extern(Box<Type>),
     Lambda(String),
