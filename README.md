@@ -1,2 +1,4 @@
 # Mq
-ML系言語
+```bash
+python3 mq.py app/*.ml
+```
