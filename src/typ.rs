@@ -44,7 +44,7 @@ impl Expr {
             ($arr: expr, $idx: expr) => {
                 match ($arr.infer(ctx)?, $idx.infer(ctx)?) {
                     ((Type::Array(typ), arr_ir), (Type::Integer, idx_ir)) => {
-                        let len = ptr!(IR::Read(BasicType::Integer,))
+                        let (_,len) = ptr!(IR::Read(BasicType::Integer,))
                         let round = ptr!(IR::Mod((ptr!(idx_ir), ptr!(IR::Integer(len as i64)))));
                         let addr = ptr!(IR::Mul(BasicType::Integer, (ptr!(IR::Integer(8)), round)));
                         let addr = ptr!(IR::Add(BasicType::Integer, (ptr!(arr_ir), addr)));
@@ -241,7 +241,7 @@ impl Expr {
                     Some(layout) => Ok((Type::Integer, IR::Integer(layout.len() as i64))),
                     None => Err(CompileError::Undefined(name)),
                 },
-                _ => Err(CompileError::Invalid),
+                (typ, _) => Err(CompileError::Type(Type::Array(ptr!(Type::Integer)), typ)),
             },
             Expr::Index(value, idx) => read!(array, value, idx),
             Expr::Member(value, key) => read!(dict, value, key),
