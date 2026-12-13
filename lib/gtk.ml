@@ -1,8 +1,8 @@
 let msgbox(content) = (
-    let "gtk_init" = None in
+    let "gtk_init" = Unit in
     let "gtk_dialog_run" = Int in
     let "gtk_message_dialog_new" = Dialog in
-    let "gtk_widget_destroy" = None in
+    let "gtk_widget_destroy" = Unit in
 
     let _ = gtk_init(0, 0) in
     let dialog = gtk_message_dialog_new(0, 4, 0, 5, content: Str) in
