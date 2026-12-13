@@ -32,7 +32,7 @@ pub enum Expr {
     // Reference
     Variable(String),
     Apply(Box<Expr>, Vec<Expr>),
-
+    Constraint(Box<Expr>, Type),
     Bind(Box<Expr>, Box<Expr>, Box<Expr>),
     If(Box<Expr>, Box<Expr>, Box<Expr>),
     // Operator
