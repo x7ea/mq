@@ -31,7 +31,7 @@ impl Expr {
         }
         macro_rules! dict {
             ($value: expr, $key: expr) => {{
-                let (typ @ Type::Class(class, args), value_ir) = $value.infer(ctx)? else {
+                let (typ @ Type::Class(_, _), value_ir) = $value.infer(ctx)? else {
                     return Err(CompileError::Invalid);
                 };
                 let layout = ctx.local.table[&typ.to_string()].clone();
