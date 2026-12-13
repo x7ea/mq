@@ -123,11 +123,14 @@ impl Expr {
                 (_, Some(typ)) => Ok((typ.clone(), IR::Load(name))),
                 (None, None) => Err(CompileError::Undefined(name.clone())),
             },
+            Expr::Constraint(value, bind) => {
+                let (typ, value) = value.infer(ctx)?;
+                match bind.unify(&typ) {
+                    Some(typ) => Ok((typ, value)),
+                    _ => Err(CompileError::Type(bind, typ)),
+                }
+            }
             Expr::Bind(name, value, expr) => match (*name.clone(), *value) {
-                (Expr::Kind(bind), value) => match value.infer(ctx)? {
-                    (typ, _) if bind != typ => Err(CompileError::Type(bind, typ.clone())),
-                    _ => expr.infer(ctx),
-                },
                 (Expr::Variable(name), value) => transaction!(ctx.local.scope, {
                     let (typ, value_ir) = value.infer(ctx)?;
                     if name.starts_with("_") {
