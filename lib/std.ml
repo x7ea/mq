@@ -10,7 +10,7 @@ let print(x) = (printf("%g", x: Float)) in
 let print(x) = (print(if x then "true" else "false")) in
 
 let print(arr, idx) = (
-    if arr.len != idx then (
+    if (sizeof arr) != idx then (
         let _ = print(arr[idx]) in let _ = print(", ") in
         print(arr, idx + 1)
     ) else print("]")
@@ -25,10 +25,10 @@ let input() = (
 
 let r#Add(n, m) = (
     let "strcat" = None in
-    let buf = calloc(len(n) + len(m), 1) in
+    let buf = calloc(sizeof(n: Str) + sizeof(m: Str), 1) in
     let _ = strcat(buf, n) in let _ = strcat(buf, m) in buf
 ) in
-let len(this) = (let "strlen" = Int in strlen(this: Str)) in
+let sizeof(this) = (let "strlen" = Int in strlen(this: Str)) in
 
 let clone(object) = (
     let "calloc" = Str in
