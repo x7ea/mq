@@ -33,8 +33,7 @@ let sizeof(this) = (let "strlen" = Int in strlen(this: Str)) in
 let clone(obj) = (
     let "memcpy" = None in
     let "calloc" = typeof obj in
-    let size = (sizeof obj) * 8 in
-    let buf = calloc(size, 1) in
-    let _ = memcpy(buf, obj, size) in
+    let buf = calloc(sizeof obj, 1) in
+    let _ = memcpy(buf, obj, sizeof obj) in
     buf
 ) in
