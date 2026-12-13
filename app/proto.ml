@@ -10,4 +10,4 @@ let a = list("A") in
 let b = list("B") in
 let _ = link(a, b) in
 
-println(sizeof a)
+println(a.car + a.cdr.car)
