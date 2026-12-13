@@ -1,4 +1,4 @@
-let _proto = List { car: Str, cdr: List } in
+let _proto = List { car: T, cdr: List } in
 let link(x, y) = (
     if x.cdr == List
         then (let x.cdr = y in x)
