@@ -31,10 +31,10 @@ impl Expr {
         }
         macro_rules! dict {
             ($value: expr, $key: expr) => {{
-                let (typ @ Type::Class(_, _), value_ir) = $value.infer(ctx)? else {
+                let (Type::Class(name), value_ir) = $value.infer(ctx)? else {
                     return Err(CompileError::Invalid);
                 };
-                let layout = ctx.table[&typ.to_string()].clone();
+                let layout = ctx.local.table[&name].clone();
                 match layout.get_index_of(&$key) {
                     Some(offset) => {
                         let typ = layout[&$key].clone();
@@ -231,22 +231,15 @@ impl Expr {
                 let dict: Vec<(String, (Type, IR))> = remap!(val, |(k, v)| Ok((k, v.infer(ctx)?)));
                 let map: IndexMap<String, Type> = count!(dict, |x| (x.1.0, x.1.1.0));
                 if let Some(name) = name.clone()
-                    && let Some(layout) = ctx.table.get(&name)
+                    && let Some(layout) = ctx.local.table.get(&name)
                     && *layout != map
                 {
-                    if !layout.iter().zip(&map).all(|((n, _), (m, _))| n == m) {
-                        return Err(CompileError::Duplicate(name));
-                    }
-                    let diff = |((_, n), (_, m))| if n != m { Some(m) } else { None };
-                    let args = layout.iter().zip(&map).filter_map(diff).cloned().collect();
-                    let class = Type::Class(name.clone(), args);
-                    ctx.table.insert(class.to_string(), map.clone());
-                    return Ok(alloc!(map!(dict, |x| x.1), class));
+                    return Err(CompileError::Duplicate(name));
                 };
                 let typ = {
-                    let name = name.unwrap_or(ctx.table.len().to_string());
-                    ctx.table.insert(name.clone(), map);
-                    Type::Class(name, Vec::default())
+                    let name = name.unwrap_or(ctx.local.table.len().to_string());
+                    ctx.local.table.insert(name.clone(), map);
+                    Type::Class(name)
                 };
                 Ok(alloc!(map!(dict, |x| x.1), typ))
             }
@@ -254,7 +247,7 @@ impl Expr {
             Expr::Member(value, key) => read!(dict, value, key),
             Expr::SizeOf(value) => match value.infer(ctx)? {
                 (Type::Array(_typ, size), _) => Ok((Type::Integer, IR::Integer(size as i64))),
-                (Type::Class(name, _), _) => match ctx.table.get(&name) {
+                (Type::Class(name), _) => match ctx.local.table.get(&name) {
                     Some(layout) => Ok((Type::Integer, IR::Integer(layout.len() as i64))),
                     None => Err(CompileError::Undefined(name)),
                 },
@@ -290,7 +283,7 @@ impl Display for Type {
             Type::Extern(typ) => write!(f, "Extern{typ}"),
             Type::Lambda(name) => write!(f, "Lambda{}", name.to_uppercase()),
             Type::Array(typ, len) => write!(f, "Array{typ}{len}"),
-            Type::Class(name, args) => write!(f, "{name}{}", map!(args, |x| asm!("{x}")).concat()),
+            Type::Class(name) => write!(f, "{name}"),
             typ => write!(f, "{typ:?}"),
         }
     }
@@ -305,7 +298,7 @@ impl PartialEq for Type {
             | (Type::Float, Type::Float)
             | (Type::Lambda(_), Type::Lambda(_))
             | (Type::None, Type::None) => true,
-            (Type::Class(n, _), Type::Class(m, _)) => n == m,
+            (Type::Class(n), Type::Class(m)) => n == m,
             (Type::Extern(n), Type::Extern(m)) => n == m,
             (Type::Array(n, i), Type::Array(m, j)) => n == m && i == j,
             (Type::Any, _) | (_, Type::Any) => true,
