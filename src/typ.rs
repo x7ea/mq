@@ -187,8 +187,7 @@ impl Expr {
                     return Err(CompileError::Undefined(name.0));
                 };
                 let mut compile = |(params, body): &(Vec<String>, Expr)| {
-                    let mangle = |(typ, _): (Type, _)| asm!("_{typ}");
-                    let name = name.0.clone() + &map!(args, mangle).concat();
+                    let name = name.0.clone() + &map!(args, |(typ, _)| asm!("_{typ}")).concat();
                     let ir = IR::Call(ptr!(IR::Load(name.clone())), args_ir.clone());
                     if let Some(typ) = ctx.used.get(&name) {
                         return Ok((typ.clone(), ir));
