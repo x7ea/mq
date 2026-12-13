@@ -238,9 +238,13 @@ impl Expr {
                     if !cmp.all(|((n, _), (m, _))| n == m) {
                         return Err(CompileError::Duplicate(name));
                     }
-                    let diff = |((_, n), (_, m))| if n != m { Some(m) } else { None };
-                    let generic_args: Vec<&Type> = cmp.filter_map(diff).collect();
-                    let name = name + &map!(generic_args, |typ| asm!("_{typ}")).concat();
+                    let name = {
+                        let diff = |((_, n), (_, m))| if n != m { Some(m) } else { None };
+                        let generic_args: Vec<&Type> = cmp.filter_map(diff).collect();
+                        name + &map!(generic_args, |typ| asm!("_{typ}")).concat()
+                    };
+                    ctx.local.table.insert(name.clone(), map.clone());
+                    return Ok(alloc!(map!(dict, |x| x.1), Type::Class(name.clone())));
                 };
                 let typ = {
                     let name = name.unwrap_or(ctx.local.table.len().to_string());
