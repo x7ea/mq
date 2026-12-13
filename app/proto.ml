@@ -1,6 +1,6 @@
 let _proto = List { car: T, cdr: List } in
 let link(x, y) = (
-    if x.cdr == None
+    if x.cdr == List
         then (let x.cdr = y in x)
         else link(x.cdr, y)
 ) in
