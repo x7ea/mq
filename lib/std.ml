@@ -30,9 +30,9 @@ let input() = (
     buf
 ) in
 
-let len(n) = (
-    let Str = n in
-    let "strlen" = Int in strlen(n)
+let len(this) = (
+    let Str = this in
+    let "strlen" = Int in strlen(this)
 ) in
 
 let r#Add(n, m) = (
