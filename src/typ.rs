@@ -20,7 +20,10 @@ impl Expr {
                         $ret.unwrap_or(typ.clone()),
                         IR::$op(typ.to_basic(), (ptr!(ir_n), ptr!(ir_m))),
                     )),
-                    _ => Err(CompileError::Type(n, m)),
+                    _ => {
+                        let overload = ptr!(Expr::Variable(String::from(stringify!($op)),));
+                        Expr::Apply(overload, vec![*$n.clone(), *$m.clone()]).infer(ctx)
+                    }
                 }
             }};
         }
