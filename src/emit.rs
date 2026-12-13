@@ -296,10 +296,9 @@ impl IR {
             IR::Call(func, args) => {
                 let mut push = String::new();
                 for (typ, arg) in args.iter().rev() {
-                    push += &arg.emit(ctx);
                     push += &match typ {
-                        Type::Integer => asm!("\tpush {rax}\n"),
-                        Type::Float => fpush!(xmm0),
+                        Type::Integer => arg.emit(ctx) + &asm!("\tpush {rax}\n"),
+                        Type::Float => arg.emit(ctx) + &fpush!(xmm0),
                     };
                 }
                 let mut mov = String::new();
