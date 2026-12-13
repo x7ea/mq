@@ -83,7 +83,7 @@ pub enum Type {
     Array(Box<Type>, usize),
     Extern(Box<Type>),
     Lambda(String),
-    Unit,
+    None,
     Any,
 }
 
