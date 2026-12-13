@@ -43,13 +43,13 @@ impl Expr {
         macro_rules! array {
             ($arr: expr, $idx: expr) => {
                 match ($arr.infer(ctx)?, $idx.infer(ctx)?) {
-                    ((Type::Array(typ), arr_ir), (Type::Integer, idx_ir)) => {
-                        let (_,len) = ptr!(IR::Read(BasicType::Integer,))
-                        let round = ptr!(IR::Mod((ptr!(idx_ir), ptr!(IR::Integer(len as i64)))));
-                        let addr = ptr!(IR::Mul(BasicType::Integer, (ptr!(IR::Integer(8)), round)));
-                        let addr = ptr!(IR::Add(BasicType::Integer, (ptr!(arr_ir), addr)));
-                        (*typ, addr)
-                    }
+                    ((Type::Array(typ), arr_ir), (idx @ Type::Integer, idx_ir)) => (*typ, {
+                        let (_, len) = Expr::Member($arr, String::from("len")).infer(ctx)?;
+                        let round = ptr!(IR::Mod((ptr!(idx_ir), ptr!(len))));
+                        let offset = IR::Add(idx.to_basic(), (ptr!(IR::Integer(1)), round));
+                        let addr = IR::Mul(idx.to_basic(), (ptr!(IR::Integer(8)), ptr!(offset)));
+                        ptr!(IR::Add(BasicType::Integer, (ptr!(arr_ir), ptr!(addr))))
+                    }),
                     ((arr, _), (idx, _)) => return Err(CompileError::Index(arr, idx)),
                 }
             };
