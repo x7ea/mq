@@ -209,18 +209,6 @@ impl Expr {
                 let unify = define.iter().find_map(|x| compile(x).ok());
                 unify.ok_or_else(|| compile(&define[0]).unwrap_err())
             }
-            Expr::Init(typ, size) => {
-                let size = vec![
-                    (BasicType::Integer, IR::Integer($value.len() as i64)),
-                    (BasicType::Integer, IR::Integer(8)),
-                ];
-                let call = ptr!(IR::Call(ptr!(IR::Load(String::from("calloc"))), size));
-                arr.insert(0, (Type::Integer, IR::Integer(arr.len() as i64)));
-                match arr[1..].iter().all(|(x, _)| *x == typ) {
-                    true => Ok(alloc!(arr, Type::Array(ptr!(typ.clone())))),
-                    false => Err(CompileError::Invalid),
-                }
-            }
             Expr::Array(val) => {
                 let mut arr: Vec<(Type, IR)> = remap!(val, |v| v.infer(ctx));
                 let Some((typ, _)) = arr.first().cloned() else {
