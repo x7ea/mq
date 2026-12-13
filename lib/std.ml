@@ -24,10 +24,8 @@ let print(arr) = (
 let println(x) = (let _ = print(x) in print("\n")) in
 
 let input() = (
-    let "scanf" = None in
-    let buf = calloc(512, 1) in
-    let _ = scanf("%[^\n]%*1[\n]", buf) in
-    buf
+    let "scanf" = None in let buf = calloc(512, 1) in
+    let _ = scanf("%[^\n]%*1[\n]", buf) in buf
 ) in
 
 let len(this) = (
