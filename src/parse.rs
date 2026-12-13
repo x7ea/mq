@@ -74,7 +74,7 @@ impl Type {
             "Str" => Some(Type::String),
             "Unit" => Some(Type::Unit),
             "None" => Some(Type::Any),
-            name if is_class(name) => Some(Type::Class(name.to_owned())),
+            name if is_class(name) => Some(Type::Class(name.to_owned(), Vec::new())),
             _ => None,
         }
     }
