@@ -256,7 +256,7 @@ impl Display for Type {
         match self {
             Type::Extern(typ) => write!(f, "Extern{typ}"),
             Type::Lambda(name) => write!(f, "Lambda{}", name.to_uppercase()),
-            Type::Array(typ, len) => write!(f, "Array{typ}{len}"),
+            Type::Array(typ) => write!(f, "Array{typ}"),
             Type::Class(name) => write!(f, "{name}"),
             typ => write!(f, "{typ:?}"),
         }
@@ -273,8 +273,7 @@ impl PartialEq for Type {
             | (Type::Lambda(_), Type::Lambda(_))
             | (Type::None, Type::None) => true,
             (Type::Class(n), Type::Class(m)) => n == m,
-            (Type::Extern(n), Type::Extern(m)) => n == m,
-            (Type::Array(n, i), Type::Array(m, j)) => n == m && i == j,
+            (Type::Extern(n), Type::Extern(m)) | (Type::Array(n), Type::Array(m)) => n == m,
             (Type::Any, _) | (_, Type::Any) => true,
             _ => false,
         }
