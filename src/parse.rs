@@ -3,16 +3,17 @@ use crate::*;
 impl Expr {
     pub fn parse(src: &str) -> Result<Expr, ParseError> {
         let src = src.trim().to_string();
+        let validate = |x: char| x == '_' || x.is_alphanumeric();
         if let Ok(int) = src.parse() {
             Ok(Expr::Integer(int))
         } else if let Ok(float) = src.parse() {
             Ok(Expr::Float(float))
         } else if let Some(typ) = Type::parse(&src) {
             Ok(Expr::Kind(typ))
-        } else if let Some(name) = src.strip_prefix("r#") {
-            Expr::parse(name)
-        } else if src.chars().all(|x| x == '_' || x.is_alphanumeric()) {
-            Ok(Expr::Variable(src.to_string()))
+        } else if let name = src.strip_prefix("r#").unwrap_or(&src)
+            && name.chars().all(validate)
+        {
+            Ok(Expr::Variable(name.to_string()))
         } else if let Some(src) = prefix!("typeof", src) {
             Ok(Expr::TypeOf(parse!(src)))
         } else if let Some(src) = prefix!("sizeof", src) {
