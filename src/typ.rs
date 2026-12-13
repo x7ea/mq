@@ -15,16 +15,12 @@ impl Expr {
         macro_rules! op {
             ($op: ident, $n: expr, $m: expr, $ret: expr, $arg: pat) => {{
                 let ((n, ir_n), (m, ir_m)) = ($n.infer(ctx)?, $m.infer(ctx)?);
-                match n.unify(&m) {
-                    Some(typ @ $arg) => Ok((
-                        $ret.unwrap_or(typ.clone()),
-                        IR::$op(typ.to_basic(), (ptr!(ir_n), ptr!(ir_m))),
-                    )),
-                    _ => {
-                        let overload = ptr!(Expr::Variable(String::from(stringify!($op)),));
-                        Expr::Apply(overload, vec![*$n.clone(), *$m.clone()]).infer(ctx)
-                    }
-                }
+                let Some(typ @ $arg) = n.unify(&m) else {
+                    let overload = ptr!(Expr::Variable(String::from(stringify!($op)),));
+                    return Expr::Apply(overload, vec![*$n.clone(), *$m.clone()]).infer(ctx);
+                };
+                let ir = IR::$op(typ.to_basic(), (ptr!(ir_n), ptr!(ir_m)));
+                Ok(($ret.unwrap_or(typ.clone()), ir))
             }};
         }
         macro_rules! dict {
