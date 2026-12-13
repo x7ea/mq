@@ -246,7 +246,7 @@ impl Expr {
                 let typ = {
                     let name = name.unwrap_or(ctx.local.table.len().to_string());
                     ctx.local.table.insert(name.clone(), map);
-                    Type::Class(name)
+                    Type::Class(name, Vec::default())
                 };
                 Ok(alloc!(map!(dict, |x| x.1), typ))
             }
