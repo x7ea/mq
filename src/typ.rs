@@ -188,8 +188,8 @@ impl Expr {
                     return Err(CompileError::Undefined(name.0));
                 };
                 let mut compile = |(params, body): &(Vec<String>, Expr)| {
-                    let into = |(typ, _): (Type, _)| asm!("_{typ}");
-                    let name = name.0.clone() + &map!(args, into).concat();
+                    let mangle = |(typ, _): (Type, _)| asm!("_{typ}");
+                    let name = name.0.clone() + &map!(args, mangle).concat();
                     let ir = IR::Call(ptr!(IR::Load(name.clone())), args_ir.clone());
                     if let Some(typ) = ctx.used.get(&name) {
                         return Ok((typ.clone(), ir));
@@ -238,8 +238,9 @@ impl Expr {
                     if !cmp.all(|((n, _), (m, _))| n == m) {
                         return Err(CompileError::Duplicate(name));
                     }
-                    let generics = |((_, n), (_, m))| if n != m { Some(m) } else { None };
-                    let diff: Vec<&Type> = cmp.filter_map(generics).collect();
+                    let diff = |((_, n), (_, m))| if n != m { Some(m) } else { None };
+                    let generic_args: Vec<&Type> = cmp.filter_map(diff).collect();
+                    let name = name + &map!(generic_args, |typ| asm!("_{typ}")).concat();
                 };
                 let typ = {
                     let name = name.unwrap_or(ctx.local.table.len().to_string());
