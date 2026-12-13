@@ -1,5 +1,5 @@
 let map(this, idx) = (
-    if this.obj.len != idx then (
+    if (sizeof this.obj) != idx then (
         let this.obj[idx] = this.callback(this.obj[idx]) in
         map(this, idx + 1)
     ) else this.obj
