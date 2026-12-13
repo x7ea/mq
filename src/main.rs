@@ -23,7 +23,7 @@ pub enum Expr {
     Float(f64),
     Bool(bool),
     String(String),
-    Type(Type),
+    Kind(Type),
     // Collection
     Array(Vec<Expr>),
     Index(Box<Expr>, Box<Expr>),
@@ -32,6 +32,7 @@ pub enum Expr {
     // Reference
     Variable(String),
     Apply(Box<Expr>, Vec<Expr>),
+
     Bind(Box<Expr>, Box<Expr>, Box<Expr>),
     If(Box<Expr>, Box<Expr>, Box<Expr>),
     // Operator
