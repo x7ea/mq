@@ -46,6 +46,10 @@ impl Expr {
             Ok(Expr::String(src.to_string()))
         } else if let Ok((obj, key)) = rsplit!(&src, ".") {
             Ok(Expr::Member(parse!(obj), key))
+        } else if let Ok((value, typ)) = rsplit!(&src, ":")
+            && let Some(typ) = Type::parse(&typ)
+        {
+            Ok(Expr::Constraint(parse!(value), typ))
         } else if let Some(typ) = Type::parse(&src) {
             Ok(Expr::Kind(typ))
         } else {
