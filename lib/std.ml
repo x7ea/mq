@@ -30,11 +30,11 @@ let input() = (
     buf
 ) in
 
+let len(n) = (let Str = n in let "strlen" = Int in strlen(n)) in
+
 let r#Add(n, m) = (
-    let Str = n in let Str = m in
-    let "strlen" = Int in
     let "strcat" = None in
-    let buf = calloc(strlen(n) + strlen(m), 1) in
+    let buf = calloc(len(n) + len(m), 1) in
     let _ = strcat(buf, n) in
     let _ = strcat(buf, m) in
     buf
