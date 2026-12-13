@@ -66,16 +66,24 @@ impl Expr {
 }
 
 impl Type {
-    pub fn parse(src: &str) -> Option<Type> {
+    pub fn parse(src: &str) -> Result<Type, ParseError> {
         let is_class = |s: &str| s.chars().next().is_some_and(char::is_uppercase);
         match src.trim() {
-            "Int" => Some(Type::Integer),
-            "Float" => Some(Type::Float),
-            "Str" => Some(Type::String),
-            "None" => Some(Type::None),
-            "()" => Some(Type::Any),
-            name if is_class(name) => Some(Type::Class(name.to_owned(), Vec::new())),
-            _ => None,
+            "Int" => Ok(Type::Integer),
+            "Float" => Ok(Type::Float),
+            "Str" => Ok(Type::String),
+            "None" => Ok(Type::None),
+            "()" => Ok(Type::Any),
+            name => {
+                if is_class(name) {
+                    return Ok(Type::Class(name.to_owned(), Vec::new()));
+                };
+                if let Ok((name, args)) = surround!(&src, "<", ">") {
+                    return Ok(Type::Class(name.to_owned(), serial!(&args, Type::parse)));
+                } else {
+                    return Err(ParseError::Invalid(name.to_owned()));
+                }
+            }
         }
     }
 }
