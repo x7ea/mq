@@ -235,10 +235,11 @@ impl Expr {
                     && *layout != map
                 {
                     let mut cmp = layout.iter().zip(&map);
-                    if cmp.all(|((n, _), (m, _))| n == m) {
-                    } else {
+                    if !cmp.all(|((n, _), (m, _))| n == m) {
                         return Err(CompileError::Duplicate(name));
                     }
+                    let generics = |((_, n), (_, m))| if n != m { Some(m) } else { None };
+                    let diff: Vec<&Type> = cmp.filter_map(generics).collect();
                 };
                 let typ = {
                     let name = name.unwrap_or(ctx.local.table.len().to_string());
