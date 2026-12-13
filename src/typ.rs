@@ -124,8 +124,7 @@ impl Expr {
                 (None, None) => Err(CompileError::Undefined(name.clone())),
             },
             Expr::Bind(value, bind) => {
-                let (bind, bind_ir) = bind.infer(ctx)?;
-                let (typ, value_ir) = value.infer(ctx)?;
+                let ((bind, bind_ir), (typ, value_ir)) = (bind.infer(ctx)?, value.infer(ctx)?);
                 match bind.unify(&typ) {
                     Some(typ) => Ok((typ, IR::Block(vec![value_ir, bind_ir]))),
                     _ => Err(CompileError::Type(bind, typ)),
