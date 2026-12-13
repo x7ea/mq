@@ -7,7 +7,7 @@ impl Expr {
             ptr!(Expr::Variable(String::from("main"))),
             Vec::default()
         ));
-        Expr::Bind(main.clone(), ptr!(self.clone()), main).infer(ctx)?;
+        Expr::Let(main.clone(), ptr!(self.clone()), main).infer(ctx)?;
         Ok(Assembly::new(ctx.extrn.clone(), map!(ctx.frame, |x| x.1), abi).emit())
     }
 
@@ -123,14 +123,15 @@ impl Expr {
                 (_, Some(typ)) => Ok((typ.clone(), IR::Load(name))),
                 (None, None) => Err(CompileError::Undefined(name.clone())),
             },
-            Expr::Constraint(value, bind) => {
-                let (typ, value) = value.infer(ctx)?;
+            Expr::Bind(value, bind) => {
+                let (bind, bind_ir) = bind.infer(ctx)?;
+                let (typ, value_ir) = value.infer(ctx)?;
                 match bind.unify(&typ) {
-                    Some(typ) => Ok((typ, value)),
+                    Some(typ) => Ok((typ, IR::Block(vec![value_ir, bind_ir]))),
                     _ => Err(CompileError::Type(bind, typ)),
                 }
             }
-            Expr::Bind(name, value, expr) => match (*name.clone(), *value) {
+            Expr::Let(name, value, expr) => match (*name.clone(), *value) {
                 (Expr::Variable(name), value) => transaction!(ctx.local.scope, {
                     let (typ, value_ir) = value.infer(ctx)?;
                     if name.starts_with("_") {
