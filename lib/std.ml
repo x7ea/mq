@@ -11,8 +11,7 @@ let print(x) = (print(if x then "true" else "false")) in
 
 let print(arr, idx) = (
     if arr.len != idx then (
-        let _ = print(arr[idx]) in
-        let _ = print(", ") in
+        let _ = print(arr[idx]) in let _ = print(", ") in
         print(arr, idx + 1)
     ) else print("]")
 ) in
@@ -28,10 +27,7 @@ let input() = (
     let _ = scanf("%[^\n]%*1[\n]", buf) in buf
 ) in
 
-let len(this) = (
-    let Str = this in
-    let "strlen" = Int in strlen(this)
-) in
+let len(this) = (let Str = this in let "strlen" = Int in strlen(this)) in
 
 let r#Add(n, m) = (
     let "strcat" = None in
