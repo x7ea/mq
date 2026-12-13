@@ -31,7 +31,7 @@ impl Expr {
         }
         macro_rules! dict {
             ($value: expr, $key: expr) => {{
-                let (Type::Class(typ), value_ir) = $value.infer(ctx)? else {
+                let (typ @ Type::Class(class, args), value_ir) = $value.infer(ctx)? else {
                     return Err(CompileError::Invalid);
                 };
                 let layout = ctx.local.table[&typ].clone();
@@ -239,11 +239,9 @@ impl Expr {
                     }
                     let diff = |((_, n), (_, m))| if n != m { Some(m) } else { None };
                     let args = layout.iter().zip(&map).filter_map(diff).cloned().collect();
-                    {
-                        let name = name + &map!(args, |typ| asm!("_{typ}")).concat();
-                        ctx.local.table.insert(name.clone(), map.clone());
-                    };
-                    return Ok(alloc!(map!(dict, |x| x.1), Type::Class(name.clone(), args)));
+                    let class = Type::Class(name.clone(), args);
+                    ctx.local.table.insert(class.to_string(), map.clone());
+                    return Ok(alloc!(map!(dict, |x| x.1), class));
                 };
                 let typ = {
                     let name = name.unwrap_or(ctx.local.table.len().to_string());
