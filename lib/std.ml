@@ -33,4 +33,4 @@ let len(this) = (let "strlen" = Int in strlen(this: Str)) in
 let clone(object) = (
     let "calloc" = Str in
     calloc(object.len, 8)
-)
+) in
