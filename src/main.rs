@@ -27,7 +27,7 @@ pub enum Expr {
     Kind(Type),
     SizeOf(Box<Expr>),
     TypeOf(Box<Expr>),
-    Constraint(Box<Expr>, Type),
+    Bind(Box<Expr>, Box<Expr>),
     // Collection
     Array(Vec<Expr>),
     Index(Box<Expr>, Box<Expr>),
@@ -36,7 +36,7 @@ pub enum Expr {
     // Reference
     Variable(String),
     Apply(Box<Expr>, Vec<Expr>),
-    Bind(Box<Expr>, Box<Expr>, Box<Expr>),
+    Let(Box<Expr>, Box<Expr>, Box<Expr>),
     If(Box<Expr>, Box<Expr>, Box<Expr>),
     // Operator
     Add(Box<Expr>, Box<Expr>),
