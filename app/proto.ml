@@ -4,10 +4,9 @@ let link(x, y) = (
         then (let x.cdr = y in x)
         else link(x.cdr, y)
 ) in
-let list(x) = List { car: x, cdr: List } in
 
-let a = list("A") in
-let b = list("B") in
-let _ = link(a, b) in
+let a = List { car: "A", cdr: List } in
+let b = List { car: 1, cdr: List } in
 
-println(a.car + a.cdr.car)
+let _ = println(a.car) in
+println(b.car)
