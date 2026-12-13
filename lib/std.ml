@@ -15,10 +15,7 @@ let print(arr, idx) = (
         print(arr, idx + 1)
     ) else print("]")
 ) in
-let print(arr) = (
-    let _ = printf("[ ") in
-    print(arr, 0)
-) in
+let print(arr) = (let _ = printf("[ ") in print(arr, 0)) in
 
 let println(x) = (let _ = print(x) in print("\n")) in
 
