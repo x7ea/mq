@@ -34,7 +34,7 @@ impl Expr {
                 let (typ @ Type::Class(class, args), value_ir) = $value.infer(ctx)? else {
                     return Err(CompileError::Invalid);
                 };
-                let layout = ctx.local.table[&typ].clone();
+                let layout = ctx.local.table[&typ.to_string()].clone();
                 match layout.get_index_of(&$key) {
                     Some(offset) => {
                         let typ = layout[&$key].clone();
