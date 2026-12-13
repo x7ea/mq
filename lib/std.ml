@@ -1,12 +1,12 @@
 let "printf" = None in
 let "calloc" = Str in
 
-let toInt(x) = (let Str = x in let "atoi" = Int in atoi(x)) in
-let toFloat(x) = (let Str = x in let "atof" = Float in atof(x)) in
+let toInt(x) = (let "atoi" = Int in atoi(x: Str)) in
+let toFloat(x) = (let "atof" = Float in atof(x: Str)) in
 
-let print(x) = (let Str = x in printf("%s", x)) in
-let print(x) = (let Int = x in printf("%ld", x)) in
-let print(x) = (let Float = x in printf("%g", x)) in
+let print(x) = (printf("%s", x: Str)) in
+let print(x) = (printf("%d", x: Int)) in
+let print(x) = (printf("%g", x: Float)) in
 let print(x) = (print(if x then "true" else "false")) in
 
 let print(arr, idx) = (
@@ -24,7 +24,7 @@ let input() = (
     let _ = scanf("%[^\n]%*1[\n]", buf) in buf
 ) in
 
-let len(this) = (let Str = this in let "strlen" = Int in strlen(this)) in
+let len(this) = (let "strlen" = Int in strlen(this: Str)) in
 
 let r#Add(n, m) = (
     let "strcat" = None in
