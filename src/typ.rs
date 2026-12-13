@@ -23,6 +23,12 @@ impl Expr {
                 Ok(($ret.unwrap_or(typ.clone()), ir))
             }};
         }
+        macro_rules! block {
+            ($a: expr, $b: expr) => {{
+                let (ret, b_ir) = $b.infer(ctx)?;
+                (ret, IR::Block(vec![$a, b_ir]))
+            }};
+        }
         macro_rules! dict {
             ($value: expr, $key: expr) => {{
                 let (Type::Class(typ), value_ir) = $value.infer(ctx)? else {
@@ -140,9 +146,8 @@ impl Expr {
                     let id = ctx.local.var.len();
                     ctx.local.var.push(typ.clone());
                     ctx.local.scope.insert(name.clone(), (typ, id));
-                    let (ret, expr_ir) = expr.infer(ctx)?;
-                    let bind_ir = IR::Store(id.to_string(), ptr!(value_ir));
-                    (ret, IR::Block(vec![bind_ir, expr_ir]))
+                    let ir = IR::Store(id.to_string(), ptr!(value_ir));
+                    block!(ir, expr)
                 }),
                 (Expr::Apply(name, args), value) => transaction!(ctx.local.scope, {
                     let Expr::Variable(name) = *name else {
@@ -161,7 +166,8 @@ impl Expr {
                     ctx.local.lib.insert(name.clone(), Type::Lambda(name));
                     expr.infer(ctx)?
                 }),
-                (Expr::String(name), Expr::Kind(typ)) => transaction!(ctx.local.lib, {
+                (Expr::String(name), typ) => transaction!(ctx.local.lib, {
+                    let (typ, ir) = typ.infer(ctx)?;
                     ctx.extrn.insert(name.clone());
                     ctx.local.lib.insert(name, Type::Extern(ptr!(typ)));
                     expr.infer(ctx)?
