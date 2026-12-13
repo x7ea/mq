@@ -32,8 +32,7 @@ let input() = (
 
 let len(n) = (
     let Str = n in
-    let "strlen" = Int in
-    strlen(n)
+    let "strlen" = Int in strlen(n)
 ) in
 
 let r#Add(n, m) = (
