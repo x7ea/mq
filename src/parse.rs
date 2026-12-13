@@ -53,7 +53,7 @@ impl Expr {
             Ok(Expr::Member(parse!(obj), key))
         } else if let Ok((value, typ)) = rsplit!(&src, ":") {
             Ok(Expr::Bind(parse!(value), parse!(typ)))
-        } else if let Some(typ) = Type::parse(&src) {
+        } else if let Ok(typ) = Type::parse(&src) {
             Ok(Expr::Kind(typ))
         } else {
             let name = src.strip_prefix("r#").unwrap_or(&src);
