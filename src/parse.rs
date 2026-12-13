@@ -8,12 +8,6 @@ impl Expr {
             Ok(Expr::Integer(int))
         } else if let Ok(float) = src.parse() {
             Ok(Expr::Float(float))
-        } else if let Some(typ) = Type::parse(&src) {
-            Ok(Expr::Kind(typ))
-        } else if let name = src.strip_prefix("r#").unwrap_or(&src)
-            && name.chars().all(validate)
-        {
-            Ok(Expr::Variable(name.to_string()))
         } else if let Some(src) = prefix!("typeof", src) {
             Ok(Expr::TypeOf(parse!(src)))
         } else if let Some(src) = prefix!("sizeof", src) {
@@ -59,8 +53,14 @@ impl Expr {
             Ok(Expr::Member(parse!(obj), key))
         } else if let Ok((value, typ)) = rsplit!(&src, ":") {
             Ok(Expr::Bind(parse!(value), parse!(typ)))
+        } else if let Some(typ) = Type::parse(&src) {
+            Ok(Expr::Kind(typ))
         } else {
-            Err(ParseError::Invalid(src))
+            let name = src.strip_prefix("r#").unwrap_or(&src);
+            match name.chars().all(validate) {
+                true => Ok(Expr::Variable(name.to_string())),
+                false => Err(ParseError::Invalid(src)),
+            }
         }
     }
 }
