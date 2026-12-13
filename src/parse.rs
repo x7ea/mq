@@ -72,8 +72,7 @@ impl Type {
             "Int" => Some(Type::Integer),
             "Float" => Some(Type::Float),
             "Str" => Some(Type::String),
-            "Unit" => Some(Type::None),
-            "None" => Some(Type::Any),
+            "None" => Some(Type::None),
             name if is_class(name) => Some(Type::Class(name.to_owned(), Vec::new())),
             _ => None,
         }
