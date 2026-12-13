@@ -38,7 +38,5 @@ let len(this) = (
 let r#Add(n, m) = (
     let "strcat" = None in
     let buf = calloc(len(n) + len(m), 1) in
-    let _ = strcat(buf, n) in
-    let _ = strcat(buf, m) in
-    buf
+    let _ = strcat(buf, n) in let _ = strcat(buf, m) in buf
 ) in
