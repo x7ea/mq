@@ -292,7 +292,7 @@ impl Display for Type {
             Type::Extern(typ) => write!(f, "Extern{typ}"),
             Type::Lambda(name) => write!(f, "Lambda{}", name.to_uppercase()),
             Type::Array(typ, len) => write!(f, "Array{typ}{len}"),
-            Type::Class(name) => write!(f, "{name}"),
+            Type::Class(name, args) => write!(f, "{name}{}", map!(args, |t| asm!("_{t}")).concat()),
             typ => write!(f, "{typ:?}"),
         }
     }
