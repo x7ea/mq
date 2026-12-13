@@ -1,5 +1,5 @@
 let reduce(this, idx) = (
-    if idx + 1 < this.obj.len then (
+    if idx + 1 < (sizeof this.obj) then (
         let next = reduce(this, idx + 1) in
         this.callback(next, this.obj[idx])
     ) else this.obj[idx]
