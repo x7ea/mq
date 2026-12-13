@@ -234,14 +234,13 @@ impl Expr {
                     && let Some(layout) = ctx.local.table.get(&name)
                     && *layout != map
                 {
-                    let mut cmp = layout.iter().zip(&map);
-                    if !cmp.all(|((n, _), (m, _))| n == m) {
+                    if !layout.iter().zip(&map).all(|((n, _), (m, _))| n == m) {
                         return Err(CompileError::Duplicate(name));
                     }
                     let name = {
                         let diff = |((_, n), (_, m))| if n != m { Some(m) } else { None };
-                        let generic_args: Vec<&Type> = cmp.filter_map(diff).collect();
-                        name + &map!(generic_args, |typ| asm!("_{typ}")).concat()
+                        let args: Vec<&Type> = layout.iter().zip(&map).filter_map(diff).collect();
+                        name + &map!(args, |typ| asm!("_{typ}")).concat()
                     };
                     ctx.local.table.insert(name.clone(), map.clone());
                     return Ok(alloc!(map!(dict, |x| x.1), Type::Class(name.clone())));
