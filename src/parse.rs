@@ -55,6 +55,7 @@ impl Expr {
         } else if let Ok((value, typ)) = rsplit!(&src, ":") {
             Ok(Expr::Bind(parse!(value), parse!(typ)))
         } else {
+            Err(ParseError::Invalid(src))
         }
     }
 }
