@@ -252,6 +252,24 @@ impl Expr {
     }
 }
 
+impl Type {
+    fn to_basic(&self) -> BasicType {
+        match self {
+            Type::Float => BasicType::Float,
+            _ => BasicType::Integer,
+        }
+    }
+
+    fn unify(&self, other: &Type) -> Option<Type> {
+        match (self, other) {
+            (Type::Any, Type::Any) => None,
+            (Type::Any, typ) | (typ, Type::Any) => Some(typ.clone()),
+            (n, m) if n == m => Some(n.clone()),
+            _ => None,
+        }
+    }
+}
+
 impl Display for Type {
     fn fmt(&self, f: &mut Formatter<'_>) -> DisplayResult {
         match self {
@@ -278,24 +296,6 @@ impl PartialEq for Type {
             (Type::Array(n, i), Type::Array(m, j)) => n == m && i == j,
             (Type::Any, _) | (_, Type::Any) => true,
             _ => false,
-        }
-    }
-}
-
-impl Type {
-    fn to_basic(&self) -> BasicType {
-        match self {
-            Type::Float => BasicType::Float,
-            _ => BasicType::Integer,
-        }
-    }
-
-    fn unify(&self, other: &Type) -> Option<Type> {
-        match (self, other) {
-            (Type::Any, Type::Any) => None,
-            (Type::Any, typ) | (typ, Type::Any) => Some(typ.clone()),
-            (n, m) if n == m => Some(n.clone()),
-            _ => None,
         }
     }
 }
