@@ -24,14 +24,14 @@ let input() = (
 ) in
 
 let r#Add(n, m) = (
-    let "strcat" = Unit in
+    let "strcat" = None in
     let buf = calloc(sizeof(n: Str) + sizeof(m: Str), 1) in
     let _ = strcat(buf, n) in let _ = strcat(buf, m) in buf
 ) in
 let sizeof(this) = (let "strlen" = Int in strlen(this: Str)) in
 
 let clone(obj) = (
-    let "memcpy" = Unit in
+    let "memcpy" = None in
     let "calloc" = typeof obj in
     let buf = calloc(sizeof obj, 8) in
     let _ = memcpy(buf, obj, 8 * (sizeof obj)) in
