@@ -191,10 +191,8 @@ impl Expr {
                     let name = name.0.clone() + &map!(args, |(typ, _)| asm!("_{typ}")).concat();
                     let env: Vec<_> = remap!(ctx.local.scope, |x| Expr::Variable(x.0).infer(ctx));
                     let env = [map!(env, lower), args_ir.clone()].concat();
-                    let ir = IR::Call(
-                        ptr!(IR::Load(name.clone())),
-                        if is_closure { env } else { args_ir.clone() },
-                    );
+                    let args_ir = if is_closure { env } else { args_ir.clone() };
+                    let ir = IR::Call(ptr!(IR::Load(name.clone())), args_ir.clone());
                     if let Some(typ) = ctx.used.get(&name) {
                         return Ok((typ.clone(), ir));
                     }
@@ -204,7 +202,8 @@ impl Expr {
                         }
                         ctx.touch.insert(name.clone());
                         let ((typ, func_ir), scope) = transaction!(ctx.local, {
-                            (!is_closure).then(|| (ctx.local.scope.clear(), ctx.local.var.clear()));
+                            let env = [count!(ctx.local.scope, |x| x.1.0), params.to_vec()];
+                            let params = if is_closure { &env.concat() } else { params };
                             for (id, (param, (typ, _))) in params.iter().zip(&args).enumerate() {
                                 ctx.local.scope.insert(param.clone(), (typ.clone(), id));
                                 ctx.local.var.push(typ.clone());
@@ -212,7 +211,8 @@ impl Expr {
                             let into = |x: (usize, Type)| (x.0.to_string(), x.1.to_basic());
                             (body.infer(ctx)?.clone(), count!(ctx.local.var, into))
                         })?;
-                        let func = Frame::new(name.clone(), args.len(), scope, func_ir);
+
+                        let func = Frame::new(name.clone(), args_ir.len(), scope, func_ir);
                         ctx.frame.insert(name.clone(), func);
                         ctx.used.insert(name, typ.clone());
                         (typ, ir)
