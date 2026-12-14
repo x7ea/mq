@@ -274,6 +274,7 @@ impl Expr {
                 },
                 _ => Err(CompileError::Invalid),
             },
+            Expr::TypeOf(value) => Ok(Expr::Kind(value.infer(ctx)?.0)),
             _ => Err(CompileError::Invalid),
         }
     }
