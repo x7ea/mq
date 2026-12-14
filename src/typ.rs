@@ -279,23 +279,23 @@ impl Expr {
                 match ($n.eval(ctx)?, $m.eval(ctx)?) {
                     (Expr::Integer(n), Expr::Integer(m)) => Ok(Expr::Integer(n $op m)),
                     (Expr::Kind(Type::Class(n)), Expr::Kind(Type::Class(m))) => {
-                        let name = n.clone() + &m;
-                        let Some(mut n) = ctx.local.table.get(&n).cloned() else {
-                            return Err(CompileError::Undefined(n))
-                        };
-                        let Some(m) = ctx.local.table.get(&m) else {
-                            return Err(CompileError::Undefined(m))
+                        let (Some(mut layout), Some(update)) =
+                            (ctx.local.table.get(&n).cloned(), ctx.local.table.get(&m))
+                        else {
+                            return Err(CompileError::Undefined(n));
                         };
                         match stringify!($op) {
-                            "+" => n.extend(m.clone()),
-                            op => return Err(CompileError::Undefined(op.to_string()))
+                            "+" => layout.extend(update.clone()),
+                            op => return Err(CompileError::Undefined(op.to_string())),
                         }
-                        Ok(Expr::Kind(Type::Class(name)))
+                        ctx.local.table.insert(n.clone() + &m, layout);
+                        Ok(Expr::Kind(Type::Class(n + &m)))
                     },
                     (n, m) => Err(CompileError::Type(n.infer(ctx)?.0, m.infer(ctx)?.0)),
                 }
             };
         }
+
         match self {
             val @ Expr::Integer(_) => Ok(val.clone()),
             Expr::Add(n, m) => op!(+, n, m),
