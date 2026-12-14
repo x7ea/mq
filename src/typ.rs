@@ -278,6 +278,7 @@ impl Expr {
             ($op: tt, $n: expr, $m: expr) => {
                 match ($n.eval(ctx)?, $m.eval(ctx)?) {
                     (Expr::Integer(n), Expr::Integer(m)) => Ok(Expr::Integer(n $op m)),
+                    (Expr::Kind(Type::Class(n)), Expr::Kind(Type::Class(m))) => Ok(Expr::Kind(Type::Class(n + &m))),
                     (n, m) => Err(CompileError::Type(n.infer(ctx)?.0, m.infer(ctx)?.0)),
                 }
             };
