@@ -39,7 +39,7 @@ let clone(obj) = (
 ) in
 
 let push(dest, src, idx) = (
-    if (sizeof src) != idx then (
+    if (sizeof dest) != idx then (
         let dest[idx] = src[idx] in
         push(dest, src, idx + 1)
     ) else dest
