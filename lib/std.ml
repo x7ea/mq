@@ -46,5 +46,5 @@ let push(dest, src, idx) = (
 ) in
 let r#Add(n, m) = (
     let buf = [Int; (sizeof n) + (sizeof m)] in
-
+    let _ = push(buf, n) in push(buf, m)
 ) in
