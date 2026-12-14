@@ -94,6 +94,10 @@ pub enum CompileError {
     Duplicate(String),
     Type(Type, Type),
     Index(Type, Type),
+    Operator(String),
+    StaticEvaluation,
+    IrregularValue,
+    EmptyArray,
     Invalid,
 }
 
