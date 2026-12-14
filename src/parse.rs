@@ -44,7 +44,10 @@ impl Expr {
         } else if let Ok((func, args)) = surround!(&src, "(", ")") {
             Ok(Expr::Apply(parse!(&func), serial!(&args, Expr::parse)))
         } else if let Some(src) = surround!("[", src, "]") {
-            Ok(Expr::Array(serial!(&src, Expr::parse)))
+            match split!(src, ";") {
+                Ok((typ, len)) => Ok(Expr::New(Type::parse(&typ)?, parse!(&len))),
+                Err(_) => Ok(Expr::Array(serial!(&src, Expr::parse))),
+            }
         } else if let Ok((arr, idx)) = surround!(&src, "[", "]") {
             Ok(Expr::Index(parse!(&arr), parse!(&idx)))
         } else if let Some(src) = surround!("\"", src, "\"") {
