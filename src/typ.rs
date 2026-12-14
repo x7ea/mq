@@ -221,7 +221,7 @@ impl Expr {
                     return Err(CompileError::Invalid);
                 };
                 let arr: Vec<(Type, IR)> = elm.into_iter().cycle().take(n as usize).collect();
-                todo!()
+                Ok(alloc!(arr, Type::Array(ptr!(typ.clone()), arr.len())))
             }
             Expr::Array(val) => {
                 let arr: Vec<(Type, IR)> = remap!(val, |v| v.infer(ctx));
