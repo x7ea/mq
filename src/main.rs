@@ -92,12 +92,12 @@ pub enum Type {
 pub enum CompileError {
     Undefined(String),
     Duplicate(String),
-    Type(Type, Type),
-    Index(Type, Type),
     Expected(Type),
+    TypeMismatch(Type, Type),
+    Index(Type, Type),
     Operator(String),
     StaticEvaluation,
-    IrregularValue,
+    UnknownValue,
     EmptyArray,
     Invalid,
 }
