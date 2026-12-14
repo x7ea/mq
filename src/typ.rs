@@ -217,6 +217,7 @@ impl Expr {
                 unify.ok_or_else(|| compile(&define[0]).unwrap_err())
             }
             Expr::New(typ, size) => {
+                let (typ, _) = typ.infer(ctx)?;
                 let elm = vec![Expr::Kind(typ.clone()).infer(ctx)?];
                 let Expr::Integer(n) = size.eval(ctx)? else {
                     return Err(CompileError::Invalid);
