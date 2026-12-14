@@ -8,4 +8,4 @@ let reduce(iter, func) = reduce({ obj: iter, callback: func }, 0) in
 
 let add(n, m) = n + m in
 let x = [1, 2, 3] + [4, 5] in
-x |> println
+reduce(x, add) |> println
