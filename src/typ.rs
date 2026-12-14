@@ -70,7 +70,7 @@ impl Expr {
                 let (typ, addr) = $get!($value, $acc);
                 let (update, up_ir) = $update.infer(ctx)?;
                 let Some(typ) = typ.unify(&update) else {
-                    return Err(CompileError::Type(typ, update));
+                    return Err(CompileError::TypeMismatch(typ, update));
                 };
                 let (ret, expr_ir) = $expr.infer(ctx)?;
                 let write_ir = IR::Write(typ.to_basic(), addr, ptr!(up_ir));
@@ -119,8 +119,7 @@ impl Expr {
                 };
                 let ((n, then), (m, els)) = (then.infer(ctx)?, els.infer(ctx)?);
                 let Some(typ) = n.unify(&m) else {
-                    dbg!();
-                    return Err(CompileError::Type(n, m));
+                    return Err(CompileError::TypeMismatch(n, m));
                 };
                 Ok((typ, IR::If(ptr!(cond), ptr!(then), Some(ptr!(els)))))
             }
@@ -132,11 +131,11 @@ impl Expr {
             },
             Expr::Bind(value, bind) => {
                 let (Expr::Kind(bind), (typ, value)) = (bind.eval(ctx)?, value.infer(ctx)?) else {
-                    return Err(CompileError::IrregularValue);
+                    return Err(CompileError::UnknownValue);
                 };
                 match bind.unify(&typ) {
                     Some(typ) => Ok((typ, value)),
-                    _ => Err(CompileError::Type(bind, typ)),
+                    _ => Err(CompileError::TypeMismatch(bind, typ)),
                 }
             }
             Expr::Let(name, value, expr) => match (*name.clone(), *value) {
@@ -245,7 +244,7 @@ impl Expr {
                 };
                 match arr[1..].iter().all(|(x, _)| x == typ) {
                     true => Ok(alloc!(arr, Type::Array(ptr!(typ.clone()), arr.len()))),
-                    false => Err(CompileError::IrregularValue),
+                    false => Err(CompileError::UnknownValue),
                 }
             }
             Expr::Dict(name, val) => {
@@ -291,7 +290,7 @@ impl Expr {
                         env.insert(name.clone(), layout);
                         Ok(Expr::Kind(Type::Class(name)))
                     },
-                    (n, m) => Err(CompileError::Type(n.infer(ctx)?.0, m.infer(ctx)?.0)),
+                    (n, m) => Err(CompileError::TypeMismatch(n.infer(ctx)?.0, m.infer(ctx)?.0)),
                 }
             };
         }
