@@ -37,3 +37,14 @@ let clone(obj) = (
     let _ = memcpy(buf, obj, 8 * (sizeof obj)) in
     buf
 ) in
+
+let push(arr, val, idx) = (
+    if (sizeof arr) != idx then (
+
+    )
+    let arr[idx] = val
+) in
+let r#Add(n, m) = (
+    let buf = [Int; (sizeof n) + (sizeof m)] in
+
+) in
