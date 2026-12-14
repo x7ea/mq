@@ -295,7 +295,7 @@ impl Expr {
         }
 
         match self {
-            val @ Expr::Integer(_) => Ok(val.clone()),
+            val @ (Expr::Integer(_) | Expr::Kind(_)) => Ok(val.clone()),
             Expr::Add(n, m) => op!(+, n, m),
             Expr::Sub(n, m) => op!(-, n, m),
             Expr::Mul(n, m) => op!(*, n, m),
