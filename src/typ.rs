@@ -255,7 +255,7 @@ impl Expr {
                 Ok(expr) => expr.infer(ctx),
                 _ => Expr::Apply(ptr!(Expr::Variable("sizeof".into())), vec![*value]).infer(ctx),
             },
-            Expr::TypeOf(value) => Expr::Kind(value.infer(ctx)?.0).infer(ctx),
+            typ @ Expr::TypeOf(_) => typ.eval(ctx)?.infer(ctx),
             Expr::Kind(typ) => Ok((typ, IR::Null)),
         }
     }
