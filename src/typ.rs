@@ -215,6 +215,14 @@ impl Expr {
                 let unify = define.iter().find_map(|x| compile(x).ok());
                 unify.ok_or_else(|| compile(&define[0]).unwrap_err())
             }
+            Expr::New(typ, size) => {
+                let elm = vec![Expr::Kind(typ.clone()).infer(ctx)?];
+                let Expr::Integer(n) = size.eval(ctx)? else {
+                    return Err(CompileError::Invalid);
+                };
+                let arr: Vec<(Type, IR)> = elm.into_iter().cycle().take(n as usize).collect();
+                todo!()
+            }
             Expr::Array(val) => {
                 let arr: Vec<(Type, IR)> = remap!(val, |v| v.infer(ctx));
                 let Some((typ, _)) = arr.first() else {
