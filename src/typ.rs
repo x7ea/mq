@@ -119,6 +119,7 @@ impl Expr {
                 };
                 let ((n, then), (m, els)) = (then.infer(ctx)?, els.infer(ctx)?);
                 let Some(typ) = n.unify(&m) else {
+                    dbg!();
                     return Err(CompileError::Type(n, m));
                 };
                 Ok((typ, IR::If(ptr!(cond), ptr!(then), Some(ptr!(els)))))
