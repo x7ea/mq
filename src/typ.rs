@@ -170,7 +170,8 @@ impl Expr {
                     let Expr::Kind(typ) = bind.eval(ctx)? else {
                         return Err(CompileError::StaticEvaluation);
                     };
-                    (ctx.extrn.insert(id.clone()), ctx.local.lib.insert(id, typ));
+                    ctx.extrn.insert(id.clone());
+                    ctx.local.lib.insert(id, Type::Extern(ptr!(typ)));
                     expr.infer(ctx)?
                 }),
                 (Expr::Member(value, key), update) => write!(dict, value, key, update, expr),
