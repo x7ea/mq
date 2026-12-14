@@ -307,10 +307,10 @@ impl Expr {
                     Some(layout) => Ok(Expr::Integer(layout.len() as i64)),
                     None => Err(CompileError::Undefined(name)),
                 },
-                _ => Err(CompileError::StaticEvaluation),
+                _ => Err(CompileError::UnknownValue),
             },
             Expr::TypeOf(value) => Ok(Expr::Kind(value.infer(ctx)?.0)),
-            _ => Err(CompileError::StaticEvaluation),
+            _ => Err(CompileError::InvalidExpr),
         }
     }
 }
