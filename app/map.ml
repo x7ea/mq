@@ -1,7 +1,6 @@
 let map(this, idx) = (
     if (sizeof this.obj) != idx then (
-        let this.obj[idx] =
-            this.callback(this.obj[idx]) in map(this, idx + 1)
+        let this.obj[idx] = this.callback(this.obj[idx]) in map(this, idx + 1)
     ) else this.obj
 ) in
 let map(array, func) = map({ obj: array, callback: func }, 0) in
