@@ -45,6 +45,6 @@ let copy(dest, src, idx, base) = (
     ) else dest
 ) in
 let r#Add(n, m) = (
-    let buf = [typeof n[0]; (sizeof n) + (sizeof m)] in
+    let buf = [typeof n[Int]; (sizeof n) + (sizeof m)] in
     let _ = copy(buf, n, 0, 0) in copy(buf, m, 0, sizeof n)
 ) in
