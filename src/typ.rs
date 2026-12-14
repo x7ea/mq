@@ -255,6 +255,24 @@ impl Expr {
             Expr::Kind(typ) => Ok((typ, IR::Null)),
         }
     }
+
+    fn eval(&self, ctx: &mut Context) -> Result<Expr, CompileError> {
+        match self {
+            Expr::Add(n, m) => match (n.eval(ctx)?, m.eval(ctx)?) {
+                (Expr::Integer(n), Expr::Integer(m)) => Ok(Expr::Integer(n + m)),
+                _ => Err(CompileError::Invalid),
+            },
+            Expr::SizeOf(value) => match value.infer(ctx)? {
+                (Type::Array(_typ, size), _) => Ok(Expr::Integer(size as i64)),
+                (Type::Class(name), _) => match ctx.local.table.get(&name) {
+                    Some(layout) => Ok(Expr::Integer(layout.len() as i64)),
+                    None => Err(CompileError::Undefined(name)),
+                },
+                _ => Err(CompileError::Invalid),
+            },
+            _ => Err(CompileError::Invalid),
+        }
+    }
 }
 
 impl Type {
