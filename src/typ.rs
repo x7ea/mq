@@ -175,8 +175,9 @@ impl Expr {
                 _ => Err(CompileError::Invalid),
             },
             Expr::Apply(func, args) => {
+                let lower = |(t, x): (Type, IR)| (t.to_basic(), x.clone());
                 let args: Vec<(Type, IR)> = remap!(args, |x| x.infer(ctx));
-                let args_ir = map!(args, |(t, x)| (t.to_basic(), x.clone()));
+                let args_ir = map!(args, lower);
                 let name = match func.infer(ctx)? {
                     (Type::Extern(typ), ir) => return Ok((*typ, IR::Call(ptr!(ir), args_ir))),
                     (Type::Lambda(name), _phantom) => (name.clone(), args.len()),
@@ -185,10 +186,15 @@ impl Expr {
                 let Some(define) = ctx.define.get(&name).cloned() else {
                     return Err(CompileError::Undefined(name.0));
                 };
-                let is_closure = name.0.starts_with("_");
                 let mut compile = |(params, body): &(Vec<String>, Expr)| {
+                    let is_closure = name.0.starts_with("_");
                     let name = name.0.clone() + &map!(args, |(typ, _)| asm!("_{typ}")).concat();
-                    let ir = IR::Call(ptr!(IR::Load(name.clone())), args_ir.clone());
+                    let env: Vec<_> = remap!(ctx.local.scope, |x| Expr::Variable(x.0).infer(ctx));
+                    let env = [map!(env, lower), args_ir.clone()].concat();
+                    let ir = IR::Call(
+                        ptr!(IR::Load(name.clone())),
+                        if is_closure { env } else { args_ir.clone() },
+                    );
                     if let Some(typ) = ctx.used.get(&name) {
                         return Ok((typ.clone(), ir));
                     }
