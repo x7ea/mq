@@ -40,9 +40,9 @@ let clone(obj) = (
 
 let push(arr, val, idx) = (
     if (sizeof arr) != idx then (
-
+        let arr[idx] = val in
+        push(arr, val, idx)
     )
-    let arr[idx] = val
 ) in
 let r#Add(n, m) = (
     let buf = [Int; (sizeof n) + (sizeof m)] in
