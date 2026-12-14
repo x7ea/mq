@@ -131,7 +131,7 @@ impl Expr {
             },
             Expr::Bind(value, bind) => {
                 let (Expr::Kind(bind), (typ, value)) = (bind.eval(ctx)?, value.infer(ctx)?) else {
-                    return Err(CompileError::UnknownValue);
+                    return Err(CompileError::StaticEvaluation);
                 };
                 match bind.unify(&typ) {
                     Some(typ) => Ok((typ, value)),
@@ -167,7 +167,9 @@ impl Expr {
                     expr.infer(ctx)?
                 }),
                 (Expr::String(id), bind) => transaction!(ctx.local.lib, {
-                    let typ = Type::Extern(ptr!(bind.infer(ctx)?.0));
+                    let Expr::Kind(typ) = bind.eval(ctx)? else {
+                        return Err(CompileError::StaticEvaluation);
+                    };
                     (ctx.extrn.insert(id.clone()), ctx.local.lib.insert(id, typ));
                     expr.infer(ctx)?
                 }),
@@ -182,7 +184,7 @@ impl Expr {
                 let name = match func.infer(ctx)? {
                     (Type::Extern(typ), ir) => return Ok((*typ, IR::Call(ptr!(ir), args_ir))),
                     (Type::Lambda(name), _phantom) => (name.clone(), args.len()),
-                    _ => return Err(CompileError::InvalidExpr),
+                    _ => return Err(CompileError::UnknownValue),
                 };
                 let Some(define) = ctx.define.get(&name).cloned() else {
                     return Err(CompileError::Undefined(name.0));
@@ -226,7 +228,7 @@ impl Expr {
                     })
                 };
                 let unify = define.iter().find_map(|x| compile(x).ok());
-                unify.ok_or_else(|| compile(&define[0]).unwrap_err())
+                unify.ok_or(CompileError::UnknownValue)
             }
             Expr::New(typ, len) => {
                 let (Expr::Kind(typ), Expr::Integer(len)) = (typ.eval(ctx)?, len.eval(ctx)?) else {
@@ -293,7 +295,6 @@ impl Expr {
                 }
             };
         }
-
         match self {
             val @ (Expr::Integer(_) | Expr::Kind(_)) => Ok(val.clone()),
             Expr::Add(n, m) => op!(+, n, m),
@@ -306,10 +307,10 @@ impl Expr {
                     Some(layout) => Ok(Expr::Integer(layout.len() as i64)),
                     None => Err(CompileError::Undefined(name)),
                 },
-                _ => Err(CompileError::InvalidExpr),
+                _ => Err(CompileError::StaticEvaluation),
             },
             Expr::TypeOf(value) => Ok(Expr::Kind(value.infer(ctx)?.0)),
-            _ => Err(CompileError::InvalidExpr),
+            _ => Err(CompileError::StaticEvaluation),
         }
     }
 }
