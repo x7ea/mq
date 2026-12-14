@@ -30,6 +30,7 @@ pub enum Expr {
     Bind(Box<Expr>, Box<Expr>),
     // Collection
     Array(Vec<Expr>),
+    New(Type, Box<Expr>),
     Index(Box<Expr>, Box<Expr>),
     Dict(Option<String>, IndexMap<String, Expr>),
     Member(Box<Expr>, String),
