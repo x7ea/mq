@@ -32,7 +32,7 @@ impl Expr {
         macro_rules! dict {
             ($value: expr, $key: expr) => {{
                 let (Type::Class(name), value_ir) = $value.infer(ctx)? else {
-                    return Err(CompileError::Invalid);
+                    return Err(CompileError::InvalidExpr);
                 };
                 let layout = ctx.local.table[&name].clone();
                 match layout.get_index_of(&$key) {
@@ -151,11 +151,11 @@ impl Expr {
                 }),
                 (Expr::Apply(name, args), value) => transaction!(ctx.local.scope, {
                     let Expr::Variable(name) = *name else {
-                        return Err(CompileError::Invalid);
+                        return Err(CompileError::InvalidExpr);
                     };
                     let is_var = |arg: Expr| match arg {
                         Expr::Variable(arg) => Ok(arg.to_owned()),
-                        _ => Err(CompileError::Invalid),
+                        _ => Err(CompileError::InvalidExpr),
                     };
                     let args: Vec<String> = remap!(args, is_var);
                     let signature = (name.clone(), args.len());
@@ -173,7 +173,7 @@ impl Expr {
                 }),
                 (Expr::Member(value, key), update) => write!(dict, value, key, update, expr),
                 (Expr::Index(value, idx), update) => write!(array, value, idx, update, expr),
-                _ => Err(CompileError::Invalid),
+                _ => Err(CompileError::InvalidExpr),
             },
             Expr::Apply(func, args) => {
                 let lower = |(t, x): (Type, IR)| (t.to_basic(), x.clone());
@@ -182,7 +182,7 @@ impl Expr {
                 let name = match func.infer(ctx)? {
                     (Type::Extern(typ), ir) => return Ok((*typ, IR::Call(ptr!(ir), args_ir))),
                     (Type::Lambda(name), _phantom) => (name.clone(), args.len()),
-                    _ => return Err(CompileError::Invalid),
+                    _ => return Err(CompileError::InvalidExpr),
                 };
                 let Some(define) = ctx.define.get(&name).cloned() else {
                     return Err(CompileError::Undefined(name.0));
@@ -306,10 +306,10 @@ impl Expr {
                     Some(layout) => Ok(Expr::Integer(layout.len() as i64)),
                     None => Err(CompileError::Undefined(name)),
                 },
-                _ => Err(CompileError::Invalid),
+                _ => Err(CompileError::InvalidExpr),
             },
             Expr::TypeOf(value) => Ok(Expr::Kind(value.infer(ctx)?.0)),
-            _ => Err(CompileError::Invalid),
+            _ => Err(CompileError::InvalidExpr),
         }
     }
 }
