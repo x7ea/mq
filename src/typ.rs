@@ -251,12 +251,8 @@ impl Expr {
             }
             Expr::Index(value, idx) => read!(array, value, idx),
             Expr::Member(value, key) => read!(dict, value, key),
-            Expr::SizeOf(value) => match value.infer(ctx)? {
-                (Type::Array(_typ, size), _) => Ok((Type::Integer, IR::Integer(size as i64))),
-                (Type::Class(name), _) => match ctx.local.table.get(&name) {
-                    Some(layout) => Ok((Type::Integer, IR::Integer(layout.len() as i64))),
-                    None => Err(CompileError::Undefined(name)),
-                },
+            Expr::SizeOf(value) => match value.eval(ctx) {
+                Ok(expr) => expr.infer(ctx),
                 _ => Expr::Apply(ptr!(Expr::Variable("sizeof".into())), vec![*value]).infer(ctx),
             },
             Expr::TypeOf(value) => Expr::Kind(value.infer(ctx)?.0).infer(ctx),
