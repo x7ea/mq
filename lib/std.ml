@@ -1,5 +1,5 @@
 let "printf" = None in
-let "calloc" = Str in
+let "calloc" = None in
 
 let toInt(x) = (let "atoi" = Int in atoi(x: Str)) in
 let toFloat(x) = (let "atof" = Float in atof(x: Str)) in
@@ -19,7 +19,8 @@ let print(arr) = (let _ = printf("[ ") in print(arr, 0)) in
 let println(x) = (let _ = print(x) in print("\n")) in
 
 let input() = (
-    let "scanf" = None in let buf = calloc(512, 1) in
+    let "calloc" = Str in let "scanf" = None in
+    let buf = calloc(512, 1) in
     let _ = scanf("%[^\n]%*1[\n]", buf) in buf
 ) in
 
