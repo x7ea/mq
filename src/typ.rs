@@ -280,7 +280,7 @@ impl Expr {
                     (Expr::Integer(n), Expr::Integer(m)) => Ok(Expr::Integer(n $op m)),
                     (Expr::Kind(Type::Class(n)), Expr::Kind(Type::Class(m))) => {
                         let name = n.clone() + &m;
-                        let (Some(mut n), Some(m)) = (ctx.local.table.get(&n), ctx.local.table.get(&m)) else {
+                        let (Some(mut n), Some(m)) = (ctx.local.table.get(&n).cloned(), ctx.local.table.get(&m)) else {
                             return Err(CompileError::Undefined(n))
                         };
                         match stringify!($op) {
