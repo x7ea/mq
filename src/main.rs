@@ -99,7 +99,7 @@ pub enum CompileError {
     StaticEvaluation,
     UnknownValue,
     EmptyArray,
-    Invalid,
+    InvalidExpr,
 }
 
 #[derive(Clone, Debug)]
