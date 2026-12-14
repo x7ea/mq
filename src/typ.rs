@@ -141,8 +141,7 @@ impl Expr {
                 (Expr::Variable(name), value) => transaction!(ctx.local.scope, {
                     let (typ, value_ir) = value.infer(ctx)?;
                     if name.starts_with("_") {
-                        let (ret, expr_ir) = expr.infer(ctx)?;
-                        return Ok((ret, IR::Block(vec![value_ir, expr_ir])));
+                        return Ok(block!(value_ir, expr));
                     }
                     let id = ctx.local.var.len();
                     ctx.local.var.push(typ.clone());
