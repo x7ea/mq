@@ -261,7 +261,7 @@ impl Expr {
 
     fn eval(&self, ctx: &mut Context) -> Result<Expr, CompileError> {
         macro_rules! op {
-            ($op: tt $n: expr, $m: expr) => {
+            ($op: tt, $n: expr, $m: expr) => {
                 match ($n.eval(ctx)?, $m.eval(ctx)?) {
                     (Expr::Integer(n), Expr::Integer(m)) => Ok(Expr::Integer(n $op m)),
                     (n, m) => Err(CompileError::Type(n.infer(ctx)?.0, m.infer(ctx)?.0)),
@@ -270,10 +270,10 @@ impl Expr {
         }
         match self {
             val @ Expr::Integer(_) => Ok(val.clone()),
-            Expr::Add(n, m) => op!(+n, m),
-            Expr::Sub(n, m) => op!(-n, m),
-            Expr::Mul(n, m) => op!(*n, m),
-            Expr::Div(n, m) => op!(/n, m),
+            Expr::Add(n, m) => op!(+, n, m),
+            Expr::Sub(n, m) => op!(-, n, m),
+            Expr::Mul(n, m) => op!(*, n, m),
+            Expr::Div(n, m) => op!(/, n, m),
             Expr::SizeOf(value) => match value.infer(ctx)? {
                 (Type::Array(_typ, size), _) => Ok(Expr::Integer(size as i64)),
                 (Type::Class(name), _) => match ctx.local.table.get(&name) {
