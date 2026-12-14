@@ -228,23 +228,22 @@ impl Expr {
                 let unify = define.iter().find_map(|x| compile(x).ok());
                 unify.ok_or_else(|| compile(&define[0]).unwrap_err())
             }
-            Expr::New(typ, comptime) => {
-                let (typ, _) = typ.infer(ctx)?;
-                let elm = vec![Expr::Kind(typ.clone()).infer(ctx)?];
-                let Expr::Integer(size) = comptime.eval(ctx)? else {
-                    return Err(CompileError::Invalid);
+            Expr::New(typ, len) => {
+                let (Expr::Kind(typ), Expr::Integer(len)) = (typ.eval(ctx)?, len.eval(ctx)?) else {
+                    return Err(CompileError::StaticEvaluation);
                 };
-                let arr: Vec<(Type, IR)> = elm.into_iter().cycle().take(size as usize).collect();
+                let elm = vec![Expr::Kind(typ.clone()).infer(ctx)?];
+                let arr: Vec<(Type, IR)> = elm.into_iter().cycle().take(len as usize).collect();
                 Ok(alloc!(arr, Type::Array(ptr!(typ.clone()), arr.len())))
             }
             Expr::Array(val) => {
                 let arr: Vec<(Type, IR)> = remap!(val, |v| v.infer(ctx));
                 let Some((typ, _)) = arr.first() else {
-                    return Err(CompileError::Invalid);
+                    return Err(CompileError::EmptyArray);
                 };
                 match arr[1..].iter().all(|(x, _)| x == typ) {
                     true => Ok(alloc!(arr, Type::Array(ptr!(typ.clone()), arr.len()))),
-                    false => Err(CompileError::Invalid),
+                    false => Err(CompileError::IrregularValue),
                 }
             }
             Expr::Dict(name, val) => {
@@ -285,7 +284,7 @@ impl Expr {
                         };
                         match stringify!($op) {
                             "+" => layout.extend(update.clone()),
-                            op => return Err(CompileError::Undefined(op.to_string())),
+                            op => return Err(CompileError::Operator(op.to_string())),
                         }
                         env.insert(name.clone(), layout);
                         Ok(Expr::Kind(Type::Class(name)))
