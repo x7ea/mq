@@ -25,7 +25,7 @@ let input() = (
 
 let r#Add(n, m) = (
     let "strcat" = None in
-    let buf = calloc(sizeof(n: Str) + sizeof(m: Str), 1) in
+    let buf = calloc(sizeof(n: Str) + sizeof(m: Str) + 1, 1) in
     let _ = strcat(buf, n) in let _ = strcat(buf, m) in buf
 ) in
 let sizeof(this) = (let "strlen" = Int in strlen(this: Str)) in
