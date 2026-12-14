@@ -190,8 +190,11 @@ impl Expr {
                     let is_closure = name.0.starts_with("_");
                     let name = name.0.clone() + &map!(args, |(typ, _)| asm!("_{typ}")).concat();
                     let env: Vec<_> = remap!(ctx.local.scope, |x| Expr::Variable(x.0).infer(ctx));
-                    let env = [map!(env, lower), args_ir.clone()].concat();
-                    let args_ir = if is_closure { env } else { args_ir.clone() };
+                    let args = [env.clone(), args.clone()].concat();
+                    let args_ir = {
+                        let env = [map!(env, lower), args_ir.clone()].concat();
+                        if is_closure { env } else { args_ir.clone() }
+                    };
                     let ir = IR::Call(ptr!(IR::Load(name.clone())), args_ir.clone());
                     if let Some(typ) = ctx.used.get(&name) {
                         return Ok((typ.clone(), ir));
