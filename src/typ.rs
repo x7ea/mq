@@ -115,7 +115,7 @@ impl Expr {
             Expr::Pipeline(n, m) => Expr::Apply(m, vec![*n]).infer(ctx),
             Expr::If(cond, then, els) => {
                 let (Type::Bool, cond) = cond.infer(ctx)? else {
-                    return Err(CompileError::Invalid);
+                    return Err(CompileError::Expected(Type::Bool));
                 };
                 let ((n, then), (m, els)) = (then.infer(ctx)?, els.infer(ctx)?);
                 let Some(typ) = n.unify(&m) else {
@@ -131,7 +131,9 @@ impl Expr {
                 (None, None) => Err(CompileError::Undefined(name.clone())),
             },
             Expr::Bind(value, bind) => {
-                let (bind, (typ, value)) = (bind.infer(ctx)?.0, value.infer(ctx)?);
+                let (Expr::Kind(bind), (typ, value)) = (bind.eval(ctx)?, value.infer(ctx)?) else {
+                    return Err(CompileError::IrregularValue);
+                };
                 match bind.unify(&typ) {
                     Some(typ) => Ok((typ, value)),
                     _ => Err(CompileError::Type(bind, typ)),
