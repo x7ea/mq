@@ -208,7 +208,7 @@ impl Expr {
                         }
                         ctx.touch.insert(name.clone());
                         let ((typ, func_ir), scope) = transaction!(ctx.local, {
-                            let env = [count!(ctx.local.scope, |x| x.1.0), params.to_vec()];
+                            let env = [map!(ctx.local.scope, |x| x.0), params.to_vec()];
                             let params = if is_closure { &env.concat() } else { params };
                             (ctx.local.scope.clear(), ctx.local.var.clear());
                             for (id, (param, (typ, _))) in params.iter().zip(&args).enumerate() {
