@@ -228,7 +228,7 @@ impl Expr {
                     })
                 };
                 let unify = define.iter().find_map(|x| compile(x).ok());
-                unify.ok_or(CompileError::UnknownValue)
+                unify.ok_or_else(|| compile(&define.last().unwrap()).unwrap_err())
             }
             Expr::New(typ, len) => {
                 let (Expr::Kind(typ), Expr::Integer(len)) = (typ.eval(ctx)?, len.eval(ctx)?) else {
