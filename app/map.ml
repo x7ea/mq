@@ -7,4 +7,4 @@ let map(array, func) = map({ obj: array, callback: func }, 0) in
 
 let dup(n) = n * 2 in
 let a = [1, 2, 3] + [4, 5] in
-[clone(a), map(a, dup)] |> println
+a |> println
