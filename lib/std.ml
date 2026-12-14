@@ -38,13 +38,13 @@ let clone(obj) = (
     buf
 ) in
 
-let push(dest, src, idx) = (
+let copy(dest, src, idx) = (
     if (sizeof dest) != idx then (
         let dest[idx] = src[idx] in
-        push(dest, src, idx + 1)
+        copy(dest, src, idx + 1)
     ) else dest
 ) in
 let r#Add(n, m) = (
-    let buf = [Int; (sizeof n) + (sizeof m)] in
-    let _ = push(buf, n, 0) in push(buf, m, sizeof n)
+    let buf = [typeof n[0]; (sizeof n) + (sizeof m)] in
+    let _ = copy(buf, n, 0) in copy(buf, m, sizeof n)
 ) in
