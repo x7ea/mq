@@ -252,7 +252,7 @@ impl Expr {
             }
             Expr::Index(value, idx) => read!(array, value, idx),
             Expr::Member(value, key) => read!(dict, value, key),
-            Expr::SizeOf(value) => match value.eval(ctx) {
+            Expr::SizeOf(value) => match self.eval(ctx) {
                 Ok(expr) => expr.infer(ctx),
                 _ => Expr::Apply(ptr!(Expr::Variable("sizeof".into())), vec![*value]).infer(ctx),
             },
