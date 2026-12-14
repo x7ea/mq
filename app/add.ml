@@ -9,8 +9,7 @@ let user = { name: "x7ea" } in
 
 let object = (
     let "calloc" = (typeof user) + Coordinate in
-    let size = (sizeof (typeof user)) + (sizeof Coordinate) in
-    calloc(size, 8)
+    calloc(sizeof calloc(), 8)
 ) in
 
 let object.name = user.name + ".dev" in
