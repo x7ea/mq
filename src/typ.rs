@@ -207,10 +207,12 @@ impl Expr {
                         let ((typ, func_ir), scope) = transaction!(ctx.local, {
                             let env = [count!(ctx.local.scope, |x| x.1.0), params.to_vec()];
                             let params = if is_closure { &env.concat() } else { params };
+                            (ctx.local.scope.clear(), ctx.local.var.clear());
                             for (id, (param, (typ, _))) in params.iter().zip(&args).enumerate() {
                                 ctx.local.scope.insert(param.clone(), (typ.clone(), id));
                                 ctx.local.var.push(typ.clone());
                             }
+                            dbg!(&name, &ctx.local.scope, &ctx.local.var);
                             let into = |x: (usize, Type)| (x.0.to_string(), x.1.to_basic());
                             (body.infer(ctx)?.clone(), count!(ctx.local.var, into))
                         })?;
