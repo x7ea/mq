@@ -185,6 +185,7 @@ impl Expr {
                 let Some(define) = ctx.define.get(&name).cloned() else {
                     return Err(CompileError::Undefined(name.0));
                 };
+                let is_closure = name.0.starts_with("_");
                 let mut compile = |(params, body): &(Vec<String>, Expr)| {
                     let name = name.0.clone() + &map!(args, |(typ, _)| asm!("_{typ}")).concat();
                     let ir = IR::Call(ptr!(IR::Load(name.clone())), args_ir.clone());
@@ -197,7 +198,7 @@ impl Expr {
                         }
                         ctx.touch.insert(name.clone());
                         let ((typ, func_ir), scope) = transaction!(ctx.local, {
-                            (ctx.local.scope.clear(), ctx.local.var.clear());
+                            (!is_closure).then(|| (ctx.local.scope.clear(), ctx.local.var.clear()));
                             for (id, (param, (typ, _))) in params.iter().zip(&args).enumerate() {
                                 ctx.local.scope.insert(param.clone(), (typ.clone(), id));
                                 ctx.local.var.push(typ.clone());
