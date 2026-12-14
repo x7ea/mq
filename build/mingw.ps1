@@ -11,5 +11,5 @@ function Run-Mq {
 }
 
 foreach ($src in Get-Item -Path $args[0]) {
-    Run-Mq  $src
+    Run-Mq $src
 }
