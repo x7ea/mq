@@ -1,5 +1,5 @@
 let base = 5 in
-let _add(n) = (
-    let base = base + n in base
+let _addr(n) = (
+    let offset = n * 8 in base + offset
 ) in
-_add(2) + base |> println
+_addr(2) + base |> println
