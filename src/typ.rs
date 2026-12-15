@@ -15,10 +15,10 @@ impl Expr {
         macro_rules! op {
             ($op: ident, $n: expr, $m: expr, $ret: expr, $arg: pat) => {{
                 let ((n, ir_n), (m, ir_m)) = ($n.infer(ctx)?, $m.infer(ctx)?);
-                let overload = {
+                let overload = transaction!(ctx.extrn, {
                     let func = ptr!(Expr::Variable(String::from(stringify!($op))));
-                    Expr::Apply(func, vec![*$n.clone(), *$m.clone()]).infer(ctx)
-                };
+                    Expr::Apply(func, vec![*$n.clone(), *$m.clone()]).infer(ctx)?
+                });
                 let op = |typ: Type| IR::$op(typ.to_basic(), (ptr!(ir_n), ptr!(ir_m)));
                 #[allow(warnings)]
                 match (overload, n.unify(&m)) {
