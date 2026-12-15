@@ -19,13 +19,13 @@ impl Expr {
                     let func = ptr!(Expr::Variable(String::from(stringify!($op))));
                     Expr::Apply(func, vec![*$n.clone(), *$m.clone()]).infer(ctx)
                 };
+                let op = |typ: Type| IR::$op(typ.to_basic(), (ptr!(ir_n), ptr!(ir_m)));
+                #[allow(warnings)]
                 match (overload, n.unify(&m)) {
-                    (overload @ Ok(_), _) => overload,
-                    (_, Some(typ @ $arg)) => Ok((
-                        $ret.unwrap_or(typ.clone()),
-                        IR::$op(typ.to_basic(), (ptr!(ir_n), ptr!(ir_m))),
-                    )),
-                    (other, _) => other,
+                    (func @ Ok(_), _) => func,
+                    (error @ Err(_), None) => error,
+                    (Err(_), Some(typ @ $arg)) => Ok(($ret.unwrap_or(typ.clone()), op(typ))),
+                    (Err(_), Some(typ)) => Err(CompileError::UnknownValue),
                 }
             }};
         }
