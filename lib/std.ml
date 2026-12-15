@@ -30,7 +30,7 @@ let r#Add(n, m) = (
     let buf = calloc(sizeof(n: Str) + sizeof(m: Str) + 1, 1) in
     let _ = strcat(buf, n) in let _ = strcat(buf, m) in buf
 ) in
-let sizeof(this) = (let "strlen" = Int in strlen(this: Str)) inß
+let sizeof(this) = (let "strlen" = Int in strlen(this: Str)) in
 
 let clone(obj) = (
     let "memcpy" = None in
