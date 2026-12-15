@@ -24,12 +24,13 @@ let input() = (
     let _ = scanf("%[^\n]%*1[\n]", buf) in buf
 ) in
 
+let r#Eql(n, m) = (let "strcmp" = Int in strcmp(n, m) == 0) in
 let r#Add(n, m) = (
     let "strcat" = None in let "calloc" = typeof n in
     let buf = calloc(sizeof(n: Str) + sizeof(m: Str) + 1, 1) in
     let _ = strcat(buf, n) in let _ = strcat(buf, m) in buf
 ) in
-let sizeof(this) = (let "strlen" = Int in strlen(this: Str)) in
+let sizeof(this) = (let "strlen" = Int in strlen(this: Str)) inß
 
 let clone(obj) = (
     let "memcpy" = None in
