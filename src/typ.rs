@@ -25,7 +25,7 @@ impl Expr {
                     (func @ Ok(_), _) => func,
                     (error @ Err(_), None) => error,
                     (Err(_), Some(typ @ $arg)) => Ok(($ret.unwrap_or(typ.clone()), op(typ))),
-                    (Err(_), Some(typ)) => Err(CompileError::UnknownValue),
+                    (Err(_), Some(typ)) => Err(CompileError::Expected(typ)),
                 }
             }};
         }
