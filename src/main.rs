@@ -93,11 +93,11 @@ pub enum CompileError {
     Undefined(String),
     Duplicate(String),
     Expected(Type),
+    Unknown(Type),
     TypeMismatch(Type, Type),
     Index(Type, Type),
     Operator(String),
     StaticEvaluation,
-    UnknownValue,
     EmptyArray,
     InvalidExpr,
 }
