@@ -20,13 +20,10 @@ impl Expr {
                     Expr::Apply(func, vec![*$n.clone(), *$m.clone()]).infer(ctx)
                 };
                 let op = |typ: Type| IR::$op(typ.to_basic(), (ptr!(ir_n), ptr!(ir_m)));
-                #[allow(warnings)]
-                match (overload, n.unify(&m)) {
-                    (func @ Ok(_), _) => func,
-                    (error @ Err(_), None) => error,
-                    (Err(_), Some(typ @ $arg)) => Ok(($ret.unwrap_or(typ.clone()), op(typ))),
-                    (Err(_), Some(typ)) => Err(CompileError::Expected(typ)),
-                }
+                Ok(overload.unwrap_or(match n.unify(&m) {
+                    Some(typ @ $arg) => ($ret.unwrap_or(typ.clone()), op(typ)),
+                    _ => return Err(CompileError::InvalidExpr),
+                }))
             }};
         }
         macro_rules! block {
