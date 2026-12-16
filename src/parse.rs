@@ -30,7 +30,7 @@ impl Expr {
                 ($($op: pat => $expr: ident ,)*) => {
                     match tok[pos].as_str() {
                         $($op => Ok(Expr::$expr(lhs, rhs)),)*
-                        op => Err(ParseError::Operator(op.to_string()))
+                        op => Err(ParseError::Unknown(op.to_string()))
                     }
                 };
             }
@@ -62,7 +62,7 @@ impl Expr {
             let name = src.strip_prefix("r#").unwrap_or(&src);
             match name.chars().all(validate) {
                 true => Ok(Expr::Variable(name.to_string())),
-                false => Err(ParseError::Invalid(src)),
+                false => Err(ParseError::Unknown(src)),
             }
         }
     }
@@ -78,7 +78,7 @@ impl Type {
             "None" => Ok(Type::None),
             "()" => Ok(Type::Any),
             name if is_class(name) => Ok(Type::Class(name.to_owned())),
-            src => Err(ParseError::Invalid(src.to_owned())),
+            src => Err(ParseError::Unknown(src.to_owned())),
         }
     }
 }
