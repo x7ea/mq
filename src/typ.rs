@@ -42,10 +42,9 @@ impl Expr {
                 };
                 match layout.get_index_of(&$key) {
                     Some(offset) => {
-                        let typ = layout[&$key].clone();
                         let offset = ptr!(IR::Integer(offset as i64 * 8));
                         let addr = ptr!(IR::Add(BasicType::Integer, (ptr!(value_ir), offset)));
-                        (typ, addr)
+                        (layout[&$key].clone(), addr)
                     }
                     None => return Err(CompileError::Undefined(asm!("{name}.{}", $key))),
                 }
