@@ -105,30 +105,18 @@ fn lexer(src: &str, del: &str) -> Result<Vec<String>, ParseError> {
         match c {
             '(' | '{' | '[' if !quote => {
                 if c.to_string() == del && depth == 0 {
-                    tokens.push(current.clone());
-                    current.clear();
+                    (tokens.push(current.clone()), current.clear());
                 }
-                current.push(c);
-                depth += 1;
+                (current.push(c), depth += 1);
             }
-            ')' | '}' | ']' if !quote => {
-                current.push(c);
-                depth -= 1;
-            }
-            '"' => {
-                quote = !quote;
-                current.push(c);
-            }
-            '\\' if quote => {
-                current.push(c);
-                esc = true;
-            }
+            ')' | '}' | ']' if !quote => void!((current.push(c), depth -= 1)),
+            '"' => void!((quote = !quote, current.push(c))),
+            '\\' if quote => void!((current.push(c), esc = true)),
             _ if src.get(idx..idx + del.len()) == Some(del) => {
                 if depth != 0 || quote || esc {
                     current += del;
                 } else if !current.is_empty() {
-                    tokens.push(current.clone());
-                    current.clear();
+                    (tokens.push(current.clone()), current.clear());
                 }
                 idx += del.len();
                 continue;
@@ -141,8 +129,7 @@ fn lexer(src: &str, del: &str) -> Result<Vec<String>, ParseError> {
         return Err(ParseError::NotClosed(current));
     }
     if !current.is_empty() {
-        tokens.push(current.clone());
-        current.clear();
+        (tokens.push(current.clone()), current.clear());
     }
     Ok(tokens)
 }
