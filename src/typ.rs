@@ -3,9 +3,12 @@ use crate::*;
 impl Expr {
     pub fn compile(&self, abi: ABIConfig) -> Result<String, CompileError> {
         let ctx = &mut Context::default();
-        let main = Expr::Apply(ptr!(Expr::Variable(String::from("main"))), Vec::default());
-        Expr::Let(ptr!(main.clone()), ptr!(self.clone()), ptr!(main)).infer(ctx)?;
-        Ok(Assembly::new(ctx.extrn.clone(), map!(ctx.frame, |x| x.1), abi).emit())
+        let main = ptr!(Expr::Apply(
+            ptr!(Expr::Variable(String::from("main"))),
+            Vec::default()
+        ));
+        Expr::Let(main.clone(), ptr!(self.clone()), main).infer(ctx)?;
+        Ok(Assembly::new(ctx.extrn.clone(), map!(ctx.frame, |(_, x)| x), abi).emit())
     }
 
     pub fn infer(&self, ctx: &mut Context) -> Result<(Type, IR), CompileError> {
