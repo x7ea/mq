@@ -187,7 +187,7 @@ impl Expr {
                 let signature = match func.infer(ctx)? {
                     (Type::Extern(typ), ir) => return Ok((*typ, IR::Call(ptr!(ir), arg_ir))),
                     (Type::Lambda(name), _phantom) => (name.clone(), args.len()),
-                    _ => return Err(CompileError::UnknownValue),
+                    (typ, _) => return Err(CompileError::Unknown(typ)),
                 };
                 let (name, _) = signature.clone();
                 let Some(define) = ctx.define.get(&signature).cloned() else {
@@ -246,7 +246,7 @@ impl Expr {
                 };
                 match arr[1..].iter().all(|(x, _)| x == typ) {
                     true => Ok(alloc!(arr, Type::Array(ptr!(typ.clone()), arr.len()))),
-                    false => Err(CompileError::UnknownValue),
+                    false => Err(CompileError::InvalidExpr),
                 }
             }
             Expr::Dict(name, val) => {
@@ -308,7 +308,7 @@ impl Expr {
                     Some(layout) => Ok(Expr::Integer(layout.len() as i64)),
                     None => Err(CompileError::Undefined(name)),
                 },
-                _ => Err(CompileError::UnknownValue),
+                (typ, _) => Err(CompileError::Unknown(typ)),
             },
             Expr::TypeOf(value) => Ok(Expr::Kind(value.infer(ctx)?.0)),
             _ => Err(CompileError::InvalidExpr),
