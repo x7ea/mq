@@ -76,7 +76,6 @@ impl Type {
             "Float" => Ok(Type::Float),
             "Str" => Ok(Type::String),
             "None" => Ok(Type::None),
-            "()" => Ok(Type::Any),
             name if is_class(name) => Ok(Type::Class(name.to_owned())),
             src => Err(ParseError::Unknown(src.to_owned())),
         }
