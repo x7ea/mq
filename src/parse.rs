@@ -92,31 +92,54 @@ fn lexer(src: &str, del: &str) -> Result<Vec<String>, ParseError> {
     }
     while let Some(c) = chars.get(idx) {
         if esc {
-            (cur.push(*c), esc = false, idx += 1);
+            cur.push(c);
+            esc = false;
+            idx += 1;
             continue;
         }
         match c {
             '(' | '{' | '[' if !quote => {
                 if c.to_string() == del && depth == 0 {
-                    (tok.push(cur.clone()), cur.clear());
+                    tok.push(cur.clone());
+                    cur.clear();
                 }
-                (cur.push(*c), depth += 1);
+                cur.push(*c);
+                depth += 1;
             }
-            ')' | '}' | ']' if !quote => void!((cur.push(*c), depth -= 1)),
-            '"' => void!((quote = !quote, cur.push(*c))),
-            '\\' if quote => void!((cur.push(*c), esc = true)),
-            _ if src.get(idx..idx + del.len()) == Some(del) => match is_nest!() {
-                true => void!((cur += del, idx += del.len() - 1)),
-                false if cur.is_empty() => (),
-                false => void!((tok.push(cur.clone()), cur.clear(), idx += del.len() - 1)),
-            },
+            ')' | '}' | ']' if !quote => {
+                cur.push(*c);
+                depth -= 1;
+            }
+            '"' => {
+                quote = !quote;
+                cur.push(*c);
+            }
+            '\\' if quote => {
+                cur.push(*c);
+                esc = true;
+            }
+            _ if src.get(idx..idx + del.len()) == Some(del) => {
+                if is_nest!() {
+                    cur += del;
+                } else if !cur.is_empty() {
+                    tok.push(cur.clone());
+                    cur.clear();
+                }
+                idx += del.len();
+                continue;
+            }
             _ => cur.push(*c),
         }
         idx += 1
     }
-    (!cur.is_empty()).then(|| (tok.push(cur.clone()), cur.clear()));
-    let parse_err = Err(ParseError::NotClosed(cur));
-    if is_nest!() { parse_err } else { Ok(tok) }
+    if is_nest!() {
+        return Err(ParseError::NotClosed(cur));
+    }
+    if !cur.is_empty() {
+        tok.push(cur.clone());
+        cur.clear();
+    }
+    Ok(tok)
 }
 
 #[macro_export]
