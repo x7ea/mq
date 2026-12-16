@@ -136,12 +136,7 @@ macro_rules! prefix {
 }
 #[macro_export]
 macro_rules! serial {
-    ($arr: expr, $lambda: expr) => {{
-        lexer($arr, ",")?
-            .iter()
-            .map(|x| $lambda(&x))
-            .collect::<Result<_, _>>()?
-    }};
+    ($arr: expr, $lambda: expr) => {{ remap!(lexer($arr, ",")?, |x| $lambda(&x)) }};
 }
 
 #[macro_export]
