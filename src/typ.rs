@@ -59,7 +59,7 @@ impl Expr {
                         let offset = IR::Mul(BasicType::Integer, (ptr!(IR::Integer(8)), round));
                         ptr!(IR::Add(BasicType::Integer, (ptr!(arr_ir), ptr!(offset))))
                     }),
-                    ((arr, _), (idx, _)) => return Err(CompileError::Mismatch(Type::Integer, idx)),
+                    ((_, _), (idx, _)) => return Err(CompileError::Mismatch(Type::Integer, idx)),
                 }
             };
         }
@@ -73,7 +73,7 @@ impl Expr {
             ($get: ident, $value: expr, $acc: expr, $update: expr, $expr: expr) => {{
                 let ((value, addr), (update, up_ir)) = ($get!($value, $acc), $update.infer(ctx)?);
                 let Some(typ) = value.unify(&update) else {
-                    return Err(CompileError::TypeMismatch(value, update));
+                    return Err(CompileError::Mismatch(value, update));
                 };
                 Ok(block!(IR::Write(typ.to_basic(), addr, ptr!(up_ir)), $expr))
             }};
