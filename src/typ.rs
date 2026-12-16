@@ -196,8 +196,8 @@ impl Expr {
                 let mut compile = |(params, body): &(Vec<String>, Expr)| {
                     let (is_closure, mut name) = (name.starts_with("_"), name.clone());
                     if !args.is_empty() {
-                        let mangled = map!(args, |(typ, _)| asm!("{typ}")).concat();
-                        name = format!("{name}_{}", mangled.to_lowercase());
+                        let mangled = map!(args, |(typ, _)| asm!("{typ}"));
+                        name = format!("{name}_{}", mangled.concat().to_lowercase());
                     };
                     let env = remap!(ctx.local.scope, |(name, _)| Expr::Variable(name).infer(ctx));
                     macro_rules! closure {
