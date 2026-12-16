@@ -91,7 +91,7 @@ fn lexer(src: &str, del: &str) -> Result<Vec<String>, ParseError> {
     let mut quote = false;
     let mut esc = false;
 
-    let mut tokens = vec![];
+    let mut tokens = Vec::new();
     let mut current = String::new();
 
     while idx < chars.len() {
