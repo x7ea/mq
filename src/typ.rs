@@ -251,7 +251,7 @@ impl Expr {
             }
             Expr::Dict(name, val) => {
                 let dict: Vec<(String, (Type, IR))> = remap!(val, |(k, v)| Ok((k, v.infer(ctx)?)));
-                let map: IndexMap<String, Type> = count!(dict, |(_, (name, (typ, _)))| (name, typ));
+                let map: IndexMap<String, Type> = count!(dict, |(_, (key, (typ, _)))| (key, typ));
                 if let Some(name) = name.clone()
                     && let Some(layout) = ctx.local.table.get(&name)
                     && *layout != map
