@@ -11,5 +11,8 @@ let object = (
     calloc(sizeof calloc(Int, Int), 8)
 ) in
 let object.name = user.name + ".dev" in
-let object.x = 5 in let object.y = 8 in
-let _ = println(object.name) in println(object)
+let _ = println(object.name) in
+
+let object.x = 5 in
+let object.y = 8 in
+println(object)
