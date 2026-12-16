@@ -35,7 +35,8 @@ impl Expr {
         macro_rules! dict {
             ($value: expr, $key: expr) => {{
                 let (Type::Class(name), value_ir) = $value.infer(ctx)? else {
-                    return Err(CompileError::Expected(Type::Class(String::from("Object"))));
+                    let root = Type::Class(String::from("Object"));
+                    return Err(CompileError::Expected(root));
                 };
                 let Some(layout) = ctx.local.table.get(&name) else {
                     return Err(CompileError::Undefined(name));
