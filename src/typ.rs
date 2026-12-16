@@ -71,8 +71,7 @@ impl Expr {
         }
         macro_rules! write {
             ($get: ident, $value: expr, $acc: expr, $update: expr, $expr: expr) => {{
-                let (value, addr) = $get!($value, $acc);
-                let (update, up_ir) = $update.infer(ctx)?;
+                let ((value, addr), (update, up_ir)) = ($get!($value, $acc), $update.infer(ctx)?);
                 let Some(typ) = value.unify(&update) else {
                     return Err(CompileError::TypeMismatch(value, update));
                 };
