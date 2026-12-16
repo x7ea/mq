@@ -76,9 +76,7 @@ impl Expr {
                 let Some(typ) = typ.unify(&update) else {
                     return Err(CompileError::TypeMismatch(typ, update));
                 };
-                let (ret, expr_ir) = $expr.infer(ctx)?;
-                let write_ir = IR::Write(typ.to_basic(), addr, ptr!(up_ir));
-                Ok((ret, IR::Block(vec![write_ir, expr_ir])))
+                Ok(block!(IR::Write(typ.to_basic(), addr, ptr!(up_ir)), $expr))
             }};
         }
         macro_rules! alloc {
