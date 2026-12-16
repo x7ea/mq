@@ -203,11 +203,10 @@ impl Expr {
                             if is_closure { env } else { $args.clone() }
                         }};
                     }
-                    let (args, args_ir) =
-                        (closure!(env, args), closure!(map!(env, lower), args_ir));
-                    let ir = IR::Call(ptr!(IR::Load(name.clone())), args_ir.clone());
+                    let args = closure!(env, args);
+                    let args_ir = closure!(map!(env, lower), args_ir);
                     if let Some(typ) = ctx.used.get(&name) {
-                        return Ok((typ.clone(), ir));
+                        return Ok((typ.clone(), IR::Call(ptr!(IR::Load(name)), args_ir)));
                     }
                     transaction!(ctx.touch, {
                         if ctx.touch.contains(&name) {
@@ -227,8 +226,8 @@ impl Expr {
                         })?;
                         let func = Frame::new(name.clone(), args_ir.len(), scope, func_ir);
                         ctx.frame.insert(name.clone(), func);
-                        ctx.used.insert(name, typ.clone());
-                        (typ, ir)
+                        ctx.used.insert(name.clone(), typ.clone());
+                        (typ, IR::Call(ptr!(IR::Load(name)), args_ir))
                     })
                 };
                 let unify = define.iter().find_map(|x| compile(x).ok());
