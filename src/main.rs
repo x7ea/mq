@@ -94,9 +94,7 @@ pub enum CompileError {
     Mismatch(Type, Type),
     Expected(Type),
     Unknown(Type),
-    Operator(String),
     InvalidExpr,
-    EmptyArray,
 }
 
 #[derive(Clone, Debug)]
