@@ -1,4 +1,4 @@
-let _ = Coordinate { x: Int, y: Int } in
+let _ = Axis { x: Int, y: Int } in
 let print(this) = (
     let _ = print("( ") in let _ = print(this.x) in
     let _ = print(", ") in let _ = print(this.y) in
@@ -7,7 +7,7 @@ let print(this) = (
 let user = { name: "x7ea" } in
 
 let object = (
-    let "calloc" = (typeof user) + Coordinate in
+    let "calloc" = (typeof user) + Axis in
     calloc(sizeof calloc(Int, Int), 8)
 ) in
 let object.name = user.name + ".dev" in
