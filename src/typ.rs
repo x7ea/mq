@@ -134,9 +134,10 @@ impl Expr {
                 (None, None) => Err(CompileError::Undefined(name.clone())),
             },
             Expr::Bind(value, bind) => {
-                let (Expr::Kind(bind), (typ, value)) = (bind.eval(ctx)?, value.infer(ctx)?) else {
+                let Expr::Kind(bind) = bind.eval(ctx)? else {
                     return Err(CompileError::StaticEval);
                 };
+                let (typ, value) = value.infer(ctx)?;
                 match bind.unify(&typ) {
                     Some(typ) => Ok((typ, value)),
                     _ => Err(CompileError::TypeMismatch(bind, typ)),
