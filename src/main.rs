@@ -11,9 +11,7 @@ use serde::Deserialize;
 use std::{
     fmt::{Display, Formatter, Result as DisplayResult},
     fs::{File, read_to_string},
-    io::Write,
-    path::Path,
-    thread::Builder,
+    {io::Write, path::Path, thread::Builder},
 };
 
 #[derive(Clone, Debug)]
