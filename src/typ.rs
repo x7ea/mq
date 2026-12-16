@@ -130,7 +130,7 @@ impl Expr {
             },
             Expr::Bind(value, bind) => {
                 let Expr::Kind(bind) = bind.eval(ctx)? else {
-                    return Err(CompileError::StaticEval);
+                    return Err(CompileError::Expected(Type::Any));
                 };
                 let (typ, value) = value.infer(ctx)?;
                 match bind.unify(&typ) {
@@ -167,7 +167,7 @@ impl Expr {
                 }),
                 (Expr::String(id), bind) => transaction!(ctx.local.lib, {
                     let Expr::Kind(typ) = bind.eval(ctx)? else {
-                        return Err(CompileError::StaticEval);
+                        return Err(CompileError::Expected(Type::Any));
                     };
                     ctx.extrn.insert(id.clone());
                     ctx.local.lib.insert(id, Type::Extern(ptr!(typ)));
