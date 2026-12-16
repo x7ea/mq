@@ -150,11 +150,11 @@ impl Expr {
                 }),
                 (Expr::Apply(name, args), value) => transaction!(ctx.local.scope, {
                     let Expr::Variable(name) = *name else {
-                        return Err(CompileError::Invalid);
+                        return Err(CompileError::Invalid(*name));
                     };
                     let is_var = |arg: Expr| match arg {
                         Expr::Variable(arg) => Ok(arg.to_owned()),
-                        _ => Err(CompileError::Invalid),
+                        arg => Err(CompileError::Invalid(arg)),
                     };
                     let args: Vec<String> = remap!(args, is_var);
                     let signature = (name.clone(), args.len());
@@ -175,7 +175,7 @@ impl Expr {
                 }),
                 (Expr::Member(value, key), update) => write!(dict, value, key, update, expr),
                 (Expr::Index(value, idx), update) => write!(array, value, idx, update, expr),
-                _ => Err(CompileError::Invalid),
+                (acc, _) => Err(CompileError::Invalid(acc)),
             },
             Expr::Apply(func, args) => {
                 let lower = |(t, x): (Type, IR)| (t.to_basic(), x.clone());
@@ -242,7 +242,7 @@ impl Expr {
             Expr::Array(val) => {
                 let arr: Vec<(Type, IR)> = remap!(val, |v| v.infer(ctx));
                 let Some((typ, _)) = arr.first() else {
-                    return Err(CompileError::Invalid);
+                    return Err(CompileError::Invalid(self.clone()));
                 };
                 match arr[1..].iter().all(|(x, _)| x == typ) {
                     true => Ok(alloc!(arr, Type::Array(ptr!(typ.clone()), arr.len()))),
@@ -312,7 +312,7 @@ impl Expr {
                 (typ, _) => Err(CompileError::Unknown(typ)),
             },
             Expr::TypeOf(value) => Ok(Expr::Kind(value.infer(ctx)?.0)),
-            _ => Err(CompileError::Invalid),
+            _ => Err(CompileError::Invalid(self.clone())),
         }
     }
 }
