@@ -242,11 +242,11 @@ impl Expr {
             Expr::Array(val) => {
                 let arr: Vec<(Type, IR)> = remap!(val, |v| v.infer(ctx));
                 let Some((typ, _)) = arr.first() else {
-                    return Err(CompileError::EmptyArray);
+                    return Err(CompileError::InvalidExpr);
                 };
                 match arr[1..].iter().all(|(x, _)| x == typ) {
                     true => Ok(alloc!(arr, Type::Array(ptr!(typ.clone()), arr.len()))),
-                    false => Err(CompileError::InvalidExpr),
+                    false => Err(CompileError::Unknown(typ.clone())),
                 }
             }
             Expr::Dict(name, val) => {
