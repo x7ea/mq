@@ -170,7 +170,7 @@ impl Expr {
                         return Err(CompileError::Expected(Type::Any));
                     };
                     ctx.extrn.insert(id.clone());
-                    ctx.local.lib.insert(id, Type::Extern(ptr!(typ)));
+                    ctx.local.lib.insert(id, Type::Fn(ptr!(typ)));
                     expr.infer(ctx)?
                 }),
                 (Expr::Member(value, key), update) => write!(dict, value, key, update, expr),
@@ -182,7 +182,7 @@ impl Expr {
                 let args: Vec<(Type, IR)> = remap!(args, |x| x.infer(ctx));
                 let arg_ir: Vec<(BasicType, IR)> = map!(args, lower);
                 let signature = match func.infer(ctx)? {
-                    (Type::Extern(typ), ir) => return Ok((*typ, IR::Call(ptr!(ir), arg_ir))),
+                    (Type::Fn(typ), ir) => return Ok((*typ, IR::Call(ptr!(ir), arg_ir))),
                     (Type::Lambda(name), _phantom) => (name.clone(), args.len()),
                     (typ, _) => return Err(CompileError::Unknown(typ)),
                 };
@@ -337,7 +337,7 @@ impl Type {
 impl Display for Type {
     fn fmt(&self, f: &mut Formatter<'_>) -> DisplayResult {
         match self {
-            Type::Extern(typ) => write!(f, "E{typ}"),
+            Type::Fn(typ) => write!(f, "F{typ}"),
             Type::Lambda(name) => write!(f, "L{name}"),
             Type::Array(typ, len) => write!(f, "A{typ}{len}"),
             Type::Class(name) => write!(f, "C{name}"),
@@ -357,7 +357,7 @@ impl PartialEq for Type {
             | (Type::None, Type::None) => true,
             (Type::Any, _) | (_, Type::Any) => true,
             (Type::Class(n), Type::Class(m)) => n == m,
-            (Type::Extern(n), Type::Extern(m)) => n == m,
+            (Type::Fn(n), Type::Fn(m)) => n == m,
             (Type::Array(n, i), Type::Array(m, j)) => n == m && i == j,
             _ => false,
         }
