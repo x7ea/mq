@@ -203,7 +203,7 @@ impl Expr {
                             if is_closure { env } else { $args.clone() }
                         }};
                     }
-                    let (args, arg_ir) = (closure!(env, args), closure!(map!(env, lower), args_ir));
+                    let (args, arg_ir) = (closure!(env, args), closure!(map!(env, lower), arg_ir));
                     if let Some(typ) = ctx.used.get(&name) {
                         return Ok((typ.clone(), IR::Call(ptr!(IR::Load(name)), arg_ir)));
                     }
