@@ -94,6 +94,7 @@ fn lexer(src: &str, del: &str) -> Result<Vec<String>, ParseError> {
         }
         match c {
             '"' => void!((quote = !quote, cur.push(*c))),
+            '\\' if quote => void!((cur.push(*c), esc = true)),
             '(' | '{' | '[' if !quote => {
                 if c.to_string() == del && depth == 0 {
                     (tok.push(cur.clone()), cur.clear());
@@ -101,7 +102,6 @@ fn lexer(src: &str, del: &str) -> Result<Vec<String>, ParseError> {
                 (cur.push(*c), depth += 1);
             }
             ')' | '}' | ']' if !quote => void!((cur.push(*c), depth -= 1)),
-            '\\' if quote => void!((cur.push(*c), esc = true)),
             _ if src.get(idx..idx + del.len()) == Some(del) => {
                 if esc || quote || depth != 0 {
                     cur += del;
