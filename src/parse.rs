@@ -34,7 +34,9 @@ impl Expr {
                     }
                 };
             }
-            op!("+" => Add, "-" => Sub, "*" => Mul, "/" => Div, "==" => Eql, "!=" => Neq, ">" => Grt, "<" => Les, ">=" => Geq, "<=" => Leq, "|>" => Pipeline,)
+            op!("+" => Add, "-" => Sub, "*" => Mul, "/" => Div,
+                "==" => Eql, "!=" => Neq, ">" => Grt, "<" => Les, ">=" => Geq, "<=" => Leq,
+                "|>" => Pipeline, "::" => Bind,)
         } else if let Some(src) = surround!("{", src, "}") {
             Ok(Expr::Dict(None, key_value!(src)))
         } else if let Ok((name, src)) = surround!(&src, "{", "}") {
@@ -54,8 +56,6 @@ impl Expr {
             Ok(Expr::String(src.to_string()))
         } else if let Ok((obj, key)) = rsplit!(&src, ".") {
             Ok(Expr::Member(parse!(obj), key))
-        } else if let Ok((value, typ)) = rsplit!(&src, ":") {
-            Ok(Expr::Bind(parse!(value), parse!(typ)))
         } else if let Ok(typ) = Type::parse(&src) {
             Ok(Expr::Kind(typ))
         } else {
