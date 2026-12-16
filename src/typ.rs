@@ -349,7 +349,7 @@ impl Display for Type {
     }
 }
 
-impl PartialEq for Type {
+impl PartialE for Type {
     fn eq(&self, other: &Type) -> bool {
         match (self, other) {
             (Type::Integer, Type::Integer)
