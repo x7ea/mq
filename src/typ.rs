@@ -286,7 +286,7 @@ impl Expr {
                     (Expr::Kind(Type::Class(n)), Expr::Kind(Type::Class(m))) => {
                         let (env, name) = (&mut ctx.local.table, n.clone() + &m);
                         let (Some(mut layout), Some(update)) = (env.get(&n).cloned(), env.get(&m)) else {
-                            return Err(CompileError::Undefined(n));
+                            return Err(CompileError::Undefined(name));
                         };
                         match stringify!($op) {
                             "+" => layout.extend(update.clone()),
