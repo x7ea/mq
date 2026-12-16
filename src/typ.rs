@@ -118,7 +118,7 @@ impl Expr {
                 };
                 let ((n, then), (m, els)) = (then.infer(ctx)?, els.infer(ctx)?);
                 let Some(typ) = n.unify(&m) else {
-                    return Err(CompileError::TypeMismatch(n, m));
+                    return Err(CompileError::Mismatch(n, m));
                 };
                 Ok((typ, IR::If(ptr!(cond), ptr!(then), Some(ptr!(els)))))
             }
@@ -135,7 +135,7 @@ impl Expr {
                 let (typ, value) = value.infer(ctx)?;
                 match bind.unify(&typ) {
                     Some(typ) => Ok((typ, value)),
-                    _ => Err(CompileError::TypeMismatch(bind, typ)),
+                    _ => Err(CompileError::Mismatch(bind, typ)),
                 }
             }
             Expr::Let(name, value, expr) => match (*name.clone(), *value) {
