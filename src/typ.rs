@@ -216,9 +216,9 @@ impl Expr {
                         let ((typ, func_ir), scope) = transaction!(ctx.local, {
                             let params = closure!(map!(ctx.local.scope, |(id, _)| id), params);
                             (ctx.local.scope.clear(), ctx.local.var.clear());
-                            for (id, (param, (typ, _))) in params.iter().zip(&args).enumerate() {
-                                ctx.local.scope.insert(param.clone(), (typ.clone(), id));
+                            for (id, (param, (typ, _))) in iter!(params).zip(args).enumerate() {
                                 ctx.local.var.push(typ.clone());
+                                ctx.local.scope.insert(param, (typ, id));
                             }
                             let into = |(id, typ): (usize, Type)| (id.to_string(), typ.to_basic());
                             (body.infer(ctx)?, count!(ctx.local.var, into))
