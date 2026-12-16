@@ -97,9 +97,9 @@ pub enum CompileError {
     TypeMismatch(Type, Type),
     Index(Type, Type),
     Operator(String),
-    StaticEvaluation,
-    EmptyArray,
     InvalidExpr,
+    StaticEval,
+    EmptyArray,
 }
 
 #[derive(Clone, Debug)]
