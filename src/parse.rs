@@ -20,7 +20,7 @@ impl Expr {
             let (cond, expr) = split!(src, "then")?;
             let (then, els) = split!(&expr, "else")?;
             Ok(Expr::If(parse!(cond), parse!(then), parse!(els)))
-        } else if let Ok(tok) = lexer(&src, " ")
+        } else if let tok = lexer(&src, " ")
             && tok.len() >= 3
         {
             let pos: usize = tok.len() - 2;
@@ -82,7 +82,7 @@ impl Type {
     }
 }
 
-fn lexer(src: &str, del: &str) -> Result<Vec<String>, ParseError> {
+fn lexer(src: &str, del: &str) -> Vec<String> {
     let chars = src.chars().collect::<Vec<char>>();
     let (mut depth, mut idx, mut quote, mut esc) = (0, 0, false, false);
     let (mut tok, mut cur) = (Vec::new(), String::new());
@@ -117,7 +117,7 @@ fn lexer(src: &str, del: &str) -> Result<Vec<String>, ParseError> {
     if !cur.is_empty() {
         (tok.push(cur.clone()), cur.clear());
     }
-    Ok(tok)
+    tok
 }
 
 #[macro_export]
@@ -130,7 +130,7 @@ macro_rules! prefix {
 }
 #[macro_export]
 macro_rules! serial {
-    ($arr: expr, $lambda: expr) => {{ remap!(lexer($arr, ",")?, |x| $lambda(&x)) }};
+    ($arr: expr, $lambda: expr) => {{ remap!(lexer($arr, ","), |x| $lambda(&x)) }};
 }
 
 #[macro_export]
@@ -144,7 +144,7 @@ macro_rules! surround {
 macro_rules! key_value {
     ($args: expr) => {{
         let mut map = IndexMap::new();
-        for arg in lexer($args, ",")? {
+        for arg in lexer($args, ",") {
             let (name, typ) = split!(&arg, ":")?;
             map.insert(name.trim().to_string(), Expr::parse(&typ)?);
         }
@@ -156,7 +156,7 @@ macro_rules! key_value {
 macro_rules! __split {
     ($tok: expr, $del: expr, $f: expr) => {{
         match lexer($tok, $del) {
-            Ok(tok) if tok.len() >= 2 => Ok($f(&tok, $del.to_string())),
+            tok if tok.len() >= 2 => Ok($f(&tok, $del.to_string())),
             _ => Err(ParseError::Expected($del.trim().to_string())),
         }
     }};
