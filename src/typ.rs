@@ -196,7 +196,7 @@ impl Expr {
                 let mut compile = |(params, body): &(Vec<String>, Expr)| {
                     let is_closure = name.starts_with("_");
                     let name = name.clone() + &map!(args, |(typ, _)| asm!("_{typ}")).concat();
-                    let env: Vec<_> = remap!(ctx.local.scope, |x| Expr::Variable(x.0).infer(ctx));
+                    let env = remap!(ctx.local.scope, |(name, _)| Expr::Variable(name).infer(ctx));
                     macro_rules! closure {
                         ($env: expr, $args: expr) => {{
                             let env = [$env.clone(), $args.clone()].concat();
@@ -386,7 +386,12 @@ macro_rules! map {
 }
 #[macro_export]
 macro_rules! remap {
-    ($x: expr, $f: expr) => {{ $x.clone().into_iter().map($f).collect::<Result<_, _>>()? }};
+    ($x: expr, $f: expr) => {{
+        $x.clone()
+            .into_iter()
+            .map($f)
+            .collect::<Result<Vec<_>, _>>()?
+    }};
 }
 
 #[macro_export]
