@@ -2,8 +2,8 @@ use crate::*;
 
 impl Expr {
     pub fn parse(src: &str) -> Result<Expr, ParseError> {
+        let tok = lexer(&src, " ");
         let src = src.trim().to_string();
-        let validate = |x: char| x == '_' || x.is_alphanumeric();
         if let Ok(int) = src.parse() {
             Ok(Expr::Integer(int))
         } else if let Ok(float) = src.parse() {
@@ -20,9 +20,7 @@ impl Expr {
             let (cond, expr) = split!(src, "then")?;
             let (then, els) = split!(&expr, "else")?;
             Ok(Expr::If(parse!(cond), parse!(then), parse!(els)))
-        } else if let tok = lexer(&src, " ")
-            && tok.len() >= 3
-        {
+        } else if tok.len() >= 3 {
             let pos: usize = tok.len() - 2;
             let lhs = parse!(&tok[..pos].join(" "));
             let rhs = parse!(&tok[pos + 1]);
@@ -60,7 +58,7 @@ impl Expr {
             Ok(Expr::Kind(typ))
         } else {
             let name = src.strip_prefix("r#").unwrap_or(&src);
-            match name.chars().all(validate) {
+            match name.chars().all(|x| x == '_' || x.is_alphanumeric()) {
                 true => Ok(Expr::Variable(name.to_string())),
                 false => Err(ParseError::Unknown(src)),
             }
