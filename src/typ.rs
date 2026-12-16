@@ -196,7 +196,7 @@ impl Expr {
                 let mut compile = |(params, body): &(Vec<String>, Expr)| {
                     let is_closure = name.starts_with("_");
                     let name = name.clone() + &map!(args, |(typ, _)| asm!("_{typ}")).concat();
-                    let env = remap!(ctx.local.scope, |(name, _)| Expr::Variable(name).infer(ctx));
+                    let env = remap!(ctx.local.scope, |(x, _)| Expr::Variable(x).infer(ctx));
                     macro_rules! closure {
                         ($env: expr, $args: expr) => {{
                             let env = [$env.clone(), $args.clone()].concat();
@@ -378,20 +378,19 @@ macro_rules! transaction {
 
 #[macro_export]
 macro_rules! count {
-    ($x: expr, $f: expr) => {{ $x.clone().into_iter().enumerate().map($f).collect() }};
+    ($x: expr, $f: expr) => {{ iter!($x).enumerate().map($f).collect() }};
 }
 #[macro_export]
 macro_rules! map {
-    ($x: expr, $f: expr) => {{ $x.clone().into_iter().map($f).collect::<Vec<_>>() }};
+    ($x: expr, $f: expr) => {{ iter!($x).map($f).collect::<Vec<_>>() }};
 }
 #[macro_export]
 macro_rules! remap {
-    ($x: expr, $f: expr) => {{
-        $x.clone()
-            .into_iter()
-            .map($f)
-            .collect::<Result<Vec<_>, _>>()?
-    }};
+    ($x: expr, $f: expr) => {{ iter!($x).map($f).collect::<Result<Vec<_>, _>>()? }};
+}
+#[macro_export]
+macro_rules! iter {
+    ($x: expr) => {{ $x.clone().into_iter() }};
 }
 
 #[macro_export]
