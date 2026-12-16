@@ -280,15 +280,15 @@ impl Expr {
             ($op: tt, $n: expr, $m: expr) => {
                 match ($n.eval(ctx)?, $m.eval(ctx)?) {
                     (Expr::Integer(n), Expr::Integer(m)) => Ok(Expr::Integer(n $op m)),
-                    (Expr::Kind(Type::Class(n)), Expr::Kind(Type::Class(m))) => {
+                    (Expr::Kind(Type::Class(ref n)), Expr::Kind(Type::Class(ref m))) => {
                         let (env, name) = (&mut ctx.local.table, asm!("{n}{m}"));
-                        let (Some(layout), Some(update)) = (env.get(&n), env.get(&m)) else {
+                        let (Some(layout), Some(update)) = (env.get(n), env.get(m)) else {
                             return Err(CompileError::Undefined(name));
                         };
                         let mut layout = layout.clone();
                         match stringify!($op) {
                             "+" => layout.extend(update.clone()),
-                            op => return Err(CompileError::Operator(op.to_string())),
+                            op => return Err(CompileError::Undefined(op.to_string())),
                         }
                         env.insert(name.clone(), layout);
                         Ok(Expr::Kind(Type::Class(name)))
