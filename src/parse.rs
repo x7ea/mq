@@ -92,9 +92,7 @@ fn lexer(src: &str, del: &str) -> Result<Vec<String>, ParseError> {
     }
     while let Some(c) = chars.get(idx) {
         if esc {
-            cur.push(*c);
-            esc = false;
-            idx += 1;
+            (cur.push(*c), esc = false, idx += 1);
             continue;
         }
         match c {
