@@ -134,7 +134,7 @@ impl Expr {
             },
             Expr::Bind(value, bind) => {
                 let (Expr::Kind(bind), (typ, value)) = (bind.eval(ctx)?, value.infer(ctx)?) else {
-                    return Err(CompileError::StaticEvaluation);
+                    return Err(CompileError::StaticEval);
                 };
                 match bind.unify(&typ) {
                     Some(typ) => Ok((typ, value)),
@@ -170,7 +170,7 @@ impl Expr {
                 }),
                 (Expr::String(id), bind) => transaction!(ctx.local.lib, {
                     let Expr::Kind(typ) = bind.eval(ctx)? else {
-                        return Err(CompileError::StaticEvaluation);
+                        return Err(CompileError::StaticEval);
                     };
                     ctx.extrn.insert(id.clone());
                     ctx.local.lib.insert(id, Type::Extern(ptr!(typ)));
@@ -233,7 +233,7 @@ impl Expr {
             }
             Expr::New(typ, len) => {
                 let (Expr::Kind(typ), Expr::Integer(len)) = (typ.eval(ctx)?, len.eval(ctx)?) else {
-                    return Err(CompileError::StaticEvaluation);
+                    return Err(CompileError::StaticEval);
                 };
                 let elm = vec![Expr::Kind(typ.clone()).infer(ctx)?];
                 let arr: Vec<(Type, IR)> = elm.into_iter().cycle().take(len as usize).collect();
