@@ -19,9 +19,9 @@ impl Expr {
                     let func = ptr!(Expr::Variable(String::from(stringify!($op))));
                     Expr::Apply(func, vec![*$n.clone(), *$m.clone()]).infer(ctx)
                 };
-                let op = |typ: Type| IR::$op(typ.to_basic(), (ptr!(ir_n), ptr!(ir_m)));
+                let operator_ir = |typ: Type| IR::$op(typ.to_basic(), (ptr!(ir_n), ptr!(ir_m)));
                 overload.or_else(|overload_error| match n.unify(&m) {
-                    Some(typ @ $arg) => Ok(($ret.unwrap_or(typ.clone()), op(typ))),
+                    Some(typ @ $arg) => Ok(($ret.unwrap_or(typ.clone()), operator_ir(typ))),
                     _ => Err(overload_error),
                 })
             }};
