@@ -117,12 +117,10 @@ fn lexer(src: &str, del: &str) -> Result<Vec<String>, ParseError> {
         }
         idx += 1
     }
-    if esc || quote || depth != 0 {
+    if is_nest!() {
         return Err(ParseError::NotClosed(current));
     }
-    if !current.is_empty() {
-        (tokens.push(current.clone()), current.clear());
-    }
+    (!current.is_empty()).then(|| (tokens.push(current.clone()), current.clear()));
     Ok(tokens)
 }
 
