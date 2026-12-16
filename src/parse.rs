@@ -85,15 +85,8 @@ impl Type {
 
 fn lexer(src: &str, del: &str) -> Result<Vec<String>, ParseError> {
     let chars = src.chars().collect::<Vec<char>>();
-
-    let mut depth = 0;
-    let mut idx = 0;
-    let mut quote = false;
-    let mut esc = false;
-
-    let mut tokens = Vec::new();
-    let mut current = String::new();
-
+    let (mut depth, mut idx, mut quote, mut esc) = (0, 0, false, false);
+    let (mut tokens, mut current) = (Vec::new(), String::new());
     while idx < chars.len() {
         let c = chars[idx];
         if esc {
