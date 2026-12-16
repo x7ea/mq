@@ -143,13 +143,12 @@ impl Expr {
             }
             Expr::Let(name, value, expr) => match (*name.clone(), *value) {
                 (Expr::Variable(name), value) => transaction!(ctx.local.scope, {
-                    let (typ, ir) = value.infer(ctx)?;
+                    let ((typ, ir), env) = (value.infer(ctx)?, &mut ctx.local);
                     if name.starts_with("_") {
                         return Ok(block!(ir, expr));
                     }
-                    let id = ctx.local.var.len();
-                    ctx.local.var.push(typ.clone());
-                    ctx.local.scope.insert(name, (typ, id));
+                    let id = env.var.len();
+                    (env.var.push(typ.clone()), env.scope.insert(name, (typ, id)));
                     block!(IR::Store(id.to_string(), ptr!(ir)), expr)
                 }),
                 (Expr::Apply(name, args), value) => transaction!(ctx.local.scope, {
