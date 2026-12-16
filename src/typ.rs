@@ -256,7 +256,7 @@ impl Expr {
                     && let Some(layout) = ctx.local.table.get(&name)
                     && *layout != map
                 {
-                    return Err(CompileError::Duplicate(name));
+                    return Err(CompileError::Undefined(name));
                 };
                 let typ = {
                     let name = name.unwrap_or(ctx.local.table.len().to_string());
