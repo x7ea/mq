@@ -121,9 +121,7 @@ fn lexer(src: &str, del: &str) -> Result<Vec<String>, ParseError> {
     if is_nest!() {
         return Err(ParseError::NotClosed(cur));
     }
-    if !cur.is_empty() {
-        (tok.push(cur.clone()), cur.clear());
-    }
+    (!cur.is_empty()).then(|| (tok.push(cur.clone()), cur.clear()));
     Ok(tok)
 }
 
