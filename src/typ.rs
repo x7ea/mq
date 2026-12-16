@@ -43,8 +43,8 @@ impl Expr {
                 match layout.get_index_of(&$key) {
                     Some(offset) => {
                         let offset = ptr!(IR::Integer(offset as i64 * 8));
-                        let addr = ptr!(IR::Add(BasicType::Integer, (ptr!(value_ir), offset)));
-                        (layout[&$key].clone(), addr)
+                        let addr = IR::Add(BasicType::Integer, (ptr!(value_ir), offset));
+                        (layout[&$key].clone(), ptr!(addr))
                     }
                     None => return Err(CompileError::Undefined(asm!("{name}.{}", $key))),
                 }
