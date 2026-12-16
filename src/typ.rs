@@ -47,7 +47,7 @@ impl Expr {
                         let addr = ptr!(IR::Add(BasicType::Integer, (ptr!(value_ir), offset)));
                         (typ, addr)
                     }
-                    None => return Err(CompileError::Undefined($key)),
+                    None => return Err(CompileError::Undefined(asm!("{name}.{}", $key))),
                 }
             }};
         }
