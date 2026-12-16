@@ -292,7 +292,7 @@ impl Expr {
                         env.insert(name.clone(), layout);
                         Ok(Expr::Kind(Type::Class(name)))
                     },
-                    (n, m) => Err(CompileError::TypeMismatch(n.infer(ctx)?.0, m.infer(ctx)?.0)),
+                    (n, m) => Err(CompileError::Mismatch(n.infer(ctx)?.0, m.infer(ctx)?.0)),
                 }
             };
         }
