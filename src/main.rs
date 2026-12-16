@@ -91,7 +91,6 @@ pub enum Type {
 #[derive(Clone, Debug)]
 pub enum CompileError {
     Undefined(String),
-    Duplicate(String),
     Expected(Type),
     Unknown(Type),
     TypeMismatch(Type, Type),
