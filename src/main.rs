@@ -58,13 +58,10 @@ pub struct Context {
     local: LexicalScope,
     touch: IndexSet<String>,
     frame: IndexMap<String, Frame>,
-    define: IndexMap<Proto, Vec<Lambda>>,
+    define: IndexMap<(String, usize), Vec<(Vec<String>, Expr)>>,
     used: IndexMap<String, Type>,
     extrn: IndexSet<String>,
 }
-
-type Proto = (String, usize);
-type Lambda = (Vec<String>, Expr);
 
 #[derive(Clone, Debug, Default)]
 pub struct LexicalScope {
