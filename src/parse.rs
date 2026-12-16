@@ -87,9 +87,6 @@ fn lexer(src: &str, del: &str) -> Result<Vec<String>, ParseError> {
     let chars = src.chars().collect::<Vec<char>>();
     let (mut depth, mut idx, mut quote, mut esc) = (0, 0, false, false);
     let (mut tok, mut cur) = (Vec::new(), String::new());
-    macro_rules! is_nest {
-        () => {{ esc || quote || depth != 0 }};
-    }
     while let Some(c) = chars.get(idx) {
         if esc {
             (cur.push(*c), esc = false, idx += 1);
@@ -106,7 +103,7 @@ fn lexer(src: &str, del: &str) -> Result<Vec<String>, ParseError> {
             ')' | '}' | ']' if !quote => void!((cur.push(*c), depth -= 1)),
             '\\' if quote => void!((cur.push(*c), esc = true)),
             _ if src.get(idx..idx + del.len()) == Some(del) => {
-                if is_nest!() {
+                if esc || quote || depth != 0 {
                     cur += del;
                 } else if !cur.is_empty() {
                     (tok.push(cur.clone()), cur.clear());
