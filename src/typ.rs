@@ -195,7 +195,7 @@ impl Expr {
                 };
                 let mut compile = |(params, body): &(Vec<String>, Expr)| {
                     let is_closure = name.starts_with("_");
-                    let mangled = name.clone() + &map!(args, |(typ, _)| asm!("_{typ}")).concat();
+                    let name = name + &map!(args, |(typ, _)| asm!("_{typ}")).concat();
                     let env: Vec<_> = remap!(ctx.local.scope, |x| Expr::Variable(x.0).infer(ctx));
                     macro_rules! closure {
                         ($env: expr, $args: expr) => {{
@@ -205,15 +205,15 @@ impl Expr {
                     }
                     let (args, args_ir) =
                         (closure!(env, args), closure!(map!(env, lower), args_ir));
-                    let ir = IR::Call(ptr!(IR::Load(mangled.clone())), args_ir.clone());
-                    if let Some(typ) = ctx.used.get(&mangled) {
+                    let ir = IR::Call(ptr!(IR::Load(name.clone())), args_ir.clone());
+                    if let Some(typ) = ctx.used.get(&name) {
                         return Ok((typ.clone(), ir));
                     }
                     transaction!(ctx.touch, {
-                        if ctx.touch.contains(&mangled) {
-                            ctx.used.insert(mangled.clone(), Type::Any);
+                        if ctx.touch.contains(&name) {
+                            ctx.used.insert(name.clone(), Type::Any);
                         }
-                        ctx.touch.insert(mangled.clone());
+                        ctx.touch.insert(name.clone());
                         let ((typ, func_ir), scope) = transaction!(ctx.local, {
                             let env = [map!(ctx.local.scope, |x| x.0), params.to_vec()];
                             let params = if is_closure { &env.concat() } else { params };
@@ -227,7 +227,7 @@ impl Expr {
                         })?;
                         let func = Frame::new(name.clone(), args_ir.len(), scope, func_ir);
                         ctx.frame.insert(name.clone(), func);
-                        ctx.used.insert(mangled, typ.clone());
+                        ctx.used.insert(name, typ.clone());
                         (typ, ir)
                     })
                 };
