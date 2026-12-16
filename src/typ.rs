@@ -59,7 +59,7 @@ impl Expr {
                         let offset = IR::Mul(BasicType::Integer, (ptr!(IR::Integer(8)), round));
                         ptr!(IR::Add(BasicType::Integer, (ptr!(arr_ir), ptr!(offset))))
                     }),
-                    ((arr, _), (idx, _)) => return Err(CompileError::Index(arr, idx)),
+                    ((arr, _), (idx, _)) => return Err(CompileError::Mismatch(Type::Integer, idx)),
                 }
             };
         }
