@@ -71,10 +71,10 @@ impl Expr {
         }
         macro_rules! write {
             ($get: ident, $value: expr, $acc: expr, $update: expr, $expr: expr) => {{
-                let (typ, addr) = $get!($value, $acc);
+                let (value, addr) = $get!($value, $acc);
                 let (update, up_ir) = $update.infer(ctx)?;
-                let Some(typ) = typ.unify(&update) else {
-                    return Err(CompileError::TypeMismatch(typ, update));
+                let Some(typ) = value.unify(&update) else {
+                    return Err(CompileError::TypeMismatch(value, update));
                 };
                 Ok(block!(IR::Write(typ.to_basic(), addr, ptr!(up_ir)), $expr))
             }};
