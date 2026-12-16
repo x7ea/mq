@@ -183,9 +183,9 @@ impl Expr {
             Expr::Apply(func, args) => {
                 let lower = |(t, x): (Type, IR)| (t.to_basic(), x.clone());
                 let args: Vec<(Type, IR)> = remap!(args, |x| x.infer(ctx));
-                let args_ir: Vec<(BasicType, IR)> = map!(args, lower);
+                let arg_ir: Vec<(BasicType, IR)> = map!(args, lower);
                 let signature = match func.infer(ctx)? {
-                    (Type::Extern(typ), ir) => return Ok((*typ, IR::Call(ptr!(ir), args_ir))),
+                    (Type::Extern(typ), ir) => return Ok((*typ, IR::Call(ptr!(ir), arg_ir))),
                     (Type::Lambda(name), _phantom) => (name.clone(), args.len()),
                     _ => return Err(CompileError::UnknownValue),
                 };
@@ -203,16 +203,16 @@ impl Expr {
                             if is_closure { env } else { $args.clone() }
                         }};
                     }
-                    let (args, ir) = (closure!(env, args), closure!(map!(env, lower), args_ir));
+                    let (args, arg_ir) = (closure!(env, args), closure!(map!(env, lower), args_ir));
                     if let Some(typ) = ctx.used.get(&name) {
-                        return Ok((typ.clone(), IR::Call(ptr!(IR::Load(name)), ir)));
+                        return Ok((typ.clone(), IR::Call(ptr!(IR::Load(name)), arg_ir)));
                     }
                     transaction!(ctx.touch, {
                         if ctx.touch.contains(&name) {
                             ctx.used.insert(name.clone(), Type::Any);
                         }
                         ctx.touch.insert(name.clone());
-                        let ((typ, func_ir), scope) = transaction!(ctx.local, {
+                        let ((ret_typ, func_ir), scope) = transaction!(ctx.local, {
                             let params = closure!(map!(ctx.local.scope, |(id, _)| id), params);
                             (ctx.local.scope.clear(), ctx.local.var.clear());
                             for (id, (param, (typ, _))) in iter!(params).zip(args).enumerate() {
@@ -222,10 +222,10 @@ impl Expr {
                             let into = |(id, typ): (usize, Type)| (id.to_string(), typ.to_basic());
                             (body.infer(ctx)?, count!(ctx.local.var, into))
                         })?;
-                        let func = Frame::new(name.clone(), ir.len(), scope, func_ir);
+                        let func = Frame::new(name.clone(), arg_ir.len(), scope, func_ir);
                         ctx.frame.insert(name.clone(), func);
-                        ctx.used.insert(name.clone(), typ.clone());
-                        (typ, IR::Call(ptr!(IR::Load(name)), ir))
+                        ctx.used.insert(name.clone(), ret_typ.clone());
+                        (ret_typ, IR::Call(ptr!(IR::Load(name)), arg_ir))
                     })
                 };
                 let unify = define.iter().find_map(|func| compile(func).ok());
