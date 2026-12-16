@@ -203,10 +203,9 @@ impl Expr {
                             if is_closure { env } else { $args.clone() }
                         }};
                     }
-                    let args = closure!(env, args);
-                    let args_ir = closure!(map!(env, lower), args_ir);
+                    let (args, ir) = (closure!(env, args), closure!(map!(env, lower), args_ir));
                     if let Some(typ) = ctx.used.get(&name) {
-                        return Ok((typ.clone(), IR::Call(ptr!(IR::Load(name)), args_ir)));
+                        return Ok((typ.clone(), IR::Call(ptr!(IR::Load(name)), ir)));
                     }
                     transaction!(ctx.touch, {
                         if ctx.touch.contains(&name) {
@@ -226,11 +225,11 @@ impl Expr {
                         let func = Frame::new(name.clone(), args_ir.len(), scope, func_ir);
                         ctx.frame.insert(name.clone(), func);
                         ctx.used.insert(name.clone(), typ.clone());
-                        (typ, IR::Call(ptr!(IR::Load(name)), args_ir))
+                        (typ, IR::Call(ptr!(IR::Load(name)), ir))
                     })
                 };
-                let unify = define.iter().find_map(|x| compile(x).ok());
-                unify.ok_or_else(|| compile(&define.last().unwrap()).unwrap_err())
+                let unify = define.iter().find_map(|func| compile(func).ok());
+                unify.ok_or_else(|| compile(define.last().unwrap()).unwrap_err())
             }
             Expr::New(typ, len) => {
                 let (Expr::Kind(typ), Expr::Integer(len)) = (typ.eval(ctx)?, len.eval(ctx)?) else {
