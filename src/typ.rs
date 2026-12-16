@@ -337,11 +337,11 @@ impl Type {
 impl Display for Type {
     fn fmt(&self, f: &mut Formatter<'_>) -> DisplayResult {
         match self {
-            Type::Extern(typ) => write!(f, "Extern{typ}"),
-            Type::Lambda(name) => write!(f, "Lambda{}", name.to_uppercase()),
-            Type::Array(typ, len) => write!(f, "Array{typ}{len}"),
-            Type::Class(name) => write!(f, "{name}"),
-            typ => write!(f, "{typ:?}"),
+            Type::Extern(typ) => write!(f, "e{typ}"),
+            Type::Lambda(name) => write!(f, "l{}", name.to_lowercase()),
+            Type::Array(typ, len) => write!(f, "a{typ}{len}"),
+            Type::Class(name) => write!(f, "c{name}"),
+            typ => write!(f, "{:.1}", asm!("{typ:?}").to_lowercase()),
         }
     }
 }
