@@ -191,11 +191,14 @@ impl Expr {
                 };
                 let (name, _) = signature.clone();
                 let Some(define) = ctx.define.get(&signature).cloned() else {
-                    return Err(CompileError::Undefined(signature.0));
+                    return Err(CompileError::Undefined(name));
                 };
                 let mut compile = |(params, body): &(Vec<String>, Expr)| {
-                    let is_closure = name.starts_with("_");
-                    let name = name.clone() + &map!(args, |(typ, _)| asm!("_{typ}")).concat();
+                    let (is_closure, mut name) = (name.starts_with("_"), name.clone());
+                    if !args.is_empty() {
+                        let mangled = map!(args, |(typ, _)| asm!("{typ}")).concat();
+                        name = format!("{name}_{}", mangled.to_lowercase());
+                    };
                     let env = remap!(ctx.local.scope, |(name, _)| Expr::Variable(name).infer(ctx));
                     macro_rules! closure {
                         ($env: expr, $args: expr) => {{
@@ -337,11 +340,11 @@ impl Type {
 impl Display for Type {
     fn fmt(&self, f: &mut Formatter<'_>) -> DisplayResult {
         match self {
-            Type::Extern(typ) => write!(f, "e{typ}"),
-            Type::Lambda(name) => write!(f, "l{}", name.to_lowercase()),
-            Type::Array(typ, len) => write!(f, "a{typ}{len}"),
-            Type::Class(name) => write!(f, "c{name}"),
-            typ => write!(f, "{:.1}", asm!("{typ:?}").to_lowercase()),
+            Type::Extern(typ) => write!(f, "E{typ}"),
+            Type::Lambda(name) => write!(f, "L{name}"),
+            Type::Array(typ, len) => write!(f, "A{typ}{len}"),
+            Type::Class(name) => write!(f, "C{name}"),
+            typ => write!(f, "{:.1}", asm!("{typ:?}")),
         }
     }
 }
