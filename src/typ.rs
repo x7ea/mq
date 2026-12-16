@@ -233,7 +233,7 @@ impl Expr {
             }
             Expr::New(typ, len) => {
                 let (Expr::Kind(typ), Expr::Integer(len)) = (typ.eval(ctx)?, len.eval(ctx)?) else {
-                    return Err(CompileError::StaticEval);
+                    return Err(CompileError::Expected(Type::Integer));
                 };
                 let elm = vec![Expr::Kind(typ.clone()).infer(ctx)?];
                 let arr: Vec<(Type, IR)> = elm.into_iter().cycle().take(len as usize).collect();
