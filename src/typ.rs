@@ -183,18 +183,19 @@ impl Expr {
             Expr::Apply(func, args) => {
                 let lower = |(t, x): (Type, IR)| (t.to_basic(), x.clone());
                 let args: Vec<(Type, IR)> = remap!(args, |x| x.infer(ctx));
-                let args_ir = map!(args, lower);
-                let name = match func.infer(ctx)? {
+                let args_ir: Vec<(BasicType, IR)> = map!(args, lower);
+                let signature = match func.infer(ctx)? {
                     (Type::Extern(typ), ir) => return Ok((*typ, IR::Call(ptr!(ir), args_ir))),
                     (Type::Lambda(name), _phantom) => (name.clone(), args.len()),
                     _ => return Err(CompileError::UnknownValue),
                 };
-                let Some(define) = ctx.define.get(&name).cloned() else {
-                    return Err(CompileError::Undefined(name.0));
+                let (name, _) = signature.clone();
+                let Some(define) = ctx.define.get(&signature).cloned() else {
+                    return Err(CompileError::Undefined(signature.0));
                 };
                 let mut compile = |(params, body): &(Vec<String>, Expr)| {
-                    let is_closure = name.0.starts_with("_");
-                    let name = name.0.clone() + &map!(args, |(typ, _)| asm!("_{typ}")).concat();
+                    let is_closure = name.starts_with("_");
+                    let mangled = name.clone() + &map!(args, |(typ, _)| asm!("_{typ}")).concat();
                     let env: Vec<_> = remap!(ctx.local.scope, |x| Expr::Variable(x.0).infer(ctx));
                     macro_rules! closure {
                         ($env: expr, $args: expr) => {{
@@ -204,15 +205,15 @@ impl Expr {
                     }
                     let (args, args_ir) =
                         (closure!(env, args), closure!(map!(env, lower), args_ir));
-                    let ir = IR::Call(ptr!(IR::Load(name.clone())), args_ir.clone());
-                    if let Some(typ) = ctx.used.get(&name) {
+                    let ir = IR::Call(ptr!(IR::Load(mangled.clone())), args_ir.clone());
+                    if let Some(typ) = ctx.used.get(&mangled) {
                         return Ok((typ.clone(), ir));
                     }
                     transaction!(ctx.touch, {
-                        if ctx.touch.contains(&name) {
-                            ctx.used.insert(name.clone(), Type::Any);
+                        if ctx.touch.contains(&mangled) {
+                            ctx.used.insert(mangled.clone(), Type::Any);
                         }
-                        ctx.touch.insert(name.clone());
+                        ctx.touch.insert(mangled.clone());
                         let ((typ, func_ir), scope) = transaction!(ctx.local, {
                             let env = [map!(ctx.local.scope, |x| x.0), params.to_vec()];
                             let params = if is_closure { &env.concat() } else { params };
@@ -226,7 +227,7 @@ impl Expr {
                         })?;
                         let func = Frame::new(name.clone(), args_ir.len(), scope, func_ir);
                         ctx.frame.insert(name.clone(), func);
-                        ctx.used.insert(name, typ.clone());
+                        ctx.used.insert(mangled, typ.clone());
                         (typ, ir)
                     })
                 };
