@@ -223,7 +223,7 @@ impl Expr {
                                 ctx.local.var.push(typ.clone());
                             }
                             let into = |x: (usize, Type)| (x.0.to_string(), x.1.to_basic());
-                            (body.infer(ctx)?.clone(), count!(ctx.local.var, into))
+                            (body.infer(ctx)?, count!(ctx.local.var, into))
                         })?;
                         let func = Frame::new(name.clone(), args_ir.len(), scope, func_ir);
                         ctx.frame.insert(name.clone(), func);
