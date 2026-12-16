@@ -104,7 +104,6 @@ pub enum CompileError {
 
 #[derive(Clone, Debug)]
 pub enum ParseError {
-    NotClosed(String),
     Expected(String),
     Operator(String),
     Invalid(String),
