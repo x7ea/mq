@@ -98,15 +98,13 @@ pub enum CompileError {
     Index(Type, Type),
     Operator(String),
     InvalidExpr,
-    StaticEval,
     EmptyArray,
 }
 
 #[derive(Clone, Debug)]
 pub enum ParseError {
     Expected(String),
-    Operator(String),
-    Invalid(String),
+    Unknown(String),
 }
 
 /// Mq Compiler
