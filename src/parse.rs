@@ -106,12 +106,11 @@ fn lexer(src: &str, del: &str) -> Result<Vec<String>, ParseError> {
             '"' => void!((quote = !quote, cur.push(*c))),
             '\\' if quote => void!((cur.push(*c), esc = true)),
             _ if src.get(idx..idx + del.len()) == Some(del) => {
-                if is_nest!() {
-                    cur += del
-                } else if !cur.is_empty() {
-                    (tok.push(cur.clone()), cur.clear());
+                match is_nest!() {
+                    true => void!((cur += del, idx += del.len())),
+                    false if cur.is_empty() => (),
+                    false => void!((tok.push(cur.clone()), cur.clear(), idx += del.len())),
                 }
-                idx += del.len();
                 continue;
             }
             _ => cur.push(*c),
