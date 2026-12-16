@@ -212,7 +212,7 @@ impl Expr {
                             ctx.used.insert(name.clone(), Type::Any);
                         }
                         ctx.touch.insert(name.clone());
-                        let ((ret_typ, func_ir), scope) = transaction!(ctx.local, {
+                        let ((ret, func_ir), scope) = transaction!(ctx.local, {
                             let params = closure!(map!(ctx.local.scope, |(id, _)| id), params);
                             (ctx.local.scope.clear(), ctx.local.var.clear());
                             for (id, (param, (typ, _))) in iter!(params).zip(args).enumerate() {
@@ -224,8 +224,8 @@ impl Expr {
                         })?;
                         let func = Frame::new(name.clone(), arg_ir.len(), scope, func_ir);
                         ctx.frame.insert(name.clone(), func);
-                        ctx.used.insert(name.clone(), ret_typ.clone());
-                        (ret_typ, IR::Call(ptr!(IR::Load(name)), arg_ir))
+                        ctx.used.insert(name.clone(), ret.clone());
+                        (ret, IR::Call(ptr!(IR::Load(name)), arg_ir))
                     })
                 };
                 let unify = define.iter().find_map(|func| compile(func).ok());
