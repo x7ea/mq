@@ -196,7 +196,7 @@ impl Expr {
                 let mut compile = |(params, body): &(Vec<String>, Expr)| {
                     let is_closure = name.starts_with("_");
                     let name = name.clone() + &map!(args, |(typ, _)| asm!("_{typ}")).concat();
-                    let env = remap!(ctx.local.scope, |(x, _)| Expr::Variable(x).infer(ctx));
+                    let env = remap!(ctx.local.scope, |(name, _)| Expr::Variable(name).infer(ctx));
                     macro_rules! closure {
                         ($env: expr, $args: expr) => {{
                             let env = [$env.clone(), $args.clone()].concat();
