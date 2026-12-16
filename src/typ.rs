@@ -285,11 +285,10 @@ impl Expr {
                         let (Some(layout), Some(update)) = (env.get(n), env.get(m)) else {
                             return Err(CompileError::Undefined(name));
                         };
-                        let mut layout = layout.clone();
-                        match stringify!($op) {
-                            "+" => layout.extend(update.clone()),
+                        let layout = match stringify!($op) {
+                            "+" => iter!(layout).chain(update.clone()).collect(),
                             op => return Err(CompileError::Undefined(op.to_string())),
-                        }
+                        };
                         env.insert(name.clone(), layout);
                         Ok(Expr::Kind(Type::Class(name)))
                     },
