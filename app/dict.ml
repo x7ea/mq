@@ -5,4 +5,4 @@ let getValue(this) = this.value in
 
 let _ = println(a |> getValue) in
 let _ = println(b |> getValue) in
-println(b.hxccead.name)
+println(b.head.name)
