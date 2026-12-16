@@ -164,10 +164,9 @@ macro_rules! key_value {
 
 #[macro_export]
 macro_rules! __split {
-    ($token: expr, $del: expr, $f: expr) => {{
-        let token = lexer($token, $del)?;
-        match token.len() {
-            len if len >= 2 => Ok($f(&token, $del.to_string())),
+    ($tok: expr, $del: expr, $f: expr) => {{
+        match lexer($tok, $del)? {
+            tok if tok.len() >= 2 => Ok($f(&tok, $del.to_string())),
             _ => Err(ParseError::Expected($del.trim().to_string())),
         }
     }};
