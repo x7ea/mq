@@ -118,7 +118,9 @@ fn lexer(src: &str, del: &str) -> Result<Vec<String>, ParseError> {
         }
         idx += 1
     }
-    (!cur.is_empty()).then(|| (tok.push(cur.clone()), cur.clear()));
+    if !cur.is_empty() {
+        (tok.push(cur.clone()), cur.clear());
+    }
     Ok(tok)
 }
 
