@@ -149,7 +149,7 @@ impl Expr {
                     }
                     let id = ctx.local.var.len();
                     ctx.local.var.push(typ.clone());
-                    ctx.local.scope.insert(name.clone(), (typ, id));
+                    ctx.local.scope.insert(name, (typ, id));
                     block!(IR::Store(id.to_string(), ptr!(ir)), expr)
                 }),
                 (Expr::Apply(name, args), value) => transaction!(ctx.local.scope, {
