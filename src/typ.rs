@@ -261,15 +261,21 @@ impl Expr {
     }
 
     fn eval(&self, ctx: &mut Context) -> Result<Expr, CompileError> {
+        macro_rules! get {
+            ($obj: expr, $key: expr) => {
+                match $obj.get(&$key) {
+                    Some(value) => Ok(value),
+                    _ => Err(CompileError::Undefined($key)),
+                }
+            };
+        }
         macro_rules! op {
             ($op: tt, $n: expr, $m: expr) => {
                 match ($n.eval(ctx)?, $m.eval(ctx)?) {
                     (Expr::Integer(n), Expr::Integer(m)) => Ok(Expr::Integer(n $op m)),
-                    (Expr::Kind(Type::Class(ref n)), Expr::Kind(Type::Class(ref m))) => {
+                    (Expr::Kind(Type::Class(n)), Expr::Kind(Type::Class(m))) => {
                         let (env, name) = (&mut ctx.local.table, asm!("{n}{m}"));
-                        let (Some(layout), Some(update)) = (env.get(n), env.get(m)) else {
-                            return Err(CompileError::Undefined(name));
-                        };
+                        let (layout, update) = (get!(env, n)?, get!(env, m)?);
                         let layout = match stringify!($op) {
                             "+" => iter!(layout).chain(update.clone()).collect(),
                             op => return Err(CompileError::Undefined(op.to_string())),
