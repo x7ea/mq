@@ -114,8 +114,8 @@ impl Expr {
                     return Err(CompileError::Expected(Type::Bool, cond.infer(ctx)?.0));
                 };
                 let ((n, then), (m, els)) = (then.infer(ctx)?, els.infer(ctx)?);
-                n.unify(&m)
-                    .map(|typ| (typ, IR::If(ptr!(cond), ptr!(then), Some(ptr!(els)))))
+                let ir = IR::If(ptr!(cond), ptr!(then), Some(ptr!(els)));
+                n.unify(&m).map(|typ| (typ, ir))
             }
             Expr::Variable(name) => match (ctx.local.scope.get(&name), ctx.local.lib.get(&name)) {
                 (Some((typ, id)), _) => Ok((typ.clone(), IR::Load(id.to_string()))),
