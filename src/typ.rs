@@ -339,7 +339,7 @@ impl Type {
             Type::Fn(typ) => asm!("F{}", typ.mangle()),
             Type::Array(typ, len) => asm!("A{}{len}", typ.mangle()),
             Type::Class(name) => asm!("C{name}"),
-            typ => asm!("{:.1}", typ.mangle()),
+            typ => asm!("{:.1}", asm!("{typ}")),
         }
     }
 }
