@@ -116,8 +116,8 @@ impl Expr {
             Expr::Leq(n, m) => op!(Leq, n, m, Some(Type::Bool), Type::Integer | Type::Float),
             Expr::Pipeline(n, m) => Expr::Apply(m, vec![*n]).infer(ctx),
             Expr::If(cond, then, els) => {
-                let (logical_test, cond) = cond.infer(ctx)?;
-                Type::Bool.unify(&logical_test)?;
+                let test = |(typ, ir)| Ok((Type::Bool.unify(&typ)?, ir));
+                let (_, cond) = cond.infer(ctx).and_then(test)?;
                 let ((n, then), (m, els)) = (then.infer(ctx)?, els.infer(ctx)?);
                 let ir = IR::If(ptr!(cond), ptr!(then), Some(ptr!(els)));
                 n.unify(&m).map(|typ| (typ, ir))
