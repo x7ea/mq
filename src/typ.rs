@@ -58,8 +58,8 @@ impl Expr {
                         let offset = IR::Mul(BasicType::Integer, (ptr!(IR::Integer(8)), round));
                         ptr!(IR::Add(BasicType::Integer, (ptr!(arr_ir), ptr!(offset))))
                     })),
-                    ((Type::Array(_, _), _), (idx, _)) => Err(CompileError::IndexAccess(idx)),
-                    ((arr, _), _) => Err(CompileError::IndexAccess(arr)),
+                    ((arr, _), (Type::Integer, _)) => Err(CompileError::Unknown(arr)),
+                    (_, (idx, _)) => Err(CompileError::Unknown(idx)),
                 }?
             };
         }
@@ -283,7 +283,7 @@ impl Expr {
                         env.insert(name.clone(), layout);
                         Ok(Expr::Kind(Type::Class(name)))
                     },
-                    (n, m) => Err(CompileError::Unify(n.infer(ctx)?.0, m.infer(ctx)?.0)),
+                    (n, m) => Err(CompileError::Mismatch(n.infer(ctx)?.0, m.infer(ctx)?.0)),
                 }
             };
         }
