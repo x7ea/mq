@@ -167,7 +167,7 @@ impl Expr {
                 }),
                 (Expr::String(id), bind) => transaction!(ctx.local.lib, {
                     let Expr::Kind(typ) = bind.eval(ctx)? else {
-                        return Err(CompileError::Expected(Type::Any));
+                        return Err(CompileError::Expected(Type::Any, bind.infer(ctx)?.0));
                     };
                     ctx.extrn.insert(id.clone());
                     ctx.local.lib.insert(id, Type::Fn(ptr!(typ)));
