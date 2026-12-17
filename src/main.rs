@@ -72,21 +72,21 @@ pub struct LexicalScope {
 
 #[derive(Clone, Debug, Eq, Error)]
 pub enum Type {
-    #[error("data store disconnected")]
+    #[error("Int")]
     Integer,
-    #[error("data store disconnected")]
+    #[error("Float")]
     Float,
-    #[error("data store disconnected")]
+    #[error("Str")]
     String,
-    #[error("data store disconnected")]
+    #[error("Bool")]
     Bool,
-    #[error("data store disconnected")]
+    #[error("{0}")]
     Class(String),
-    #[error("data store disconnected")]
+    #[error("[{0}; {1}]")]
     Array(Box<Type>, usize),
-    #[error("data store disconnected")]
+    #[error("Fn({0})")]
     Fn(Box<Type>),
-    #[error("data store disconnected")]
+    #[error("{0}()")]
     Lambda(String),
     #[error("None")]
     None,
