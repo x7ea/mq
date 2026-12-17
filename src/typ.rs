@@ -250,7 +250,7 @@ impl Expr {
             Expr::Index(value, idx) => read!(array, value, idx),
             Expr::Member(value, key) => read!(dict, value, key),
             Expr::SizeOf(value) => Ok(self.eval(ctx).map(|x| x.infer(ctx)).unwrap_or(
-                Expr::Apply(ptr!(Expr::Variable("sizeof".into())), vec![*value]).infer(ctx),
+                Expr::Apply(ptr!(Expr::Variable(String::from("sizeof"))), vec![*value]).infer(ctx),
             )?),
             typ @ Expr::TypeOf(_) => typ.eval(ctx)?.infer(ctx),
             Expr::Kind(typ) => Ok((typ, IR::Null)),
