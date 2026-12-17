@@ -240,12 +240,11 @@ impl Expr {
             }
             Expr::Array(val) => {
                 let arr: Vec<(Type, IR)> = remap!(val, |v| v.infer(ctx));
-                let Some((typ, _)) = arr.first() else {
-                    return Err(CompileError::Invalid(self.clone()));
-                };
-                match arr[1..].iter().all(|(x, _)| x == typ) {
-                    true => Ok(alloc!(arr, Type::Array(ptr!(typ.clone()), arr.len()))),
-                    false => Err(CompileError::Unknown(typ.clone())),
+                let elm: IndexSet<Type> = IndexSet::from_iter(map!(arr, |(x, _)| x));
+                match elm.len() {
+                    0 => Err(CompileError::Invalid(self.clone())),
+                    1 => Ok(alloc!(arr, Type::Array(ptr!(elm[0].clone()), arr.len()))),
+                    n => Err(CompileError::Unify(elm[0].clone(), elm[n].clone())),
                 }
             }
             Expr::Dict(name, val) => {
