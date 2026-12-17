@@ -36,7 +36,7 @@ impl Expr {
             ($bind: expr, $key: ident) => {
                 match $bind.eval(ctx)? {
                     Expr::$key(value) => Ok(value),
-                    _ => Err(CompileError::Invalid),
+                    _ => Err(CompileError::Undefined(String::from(stringify!($key)))),
                 }
             };
         }
