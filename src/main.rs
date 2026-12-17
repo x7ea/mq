@@ -83,7 +83,8 @@ pub enum Type {
 #[derive(Clone, Debug)]
 pub enum CompileError {
     Undefined(String),
-    Unify(Type, Type),
+    Mismatch(Type, Type),
+    IndexAccess(Type),
     Unknown(Type),
     Invalid,
 }
