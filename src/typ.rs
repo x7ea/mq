@@ -243,12 +243,9 @@ impl Expr {
                 {
                     return Err(CompileError::Undefined(name));
                 };
-                let typ = {
-                    let name = name.unwrap_or(ctx.local.table.len().to_string());
-                    ctx.local.table.insert(name.clone(), map);
-                    Type::Class(name)
-                };
-                Ok(alloc!(map!(dict, |x| x.1), typ))
+                let name = name.unwrap_or(ctx.local.table.len().to_string());
+                ctx.local.table.insert(name.clone(), map);
+                Ok(alloc!(map!(dict, |(_, x)| x), Type::Class(name.clone())))
             }
             Expr::Index(value, idx) => read!(array, value, idx),
             Expr::Member(value, key) => read!(dict, value, key),
