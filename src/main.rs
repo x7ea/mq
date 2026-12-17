@@ -105,9 +105,11 @@ pub enum CompileError {
     Invalid(Expr),
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Error)]
 pub enum ParseError {
+    #[error("expected: {0}")]
     Expected(String),
+    #[error("unknown token: {0}")]
     Unknown(String),
 }
 
@@ -125,7 +127,7 @@ fn main() {
         ($val: expr) => {
             match $val {
                 Ok(val) => val,
-                Err(err) => return eprintln!("Error! {err:?}"),
+                Err(err) => return eprintln!("Error! {err}"),
             }
         };
     }
@@ -140,5 +142,5 @@ fn main() {
         .name("mq_compile".into())
         .stack_size(16 * 1024 * 1024)
         .spawn(compile);
-    ok!(ok!(proc).join())
+    proc.unwrap().join().unwrap();
 }
