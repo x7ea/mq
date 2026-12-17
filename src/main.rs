@@ -10,7 +10,6 @@ use indexmap::{IndexMap, IndexSet};
 use serde::Deserialize;
 use std::fs::{File, read_to_string};
 use std::{io::Write, path::Path, thread::Builder};
-use thiserror::Error;
 
 #[derive(Clone, Debug)]
 pub enum Expr {
@@ -67,47 +66,31 @@ pub struct LexicalScope {
     table: IndexMap<String, IndexMap<String, Type>>,
 }
 
-#[derive(Clone, Debug, Eq, Hash, Error)]
+#[derive(Clone, Debug, Eq, Hash)]
 pub enum Type {
-    #[error("Int")]
     Integer,
-    #[error("Float")]
     Float,
-    #[error("Str")]
     String,
-    #[error("Bool")]
     Bool,
-    #[error("{0}")]
     Class(String),
-    #[error("[{0}; {1}]")]
     Array(Box<Type>, usize),
-    #[error("Fn() -> {0}")]
     Fn(Box<Type>),
-    #[error("{0}()")]
     Lambda(String),
-    #[error("None")]
     None,
-    #[error("Any")]
     Any,
 }
 
-#[derive(Clone, Debug, Error)]
+#[derive(Clone, Debug)]
 pub enum CompileError {
-    #[error("undefined \"{0}\"")]
     Undefined(String),
-    #[error("cannot unify type {0} with {1}")]
     Unify(Type, Type),
-    #[error("unknown type {0}")]
     Unknown(Type),
-    #[error("invalid expression")]
     Invalid,
 }
 
-#[derive(Clone, Debug, Error)]
+#[derive(Clone, Debug)]
 pub enum ParseError {
-    #[error("expected: {0}")]
     Expected(String),
-    #[error("unknown token: {0}")]
     Unknown(String),
 }
 
@@ -125,7 +108,7 @@ fn main() {
         ($val: expr) => {
             match $val {
                 Ok(val) => val,
-                Err(err) => return eprintln!("Error! {err}"),
+                Err(err) => return eprintln!("Error! {err:?}"),
             }
         };
     }
