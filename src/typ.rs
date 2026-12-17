@@ -72,10 +72,7 @@ impl Expr {
         macro_rules! write {
             ($get: ident, $value: expr, $acc: expr, $update: expr, $expr: expr) => {{
                 let ((val, addr), (up, ir)) = ($get!($value, $acc), $update.infer(ctx)?);
-                Ok(block!(
-                    IR::Write(val.unify(&up)?.to_basic(), addr, ptr!(ir)),
-                    $expr
-                ))
+                block!(IR::Write(val.unify(&up)?.to_basic(), addr, ptr!(ir)), $expr)
             }};
         }
         macro_rules! alloc {
@@ -168,8 +165,8 @@ impl Expr {
                     ctx.local.lib.insert(id, Type::Fn(ptr!(typ)));
                     expr.infer(ctx)?
                 }),
-                (Expr::Member(value, key), update) => write!(dict, value, key, update, expr),
-                (Expr::Index(value, idx), update) => write!(array, value, idx, update, expr),
+                (Expr::Member(value, key), update) => Ok(write!(dict, value, key, update, expr)),
+                (Expr::Index(value, idx), update) => Ok(write!(array, value, idx, update, expr)),
                 (acc, _) => Err(CompileError::Invalid(acc)),
             },
             Expr::Apply(func, args) => {
