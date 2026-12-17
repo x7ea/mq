@@ -34,7 +34,7 @@ impl Expr {
         }
         macro_rules! query {
             ($bind: expr, $key: ident) => {
-                match $bind.eval(ctx)? {
+                match $bind {
                     Expr::$key(value) => Ok(value),
                     _ => Err(CompileError::Undefined(String::from(stringify!($key)))),
                 }
@@ -144,7 +144,7 @@ impl Expr {
                     block!(IR::Store(id.to_string(), ptr!(ir)), expr)
                 }),
                 (Expr::Apply(name, args), value) => transaction!(ctx.local.scope, {
-                    let name = query!(name, Variable)?;
+                    let name = query!(*name, Variable)?;
                     let args: Vec<String> = remap!(args, |arg| query!(arg, Variable));
                     let signature = (name.clone(), args.len());
                     match ctx.define.get_mut(&signature) {
