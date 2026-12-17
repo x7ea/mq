@@ -129,7 +129,7 @@ impl Expr {
                 (None, None) => Err(CompileError::Undefined(name.clone())),
             },
             Expr::Bind(value, bind) => {
-                let bind = query!(bind.eval(ctx)?, Kind);
+                let bind = query!(bind.eval(ctx)?, Kind)?;
                 let (typ, value) = value.infer(ctx)?;
                 bind.unify(&typ).map(|typ| (typ, value))
             }
@@ -161,12 +161,9 @@ impl Expr {
                     expr.infer(ctx)?
                 }),
                 (Expr::String(id), bind) => transaction!(ctx.local.lib, {
-                    let Expr::Kind(typ) = bind.eval(ctx)? else {
-                        return Err(CompileError::Mismatch(Type::Any, bind.infer(ctx)?.0));
-                    };
-                    ctx.extrn.insert(id.clone());
-                    ctx.local.lib.insert(id, Type::Fn(ptr!(typ)));
-                    expr.infer(ctx)?
+                    let typ = query!(bind.eval(ctx)?, Kind)?;
+                    ctx.local.lib.insert(id.clone(), Type::Fn(ptr!(typ)));
+                    (ctx.extrn.insert(id), expr.infer(ctx)?).1
                 }),
                 (Expr::Member(value, key), update) => Ok(write!(dict, value, key, update, expr)),
                 (Expr::Index(value, idx), update) => Ok(write!(array, value, idx, update, expr)),
