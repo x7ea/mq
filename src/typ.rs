@@ -1,3 +1,5 @@
+use std::fmt::Debug;
+
 use crate::*;
 
 impl Expr {
@@ -130,7 +132,7 @@ impl Expr {
             },
             Expr::Bind(value, bind) => {
                 let Expr::Kind(bind) = bind.eval(ctx)? else {
-                    return Err(CompileError::Expected(Type::Any));
+                    return Err(CompileError::Invalid(*bind));
                 };
                 let (typ, value) = value.infer(ctx)?;
                 match bind.unify(&typ) {
@@ -193,7 +195,7 @@ impl Expr {
                 let mut compile = |(params, body): &(Vec<String>, Expr)| {
                     let (is_closure, mut name) = (name.starts_with("_"), name.clone());
                     if !args.is_empty() {
-                        let mangled = map!(args, |(typ, _)| typ.to_string());
+                        let mangled = map!(args, |(typ, _)| typ.mangle());
                         name = format!("{name}_{}", mangled.concat().to_lowercase());
                     };
                     let env = remap!(ctx.local.scope, |(name, _)| Expr::Variable(name).infer(ctx));
@@ -332,16 +334,14 @@ impl Type {
             _ => None,
         }
     }
-}
 
-impl Display for Type {
-    fn fmt(&self, f: &mut Formatter<'_>) -> DisplayResult {
+    fn mangle(&self) -> String {
         match self {
-            Type::Fn(typ) => write!(f, "F{typ}"),
-            Type::Lambda(name) => write!(f, "L{name}"),
-            Type::Array(typ, len) => write!(f, "A{typ}{len}"),
-            Type::Class(name) => write!(f, "C{name}"),
-            typ => write!(f, "{:.1}", asm!("{typ:?}")),
+            Type::Lambda(name) => asm!("L{name}"),
+            Type::Fn(typ) => asm!("F{}", typ.mangle()),
+            Type::Array(typ, len) => asm!("A{}{len}", typ.mangle()),
+            Type::Class(name) => asm!("C{name}"),
+            typ => asm!("{:.1}", typ.mangle()),
         }
     }
 }
