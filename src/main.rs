@@ -84,7 +84,6 @@ pub enum Type {
 pub enum CompileError {
     Undefined(String),
     Mismatch(Type, Type),
-    IndexAccess(Type),
     Unknown(Type),
     Invalid,
 }
