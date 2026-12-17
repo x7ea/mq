@@ -160,10 +160,11 @@ impl Expr {
                     ctx.local.lib.insert(name.clone(), Type::Lambda(name));
                     expr.infer(ctx)?
                 }),
-                (Expr::String(id), bind) => transaction!(ctx.local.lib, {
+                (Expr::String(name), bind) => transaction!(ctx.local.lib, {
                     let typ = query!(bind.eval(ctx)?, Kind)?;
-                    ctx.local.lib.insert(id.clone(), Type::Fn(ptr!(typ)));
-                    (ctx.extrn.insert(id), expr.infer(ctx)?).1
+                    ctx.extrn.insert(name.clone());
+                    ctx.local.lib.insert(name, Type::Fn(ptr!(typ)));
+                    expr.infer(ctx)?
                 }),
                 (Expr::Member(value, key), update) => Ok(write!(dict, value, key, update, expr)),
                 (Expr::Index(value, idx), update) => Ok(write!(array, value, idx, update, expr)),
