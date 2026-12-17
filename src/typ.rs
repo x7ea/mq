@@ -262,12 +262,7 @@ impl Expr {
 
     fn eval(&self, ctx: &mut Context) -> Result<Expr, CompileError> {
         macro_rules! get {
-            ($obj: expr, $key: expr) => {
-                match $obj.get(&$key) {
-                    Some(value) => Ok(value),
-                    _ => Err(CompileError::Undefined($key)),
-                }
-            };
+            ($obj: expr, $key: expr) => {{ $obj.get(&$key).ok_or(CompileError::Undefined($key)) }};
         }
         macro_rules! op {
             ($op: tt, $n: expr, $m: expr) => {
