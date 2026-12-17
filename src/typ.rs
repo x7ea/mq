@@ -125,7 +125,7 @@ impl Expr {
             },
             Expr::Bind(value, bind) => {
                 let Expr::Kind(bind) = bind.eval(ctx)? else {
-                    return Err(CompileError::Invalid(*bind));
+                    return Err(CompileError::Invalid);
                 };
                 let (typ, value) = value.infer(ctx)?;
                 bind.unify(&typ).map(|typ| (typ, value))
@@ -142,11 +142,11 @@ impl Expr {
                 }),
                 (Expr::Apply(name, args), value) => transaction!(ctx.local.scope, {
                     let Expr::Variable(name) = *name else {
-                        return Err(CompileError::Invalid(*name));
+                        return Err(CompileError::Invalid);
                     };
                     let is_var = |arg: Expr| match arg {
                         Expr::Variable(arg) => Ok(arg.to_owned()),
-                        arg => Err(CompileError::Invalid(arg)),
+                        _ => Err(CompileError::Invalid),
                     };
                     let args: Vec<String> = remap!(args, is_var);
                     let signature = (name.clone(), args.len());
@@ -167,7 +167,7 @@ impl Expr {
                 }),
                 (Expr::Member(value, key), update) => Ok(write!(dict, value, key, update, expr)),
                 (Expr::Index(value, idx), update) => Ok(write!(array, value, idx, update, expr)),
-                (acc, _) => Err(CompileError::Invalid(acc)),
+                _ => Err(CompileError::Invalid),
             },
             Expr::Apply(func, args) => {
                 let lower = |(t, x): (Type, IR)| (t.to_basic(), x.clone());
@@ -235,7 +235,7 @@ impl Expr {
                 let arr: Vec<(Type, IR)> = remap!(val, |v| v.infer(ctx));
                 let elm: IndexSet<Type> = IndexSet::from_iter(map!(arr, |(x, _)| x));
                 match elm.len() {
-                    0 => Err(CompileError::Invalid(self.clone())),
+                    0 => Err(CompileError::Invalid),
                     1 => Ok(alloc!(arr, Type::Array(ptr!(elm[0].clone()), arr.len()))),
                     n => Err(CompileError::Unify(elm[0].clone(), elm[n - 1].clone())),
                 }
@@ -302,7 +302,7 @@ impl Expr {
                 (typ, _) => Err(CompileError::Unknown(typ)),
             },
             Expr::TypeOf(value) => Ok(Expr::Kind(value.infer(ctx)?.0)),
-            _ => Err(CompileError::Invalid(self.clone())),
+            _ => Err(CompileError::Invalid),
         }
     }
 }
