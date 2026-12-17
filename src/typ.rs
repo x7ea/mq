@@ -53,13 +53,14 @@ impl Expr {
         macro_rules! array {
             ($arr: expr, $idx: expr) => {
                 match ($arr.infer(ctx)?, $idx.infer(ctx)?) {
-                    ((Type::Array(typ, len), arr_ir), (Type::Integer, idx_ir)) => (*typ, {
+                    ((Type::Array(typ, len), arr_ir), (Type::Integer, idx_ir)) => Ok((*typ, {
                         let round = ptr!(IR::Mod((ptr!(idx_ir), ptr!(IR::Integer(len as i64)))));
                         let offset = IR::Mul(BasicType::Integer, (ptr!(IR::Integer(8)), round));
                         ptr!(IR::Add(BasicType::Integer, (ptr!(arr_ir), ptr!(offset))))
-                    }),
-                    ((_, _), (idx, _)) => return Err(CompileError::Unify(Type::Integer, idx)),
-                }
+                    })),
+                    (_, (i, _)) if i != Type::Integer => Err(CompileError::Unify(Type::Integer, i)),
+                    ((a, _), _) => Err(CompileError::Unify(Type::Array(ptr!(Type::Any), 0), a)),
+                }?
             };
         }
         macro_rules! read {
