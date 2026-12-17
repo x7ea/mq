@@ -101,8 +101,8 @@ pub enum CompileError {
     Expected(Type, Type),
     #[error("unknown type {0}")]
     Unknown(Type),
-    #[error("data store disconnected")]
-    Invalid(Expr),
+    #[error("invalid expression")]
+    Invalid,
 }
 
 #[derive(Clone, Debug, Error)]
