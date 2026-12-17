@@ -97,8 +97,6 @@ pub enum CompileError {
     Undefined(String),
     #[error("cannot unify type {0} with {1}")]
     Unify(Type, Type),
-    #[error("expected type {0} but found {1}")]
-    Expected(Type, Type),
     #[error("unknown type {0}")]
     Unknown(Type),
     #[error("invalid expression")]
