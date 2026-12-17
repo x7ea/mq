@@ -8,11 +8,8 @@ use clap::Parser;
 use derive_new::new;
 use indexmap::{IndexMap, IndexSet};
 use serde::Deserialize;
-use std::{
-    fmt::{Display, Formatter, Result as DisplayResult},
-    fs::{File, read_to_string},
-    {io::Write, path::Path, thread::Builder},
-};
+use std::fs::{File, read_to_string};
+use std::{io::Write, path::Path, thread::Builder};
 use thiserror::Error;
 
 #[derive(Clone, Debug)]
@@ -84,7 +81,7 @@ pub enum Type {
     Class(String),
     #[error("[{0}; {1}]")]
     Array(Box<Type>, usize),
-    #[error("Fn({0})")]
+    #[error("Fn() -> {0}")]
     Fn(Box<Type>),
     #[error("{0}()")]
     Lambda(String),
@@ -96,10 +93,10 @@ pub enum Type {
 
 #[derive(Clone, Debug, Error)]
 pub enum CompileError {
-    #[error("data store disconnected")]
+    #[error("undefined identifier: {0}")]
     Undefined(String),
-    #[error("data store disconnected")]
-    Mismatch(Type, Type),
+    #[error("cannot unify type {0} with {1}")]
+    Unify(Type, Type),
     #[error("data store disconnected")]
     Expected(Type),
     #[error("unknown type {0}")]
