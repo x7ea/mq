@@ -319,11 +319,11 @@ impl Type {
     }
 
     fn mangle(&self) -> String {
-        match (self, asm!("{:.1}", asm!("{self:?}"))) {
-            (Type::Fn(typ), marker) => marker + &typ.mangle(),
-            (Type::Class(name) | Type::Lambda(name), marker) => asm!("{marker}{name}"),
-            (Type::Array(typ, len), marker) => asm!("{marker}{len}") + &typ.mangle(),
-            (_, marker) => marker,
+        match (asm!("{:.1}", asm!("{self:?}")), self) {
+            (marker, Type::Fn(typ)) => marker + &typ.mangle(),
+            (marker, Type::Class(name) | Type::Lambda(name)) => asm!("{marker}{name}"),
+            (marker, Type::Array(typ, len)) => asm!("{marker}{len}") + &typ.mangle(),
+            (marker, _) => marker,
         }
     }
 }
