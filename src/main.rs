@@ -104,24 +104,22 @@ struct Mq {
 }
 
 fn main() {
-    macro_rules! ok {
-        ($val: expr) => {
-            match $val {
-                Ok(val) => val,
-                Err(err) => return eprintln!("Error! {err:?}"),
-            }
-        };
-    }
     let compile = || {
         let args = Mq::parse();
-        let expr = ok!(Expr::parse(&ok!(read_to_string(&args.src))));
-        let asm = ok!(expr.compile(ok!(toml::from_str(&ok!(read_to_string(args.abi))))));
+
+        macro_rules! read {
+            ($arg: ident) => {{ read_to_string(&args.$arg).unwrap() }};
+        }
+        let expr = Expr::parse(&read!(src)).unwrap();
+        let config = toml::from_str(&read!(abi)).unwrap();
+        let asm = expr.compile(config).unwrap();
+
         let file = Path::new(&args.src).with_extension("asm");
-        ok!(ok!(File::create(file)).write_all(asm.as_bytes()));
+        File::create(file).unwrap().write(asm.as_bytes()).unwrap();
     };
     let proc = Builder::new()
         .name("mq_compile".into())
         .stack_size(16 * 1024 * 1024)
         .spawn(compile);
-    ok!(ok!(proc).join());
+    proc.unwrap().join().unwrap();
 }
