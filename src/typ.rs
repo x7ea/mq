@@ -35,18 +35,19 @@ impl Expr {
         macro_rules! dict {
             ($value: expr, $key: expr) => {{
                 let (Type::Class(name), value_ir) = $value.infer(ctx)? else {
-                    return Err(CompileError::Expected(Type::Any));
+                    return Err(CompileError::Expected(Type::Class($key)));
                 };
                 let Some(layout) = ctx.local.table.get(&name) else {
                     return Err(CompileError::Undefined(name));
                 };
+                let key = &$key.clone();
                 match layout.get_index_of(&$key) {
                     Some(offset) => {
                         let offset = ptr!(IR::Integer(offset as i64 * 8));
                         let addr = IR::Add(BasicType::Integer, (ptr!(value_ir), offset));
-                        (layout[&$key].clone(), ptr!(addr))
+                        (layout[key].clone(), ptr!(addr))
                     }
-                    None => return Err(CompileError::Undefined(asm!("{name}.{}", $key))),
+                    None => return Err(CompileError::Undefined(asm!("{name}.{key}"))),
                 }
             }};
         }
