@@ -244,7 +244,7 @@ impl Expr {
                 match elm.len() {
                     0 => Err(CompileError::Invalid(self.clone())),
                     1 => Ok(alloc!(arr, Type::Array(ptr!(elm[0].clone()), arr.len()))),
-                    n => Err(CompileError::Unify(elm[0].clone(), elm[n].clone())),
+                    n => Err(CompileError::Unify(elm[0].clone(), elm[n - 1].clone())),
                 }
             }
             Expr::Dict(name, val) => {
