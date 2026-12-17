@@ -67,7 +67,7 @@ pub struct LexicalScope {
     table: IndexMap<String, IndexMap<String, Type>>,
 }
 
-#[derive(Clone, Debug, Eq, Error)]
+#[derive(Clone, Debug, Eq, Hash, Error)]
 pub enum Type {
     #[error("Int")]
     Integer,
