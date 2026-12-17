@@ -32,6 +32,14 @@ impl Expr {
                 (ret, IR::Block(vec![$a, b_ir]))
             }};
         }
+        macro_rules! query {
+            ($bind: expr, $key: ident) => {
+                match $bind.eval(ctx)? {
+                    Expr::$key(value) => Ok(value),
+                    _ => Err(CompileError::Invalid),
+                }
+            };
+        }
         macro_rules! dict {
             ($value: expr, $key: expr) => {{
                 let (Type::Class(name), value_ir) = $value.infer(ctx)? else {
@@ -121,9 +129,7 @@ impl Expr {
                 (None, None) => Err(CompileError::Undefined(name.clone())),
             },
             Expr::Bind(value, bind) => {
-                let Expr::Kind(bind) = bind.eval(ctx)? else {
-                    return Err(CompileError::Invalid);
-                };
+                let bind = query!(bind.eval(ctx)?, Kind);
                 let (typ, value) = value.infer(ctx)?;
                 bind.unify(&typ).map(|typ| (typ, value))
             }
