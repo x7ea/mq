@@ -58,8 +58,8 @@ impl Expr {
                         let offset = IR::Mul(BasicType::Integer, (ptr!(IR::Integer(8)), round));
                         ptr!(IR::Add(BasicType::Integer, (ptr!(arr_ir), ptr!(offset))))
                     })),
-                    (_, (i, _)) if i != Type::Integer => Err(CompileError::Unify(Type::Integer, i)),
-                    ((a, _), _) => Err(CompileError::Unify(Type::Array(ptr!(Type::Any), 0), a)),
+                    ((Type::Array(_, _), _), (idx, _)) => Err(CompileError::IndexAccess(idx)),
+                    ((arr, _), _) => Err(CompileError::IndexAccess(arr)),
                 }?
             };
         }
@@ -111,7 +111,7 @@ impl Expr {
             Expr::Pipeline(n, m) => Expr::Apply(m, vec![*n]).infer(ctx),
             Expr::If(cond, then, els) => {
                 let (Type::Bool, cond) = cond.infer(ctx)? else {
-                    return Err(CompileError::Unify(Type::Bool, cond.infer(ctx)?.0));
+                    return Err(CompileError::Mismatch(Type::Bool, cond.infer(ctx)?.0));
                 };
                 let ((n, then), (m, els)) = (then.infer(ctx)?, els.infer(ctx)?);
                 let ir = IR::If(ptr!(cond), ptr!(then), Some(ptr!(els)));
@@ -159,7 +159,7 @@ impl Expr {
                 }),
                 (Expr::String(id), bind) => transaction!(ctx.local.lib, {
                     let Expr::Kind(typ) = bind.eval(ctx)? else {
-                        return Err(CompileError::Unify(Type::Any, bind.infer(ctx)?.0));
+                        return Err(CompileError::Mismatch(Type::Any, bind.infer(ctx)?.0));
                     };
                     ctx.extrn.insert(id.clone());
                     ctx.local.lib.insert(id, Type::Fn(ptr!(typ)));
@@ -225,7 +225,7 @@ impl Expr {
             }
             Expr::New(typ, len) => {
                 let (Expr::Kind(typ), Expr::Integer(len)) = (typ.eval(ctx)?, len.eval(ctx)?) else {
-                    return Err(CompileError::Unify(Type::Integer, len.infer(ctx)?.0));
+                    return Err(CompileError::Mismatch(Type::Integer, len.infer(ctx)?.0));
                 };
                 let elm = vec![Expr::Kind(typ.clone()).infer(ctx)?];
                 let arr: Vec<(Type, IR)> = elm.into_iter().cycle().take(len as usize).collect();
@@ -237,7 +237,7 @@ impl Expr {
                 match elm.len() {
                     0 => Err(CompileError::Invalid),
                     1 => Ok(alloc!(arr, Type::Array(ptr!(elm[0].clone()), arr.len()))),
-                    n => Err(CompileError::Unify(elm[0].clone(), elm[n - 1].clone())),
+                    n => Err(CompileError::Mismatch(elm[0].clone(), elm[n - 1].clone())),
                 }
             }
             Expr::Dict(name, val) => {
@@ -320,7 +320,7 @@ impl Type {
             (Type::Any, Type::Any) => Err(CompileError::Unknown(other.clone())),
             (Type::Any, typ) | (typ, Type::Any) => Ok(typ.clone()),
             (n, m) if n == m => Ok(n.clone()),
-            (n, m) => Err(CompileError::Unify(n.clone(), m.clone())),
+            (n, m) => Err(CompileError::Mismatch(n.clone(), m.clone())),
         }
     }
 
