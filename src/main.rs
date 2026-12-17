@@ -93,12 +93,12 @@ pub enum Type {
 
 #[derive(Clone, Debug, Error)]
 pub enum CompileError {
-    #[error("undefined identifier: {0}")]
+    #[error("undefined \"{0}\"")]
     Undefined(String),
     #[error("cannot unify type {0} with {1}")]
     Unify(Type, Type),
-    #[error("data store disconnected")]
-    Expected(Type),
+    #[error("expected type {0} but found {1}")]
+    Expected(Type, Type),
     #[error("unknown type {0}")]
     Unknown(Type),
     #[error("data store disconnected")]
