@@ -112,15 +112,14 @@ impl Expr {
             Expr::Leq(n, m) => op!(Leq, n, m, Some(Type::Bool), Type::Integer | Type::Float),
             Expr::Pipeline(n, m) => Expr::Apply(m, vec![*n]).infer(ctx),
             Expr::If(cond, then, els) => {
-                let cond = match cond.infer(ctx)? {
-                    (Type::Bool, cond) => cond,
-                    (typ, _) => return Err(CompileError::Expected(Type::Bool, typ)),
+                let (Type::Bool, cond) = cond.infer(ctx)? else {
+                    return Err(CompileError::Expected(Type::Bool, cond.infer(ctx)?.0));
                 };
                 let ((n, then), (m, els)) = (then.infer(ctx)?, els.infer(ctx)?);
-                let Some(typ) = n.unify(&m) else {
-                    return Err(CompileError::Unify(n, m));
-                };
-                Ok((typ, IR::If(ptr!(cond), ptr!(then), Some(ptr!(els)))))
+                match n.unify(&m) {
+                    Some(typ) => Ok((typ, IR::If(ptr!(cond), ptr!(then), Some(ptr!(els))))),
+                    _ => return Err(CompileError::Unify(n, m)),
+                }
             }
             Expr::Variable(name) => match (ctx.local.scope.get(&name), ctx.local.lib.get(&name)) {
                 (Some((typ, id)), _) => Ok((typ.clone(), IR::Load(id.to_string()))),
