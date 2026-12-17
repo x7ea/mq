@@ -225,9 +225,8 @@ impl Expr {
                 unify.ok_or_else(|| compile(define.last().unwrap()).unwrap_err())
             }
             Expr::New(typ, len) => {
-                let (Expr::Kind(typ), Expr::Integer(len)) = (typ.eval(ctx)?, len.eval(ctx)?) else {
-                    return Err(CompileError::Mismatch(Type::Integer, len.infer(ctx)?.0));
-                };
+                let typ = query!(typ.eval(ctx)?, Kind)?;
+                let len = query!(len.eval(ctx)?, Integer)?;
                 let elm = vec![Expr::Kind(typ.clone()).infer(ctx)?];
                 let arr: Vec<(Type, IR)> = elm.into_iter().cycle().take(len as usize).collect();
                 Ok(alloc!(arr, Type::Array(ptr!(typ.clone()), arr.len())))
