@@ -13,6 +13,7 @@ use std::{
     fs::{File, read_to_string},
     {io::Write, path::Path, thread::Builder},
 };
+use thiserror::Error;
 
 #[derive(Clone, Debug)]
 pub enum Expr {
@@ -69,26 +70,41 @@ pub struct LexicalScope {
     table: IndexMap<String, IndexMap<String, Type>>,
 }
 
-#[derive(Clone, Debug, Eq)]
+#[derive(Clone, Debug, Eq, Error)]
 pub enum Type {
+    #[error("data store disconnected")]
     Integer,
+    #[error("data store disconnected")]
     Float,
+    #[error("data store disconnected")]
     String,
+    #[error("data store disconnected")]
     Bool,
+    #[error("data store disconnected")]
     Class(String),
+    #[error("data store disconnected")]
     Array(Box<Type>, usize),
+    #[error("data store disconnected")]
     Fn(Box<Type>),
+    #[error("data store disconnected")]
     Lambda(String),
+    #[error("None")]
     None,
+    #[error("Any")]
     Any,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Error)]
 pub enum CompileError {
+    #[error("data store disconnected")]
     Undefined(String),
+    #[error("data store disconnected")]
     Mismatch(Type, Type),
+    #[error("data store disconnected")]
     Expected(Type),
+    #[error("unknown type {0}")]
     Unknown(Type),
+    #[error("data store disconnected")]
     Invalid(Expr),
 }
 
