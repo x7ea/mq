@@ -20,9 +20,9 @@ impl Expr {
                     let func = ptr!(Expr::Variable(String::from(stringify!($op))));
                     Expr::Apply(func, vec![*$n.clone(), *$m.clone()]).infer(ctx)
                 };
-                overload.or_else(|overload_error| match n.unify(&m) {
-                    Some(typ @ $arg) => Ok(($ret.unwrap_or(typ.clone()), ir(typ))),
-                    _ => Err(overload_error),
+                overload.or_else(|err| match n.unify(&m) {
+                    Ok(typ @ $arg) => Ok(($ret.unwrap_or(typ.clone()), ir(typ))),
+                    _ => Err(err),
                 })
             }};
         }
@@ -71,11 +71,11 @@ impl Expr {
         }
         macro_rules! write {
             ($get: ident, $value: expr, $acc: expr, $update: expr, $expr: expr) => {{
-                let ((value, addr), (update, up_ir)) = ($get!($value, $acc), $update.infer(ctx)?);
-                let Some(typ) = value.unify(&update) else {
-                    return Err(CompileError::Unify(value, update));
-                };
-                Ok(block!(IR::Write(typ.to_basic(), addr, ptr!(up_ir)), $expr))
+                let ((val, addr), (up, ir)) = ($get!($value, $acc), $update.infer(ctx)?);
+                Ok(block!(
+                    IR::Write(val.unify(&up)?.to_basic(), addr, ptr!(ir)),
+                    $expr
+                ))
             }};
         }
         macro_rules! alloc {
@@ -117,10 +117,8 @@ impl Expr {
                     return Err(CompileError::Expected(Type::Bool, cond.infer(ctx)?.0));
                 };
                 let ((n, then), (m, els)) = (then.infer(ctx)?, els.infer(ctx)?);
-                match n.unify(&m) {
-                    Some(typ) => Ok((typ, IR::If(ptr!(cond), ptr!(then), Some(ptr!(els))))),
-                    _ => return Err(CompileError::Unify(n, m)),
-                }
+                n.unify(&m)
+                    .map(|typ| (typ, IR::If(ptr!(cond), ptr!(then), Some(ptr!(els)))))
             }
             Expr::Variable(name) => match (ctx.local.scope.get(&name), ctx.local.lib.get(&name)) {
                 (Some((typ, id)), _) => Ok((typ.clone(), IR::Load(id.to_string()))),
@@ -133,10 +131,7 @@ impl Expr {
                     return Err(CompileError::Invalid(*bind));
                 };
                 let (typ, value) = value.infer(ctx)?;
-                match bind.unify(&typ) {
-                    Some(typ) => Ok((typ, value)),
-                    _ => Err(CompileError::Unify(bind, typ)),
-                }
+                bind.unify(&typ).map(|typ| (typ, value))
             }
             Expr::Let(name, value, expr) => match (*name.clone(), *value) {
                 (Expr::Variable(name), value) => transaction!(ctx.local.scope, {
@@ -323,12 +318,12 @@ impl Type {
         }
     }
 
-    fn unify(&self, other: &Type) -> Option<Type> {
+    fn unify(&self, other: &Type) -> Result<Type, CompileError> {
         match (self, other) {
-            (Type::Any, Type::Any) => None,
-            (Type::Any, typ) | (typ, Type::Any) => Some(typ.clone()),
-            (n, m) if n == m => Some(n.clone()),
-            _ => None,
+            (Type::Any, Type::Any) => Err(CompileError::Unknown(other.clone())),
+            (Type::Any, typ) | (typ, Type::Any) => Ok(typ.clone()),
+            (n, m) if n == m => Ok(n.clone()),
+            (n, m) => Err(CompileError::Unify(n.clone(), m.clone())),
         }
     }
 
