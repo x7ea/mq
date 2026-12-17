@@ -144,14 +144,8 @@ impl Expr {
                     block!(IR::Store(id.to_string(), ptr!(ir)), expr)
                 }),
                 (Expr::Apply(name, args), value) => transaction!(ctx.local.scope, {
-                    let Expr::Variable(name) = *name else {
-                        return Err(CompileError::Invalid);
-                    };
-                    let is_var = |arg: Expr| match arg {
-                        Expr::Variable(arg) => Ok(arg.to_owned()),
-                        _ => Err(CompileError::Invalid),
-                    };
-                    let args: Vec<String> = remap!(args, is_var);
+                    let name = query!(name, Variable)?;
+                    let args: Vec<String> = remap!(args, |arg| query!(arg, Variable));
                     let signature = (name.clone(), args.len());
                     match ctx.define.get_mut(&signature) {
                         Some(lambda) => lambda.push((args, value)),
