@@ -40,14 +40,12 @@ impl Expr {
                 let Some(layout) = ctx.local.table.get(&name) else {
                     return Err(CompileError::Undefined(name));
                 };
-                match layout.get_index_of(&$key) {
-                    Some(offset) => {
-                        let offset = ptr!(IR::Integer(offset as i64 * 8));
-                        let addr = IR::Add(BasicType::Integer, (ptr!(value_ir), offset));
-                        (layout[&$key].clone(), ptr!(addr))
-                    }
-                    None => return Err(CompileError::Undefined($key)),
-                }
+                let Some(offset) = layout.get_index_of(&$key) else {
+                    return Err(CompileError::Undefined($key));
+                };
+                let offset = ptr!(IR::Integer(offset as i64 * 8));
+                let addr = IR::Add(BasicType::Integer, (ptr!(value_ir), offset));
+                (layout[&$key].clone(), ptr!(addr))
             }};
         }
         macro_rules! array {
