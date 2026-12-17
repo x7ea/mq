@@ -35,19 +35,18 @@ impl Expr {
         macro_rules! dict {
             ($value: expr, $key: expr) => {{
                 let (Type::Class(name), value_ir) = $value.infer(ctx)? else {
-                    return Err(CompileError::Expected(Type::Class($key)));
+                    return Err(CompileError::Undefined($key));
                 };
                 let Some(layout) = ctx.local.table.get(&name) else {
                     return Err(CompileError::Undefined(name));
                 };
-                let key = &$key.clone();
                 match layout.get_index_of(&$key) {
                     Some(offset) => {
                         let offset = ptr!(IR::Integer(offset as i64 * 8));
                         let addr = IR::Add(BasicType::Integer, (ptr!(value_ir), offset));
-                        (layout[key].clone(), ptr!(addr))
+                        (layout[&$key].clone(), ptr!(addr))
                     }
-                    None => return Err(CompileError::Undefined(asm!("{name}.{key}"))),
+                    None => return Err(CompileError::Undefined($key)),
                 }
             }};
         }
@@ -113,8 +112,9 @@ impl Expr {
             Expr::Leq(n, m) => op!(Leq, n, m, Some(Type::Bool), Type::Integer | Type::Float),
             Expr::Pipeline(n, m) => Expr::Apply(m, vec![*n]).infer(ctx),
             Expr::If(cond, then, els) => {
-                let (Type::Bool, cond) = cond.infer(ctx)? else {
-                    return Err(CompileError::Expected(Type::Bool));
+                let cond = match cond.infer(ctx)? {
+                    (Type::Bool, cond) => cond,
+                    (typ, _) => return Err(CompileError::Expected(Type::Bool, typ)),
                 };
                 let ((n, then), (m, els)) = (then.infer(ctx)?, els.infer(ctx)?);
                 let Some(typ) = n.unify(&m) else {
@@ -233,7 +233,7 @@ impl Expr {
             }
             Expr::New(typ, len) => {
                 let (Expr::Kind(typ), Expr::Integer(len)) = (typ.eval(ctx)?, len.eval(ctx)?) else {
-                    return Err(CompileError::Expected(Type::Integer));
+                    return Err(CompileError::Expected(Type::Integer, len.infer(ctx)?.0));
                 };
                 let elm = vec![Expr::Kind(typ.clone()).infer(ctx)?];
                 let arr: Vec<(Type, IR)> = elm.into_iter().cycle().take(len as usize).collect();
