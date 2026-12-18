@@ -2,13 +2,13 @@ use crate::*;
 
 impl Expr {
     pub fn compile(&self, abi: ABIConfig) -> Result<String, CompileError> {
-        let ctx = &mut Context::default();
+        let mut ctx = Context::default();
         let main = ptr!(Expr::Apply(
             ptr!(Expr::Variable(String::from("main"))),
             Vec::default()
         ));
-        Expr::Let(main.clone(), ptr!(self.clone()), main).infer(ctx)?;
-        Ok(Assembly::new(ctx.extrn.clone(), map!(ctx.frame, |(_, x)| x), abi).emit())
+        Expr::Let(main.clone(), ptr!(self.clone()), main).infer(&mut ctx)?;
+        Ok(Assembly::new(ctx.extrn, map!(ctx.frame, |(_, x)| x), abi).emit())
     }
 
     pub fn infer(&self, ctx: &mut Context) -> Result<(Type, IR), CompileError> {
