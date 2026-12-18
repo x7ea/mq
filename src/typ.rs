@@ -7,7 +7,7 @@ impl Expr {
             ptr!(Expr::Variable(String::from("main"))),
             Vec::default()
         ));
-        Expr::Let(main.clone(), ptr!(self.clone()), main).infer(&mut ctx)?;
+        Expr::Let(main.clone(), ptr!(self), main).infer(&mut ctx)?;
         Ok(Assembly::new(ctx.extrn, map!(ctx.frame, |(_, x)| x), abi).emit())
     }
 
@@ -372,7 +372,7 @@ macro_rules! iter {
 
 #[macro_export]
 macro_rules! ptr {
-    ($value: expr) => {{ Box::new($value) }};
+    ($value: expr) => {{ Box::new($value.clone()) }};
 }
 #[macro_export]
 macro_rules! void {
