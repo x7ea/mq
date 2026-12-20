@@ -132,7 +132,7 @@ impl Frame {
                 break;
             }
             let ((rax, _), (xmm0, _)) = (reg!(abi.integer), reg!(abi.float));
-            alloc += &match (typ, abi.args(n, (idx, fdx))) {
+            alloc += &match (typ, abi.args_offset(n, (idx, fdx))) {
                 (Type::Integer, (Some(reg), _)) => asm!("\tmov [rbp-{ptr}], {reg}\n"),
                 (Type::Float, (_, Some(reg))) => asm!("\tmovsd [rbp-{ptr}], {reg}\n"),
                 (typ, _) => match (inc!(stack, 8), *typ != Type::Integer) {
@@ -305,7 +305,7 @@ impl IR {
                 let (mut idx, mut fdx, mut stack) = (0, 0, 0);
                 for (n, (typ, _ir)) in args.iter().enumerate() {
                     let is_shadow = abi.shadow_space != 0;
-                    mov += &match (typ, abi.args(n, (idx, fdx))) {
+                    mov += &match (typ, abi.args_offset(n, (idx, fdx))) {
                         (Type::Integer, (Some(reg), _unknown)) => asm!("\tpop {reg}\n"),
                         (Type::Float, (_unknown, Some(reg))) if !is_shadow => fpop!(reg),
                         (Type::Float, (Some(i), Some(f))) => fpop!(f) + &asm!("\tmovq {i}, {f}\n"),
@@ -334,7 +334,7 @@ impl IR {
 }
 
 impl ABIConfig {
-    fn args(&self, n: usize, idx: (usize, usize)) -> (Option<&String>, Option<&String>) {
+    fn args_offset(&self, n: usize, idx: (usize, usize)) -> (Option<&String>, Option<&String>) {
         let (i, f) = if self.shadow_space != 0 { (n, n) } else { idx };
         (self.integer.args.get(i), self.float.args.get(f))
     }
