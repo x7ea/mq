@@ -248,9 +248,10 @@ impl Expr {
             }
             Expr::Index(value, idx) => read!(array, value, idx),
             Expr::Member(value, key) => read!(dict, value, key),
-            Expr::SizeOf(value) => Ok(self.eval(ctx).map(|x| x.infer(ctx)).unwrap_or(
-                Expr::Apply(ptr!(Expr::Variable(String::from("sizeof"))), vec![*value]).infer(ctx),
-            )?),
+            Expr::SizeOf(value) => Ok(self
+                .eval(ctx)
+                .unwrap_or(Expr::Apply(var!("sizeof"), vec![*value]))
+                .infer(ctx))?,
             typ @ Expr::TypeOf(_) => typ.eval(ctx)?.infer(ctx),
             Expr::Kind(typ) => Ok((typ, IR::Null)),
         }
@@ -351,6 +352,10 @@ macro_rules! transaction {
         $ctx = temp;
         ret
     }};
+}
+#[macro_export]
+macro_rules! var {
+    ($name: expr) => {{ ptr!(Expr::Variable(String::from($name))) }};
 }
 
 #[macro_export]
