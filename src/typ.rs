@@ -248,10 +248,10 @@ impl Expr {
             }
             Expr::Index(value, idx) => read!(array, value, idx),
             Expr::Member(value, key) => read!(dict, value, key),
-            Expr::SizeOf(value) => Ok(self
-                .eval(ctx)
-                .unwrap_or(Expr::Apply(var!("sizeof"), vec![*value]))
-                .infer(ctx))?,
+            Expr::SizeOf(value) => {
+                let overload = Expr::Apply(var!("sizeof"), vec![*value]);
+                Ok(self.eval(ctx).unwrap_or(overload).infer(ctx))?
+            }
             typ @ Expr::TypeOf(_) => typ.eval(ctx)?.infer(ctx),
             Expr::Kind(typ) => Ok((typ, IR::Null)),
         }
