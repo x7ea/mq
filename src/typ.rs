@@ -3,11 +3,11 @@ use crate::*;
 impl Expr {
     pub fn compile(&self, abi: ABIConfig) -> Result<String, CompileError> {
         let mut ctx = Context::default();
-        let main = {
-            let entrypoint = ptr!(Expr::Apply(var!("main"), vec![]));
-            Expr::Let(entrypoint.clone(), ptr!(self), entrypoint)
+        let entrypoint = {
+            let main = ptr!(Expr::Apply(var!("main"), vec![]));
+            Expr::Let(main.clone(), ptr!(self), main)
         };
-        main.infer(&mut ctx)?;
+        entrypoint.infer(&mut ctx)?;
         Ok(Assembly::new(ctx.extrn, map!(ctx.frame, |(_, x)| x), abi).emit())
     }
 
