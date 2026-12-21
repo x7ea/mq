@@ -15,11 +15,11 @@ impl Expr {
         macro_rules! op {
             ($op: ident, $n: expr, $m: expr, $ret: expr, $arg: pat) => {{
                 let ((n, ir_n), (m, ir_m)) = ($n.infer(ctx)?, $m.infer(ctx)?);
+                let overload = Expr::Apply(var!(stringify!($op)), vec![*$n, *$m]);
                 let ir = |typ: Type| IR::$op(typ.to_basic(), (ptr!(ir_n), ptr!(ir_m)));
-                let overload = Expr::Apply(var!(stringify!($op)), vec![*$n.clone(), *$m.clone()]);
-                overload.infer(ctx).or_else(|err| match n.unify(&m) {
+                overload.infer(ctx).or(match n.unify(&m) {
                     Ok(typ @ $arg) => Ok(($ret.unwrap_or(typ.clone()), ir(typ))),
-                    _ => Err(err),
+                    _ => Err(CompileError::Undefined(String::from(stringify!($op)))),
                 })
             }};
         }
