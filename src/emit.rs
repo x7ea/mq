@@ -153,7 +153,7 @@ impl Frame {
             "\tpush rbp\n\tmov rbp, rsp\n\tsub rsp, {}\n",
             ceil!(self.var.len() * 8, abi.stack_alignment)
         );
-        let frame = if is_leaf { frame } else { String::default() };
+        let frame = if is_leaf { String::default() } else { frame };
         asm!("{name}:\n{frame}{alloc}{body}\tleave\n\tret\n\n")
     }
 }
