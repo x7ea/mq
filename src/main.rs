@@ -53,7 +53,7 @@ pub struct Context {
     local: Lexical,
     touch: IndexSet<String>,
     extrn: IndexSet<String>,
-    frame: Map<Frame>,
+    code: Map<Frame>,
     used: Map<Type>,
     def: Define,
 }
