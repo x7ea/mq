@@ -142,11 +142,11 @@ impl Expr {
                 }),
                 (Expr::Apply(name, args), value) => transaction!(ctx.local.scope, {
                     let name = query!(*name, Variable)?;
-                    let args: Vec<String> = remap!(args, |arg| query!(arg, Variable));
+                    let args = remap!(args, |arg| query!(arg, Variable));
                     let signature = (name.clone(), args.len());
                     match ctx.define.get_mut(&signature) {
                         Some(lambda) => lambda.push((args, value)),
-                        None => void!(ctx.define.insert(signature, vec![(args, value)])),
+                        _ => void!(ctx.define.insert(signature, vec![(args, value)])),
                     }
                     ctx.local.lib.insert(name.clone(), Type::Lambda(name));
                     expr.infer(ctx)?
