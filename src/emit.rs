@@ -20,6 +20,7 @@ pub struct ABIConfig {
     stack_alignment: usize,
     shadow_space: usize,
     relative_address: bool,
+    red_zone: bool,
     integer: Convention,
     float: Convention,
 }
