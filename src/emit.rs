@@ -20,7 +20,6 @@ pub struct ABIConfig {
     stack_alignment: usize,
     shadow_space: usize,
     relative_address: bool,
-    red_zone: bool,
     integer: Convention,
     float: Convention,
 }
@@ -148,15 +147,11 @@ impl Frame {
             ptr += 8;
         }
         let (name, body) = (self.name.clone(), self.body.emit(ctx));
-        let is_leaf = abi.red_zone && !body.contains("\tcall");
         let frame = asm!(
             "\tpush rbp\n\tmov rbp, rsp\n\tsub rsp, {}\n",
             ceil!(self.var.len() * 8, abi.stack_alignment)
         );
-        match is_leaf {
-            true => asm!("{name}:\n{alloc}{body}\tret\n\n"),
-            false => asm!("{name}:\n{frame}{alloc}{body}\tleave\n\tret\n\n"),
-        }
+        asm!("{name}:\n{frame}{alloc}{body}\tleave\n\tret\n\n")
     }
 }
 
