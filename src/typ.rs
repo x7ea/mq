@@ -206,7 +206,8 @@ impl Expr {
                             (body.infer(ctx)?, count!(ctx.local.var, into))
                         })?;
                         let func = Frame::new(name.clone(), arg_ir.len(), scope, func_ir);
-                        ctx.code.insert(name.clone(), func); // Build Assembly
+                        // Build assemblies
+                        ctx.code.insert(name.clone(), func);
                         ctx.used.insert(name.clone(), ret.clone());
                         (ret, IR::Call(ptr!(IR::Load(name)), arg_ir))
                     })
