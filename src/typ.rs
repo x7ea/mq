@@ -144,9 +144,9 @@ impl Expr {
                     let name = query!(*name, Variable)?;
                     let args = remap!(args, |arg| query!(arg, Variable));
                     let signature = (name.clone(), args.len());
-                    match ctx.define.get_mut(&signature) {
+                    match ctx.def.get_mut(&signature) {
                         Some(lambda) => lambda.push((args, value)),
-                        _ => void!(ctx.define.insert(signature, vec![(args, value)])),
+                        _ => void!(ctx.def.insert(signature, vec![(args, value)])),
                     }
                     ctx.local.lib.insert(name.clone(), Type::Lambda(name));
                     expr.infer(ctx)?
@@ -170,7 +170,7 @@ impl Expr {
                     (typ, _) => return Err(CompileError::Unknown(typ)),
                 };
                 let (name, _) = signature.clone();
-                let Some(define) = ctx.define.get(&signature).cloned() else {
+                let Some(define) = ctx.def.get(&signature).cloned() else {
                     return Err(CompileError::Undefined(name));
                 };
                 let mut compile = |(params, body): &(Vec<String>, Expr)| {
