@@ -1,7 +1,8 @@
 # Windows NT x64 ABI
 stack_alignment = 16
-shadow_space = 32
 relative_address = false
+shadow_space = 32
+red_zone = false
 
 [integer]
 register.accumulator = "rax"
