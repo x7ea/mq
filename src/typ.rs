@@ -221,7 +221,7 @@ impl Expr {
                 );
                 let elm = iter!([Expr::Kind(typ.clone()).infer(ctx)?]);
                 let arr: Vec<(Type, IR)> = elm.cycle().take(len as usize).collect();
-                Ok(alloc!(arr, Type::Array(ptr!(typ.clone()), arr.len())))
+                Ok(alloc!(arr, Type::Array(ptr!(typ), arr.len())))
             }
             Expr::Array(val) => {
                 let arr: Vec<(Type, IR)> = remap!(val, |v| v.infer(ctx));
