@@ -87,8 +87,8 @@ impl Expr {
                 let (init, temp) = (vec![IR::Store(temp.to_owned(), call)], IR::Load(temp));
                 let set: Vec<IR> = count!($value, |(offset, (typ, val))| {
                     let offset = ptr!(IR::Integer(offset as i64 * 8));
-                    let addr = ptr!(IR::Add(BasicType::Integer, (ptr!(temp.clone()), offset)));
-                    IR::Write(typ.to_basic(), addr, ptr!(val.clone()))
+                    let addr = ptr!(IR::Add(BasicType::Integer, (ptr!(temp), offset)));
+                    IR::Write(typ.to_basic(), addr, ptr!(val))
                 });
                 ctx.local.var.push($typ.clone());
                 ($typ, IR::Block([init, set, vec![temp]].concat()))
