@@ -50,21 +50,24 @@ pub enum Expr {
 
 #[derive(Clone, Debug, Default)]
 pub struct Context {
-    local: LexicalScope,
+    local: Lexical,
     touch: IndexSet<String>,
-    frame: IndexMap<String, Frame>,
-    define: IndexMap<(String, usize), Vec<(Vec<String>, Expr)>>,
-    used: IndexMap<String, Type>,
     extrn: IndexSet<String>,
+    frame: Map<Frame>,
+    used: Map<Type>,
+    def: Define,
 }
 
 #[derive(Clone, Debug, Default)]
-pub struct LexicalScope {
+pub struct Lexical {
     var: Vec<Type>,
-    lib: IndexMap<String, Type>,
-    scope: IndexMap<String, (Type, usize)>,
-    table: IndexMap<String, IndexMap<String, Type>>,
+    lib: Map<Type>,
+    scope: Map<(Type, usize)>,
+    table: Map<IndexMap<String, Type>>,
 }
+
+type Map<T> = IndexMap<String, T>;
+type Define = IndexMap<(String, usize), Vec<(Vec<String>, Expr)>>;
 
 #[derive(Clone, Debug, Eq, Hash)]
 pub enum Type {
