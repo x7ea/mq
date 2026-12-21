@@ -228,7 +228,7 @@ impl Expr {
                 let elm: IndexSet<Type> = IndexSet::from_iter(map!(arr, |(x, _)| x));
                 match elm.len() {
                     0 => Err(CompileError::Invalid),
-                    1 => Ok(alloc!(arr, Type::Array(ptr!(elm[0].clone()), arr.len()))),
+                    1 => Ok(alloc!(arr, Type::Array(ptr!(elm[0]), arr.len()))),
                     n => Err(CompileError::Mismatch(elm[0].clone(), elm[n - 1].clone())),
                 }
             }
