@@ -8,7 +8,7 @@ impl Expr {
             Expr::Let(main.clone(), ptr!(self), main)
         };
         entrypoint.infer(&mut ctx)?;
-        Ok(Assembly::new(ctx.extrn, map!(ctx.frame, |(_, x)| x), abi).emit())
+        Ok(Assembly::new(ctx.extrn, map!(ctx.code, |(_, x)| x), abi).emit())
     }
 
     pub fn infer(&self, ctx: &mut Context) -> Result<(Type, IR), CompileError> {
