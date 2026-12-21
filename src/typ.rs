@@ -110,12 +110,11 @@ impl Expr {
             Expr::Leq(n, m) => op!(Leq, n, m, Some(Type::Bool), Type::Integer | Type::Float),
             Expr::Pipeline(n, m) => Expr::Apply(m, vec![*n]).infer(ctx),
             Expr::If(cond, then, els) => {
-                let ((_, cond), (n, then), (m, els)) = (
-                    cond.infer(ctx)
-                        .and_then(|(typ, ir)| Ok((Type::Bool.unify(&typ)?, ir)))?,
-                    then.infer(ctx)?,
-                    els.infer(ctx)?,
-                );
+                let (_, cond) = {
+                    let check = |(typ, ir)| Ok((Type::Bool.unify(&typ)?, ir));
+                    cond.infer(ctx).and_then(check)?
+                };
+                let ((n, then), (m, els)) = (then.infer(ctx)?, els.infer(ctx)?);
                 let ir = IR::If(ptr!(cond), ptr!(then), Some(ptr!(els)));
                 n.unify(&m).map(|typ| (typ, ir))
             }
@@ -126,8 +125,8 @@ impl Expr {
                 (None, None) => Err(CompileError::Undefined(name.clone())),
             },
             Expr::Bind(value, bind) => {
-                let bind = query!(bind.eval(ctx)?, Kind)?;
                 let (typ, value) = value.infer(ctx)?;
+                let bind = query!(bind.eval(ctx)?, Kind)?;
                 bind.unify(&typ).map(|typ| (typ, value))
             }
             Expr::Let(name, value, expr) => match (*name.clone(), *value) {
