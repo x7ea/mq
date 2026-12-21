@@ -5,7 +5,7 @@ impl Expr {
         let mut ctx = Context::default();
         let entry_point = {
             let main = Expr::Apply(var!("main"), vec![]);
-            Expr::Let(ptr!(main.clone()), ptr!(self), ptr!(main))
+            Expr::Let(ptr!(main), ptr!(self), ptr!(main))
         };
         entry_point.infer(&mut ctx)?;
         Ok(Assembly::new(ctx.extrn, map!(ctx.code, |(_, x)| x), abi).emit())
