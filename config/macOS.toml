@@ -1,8 +1,7 @@
 # System V amd64 ABI
-stack_alignment = 16
 relative_address = true
+stack_alignment = 16
 shadow_space = 0
-red_zone = true
 
 [integer]
 register.accumulator = "rax"
