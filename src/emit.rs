@@ -148,10 +148,12 @@ impl Frame {
             ptr += 8;
         }
         let (name, body) = (self.name.clone(), self.body.emit(ctx));
+        let is_leaf = abi.red_zone && !body.contains("\tcall");
         let frame = asm!(
             "\tpush rbp\n\tmov rbp, rsp\n\tsub rsp, {}\n",
             ceil!(self.var.len() * 8, abi.stack_alignment)
         );
+        let frame = if is_leaf { frame } else { String::default() };
         asm!("{name}:\n{frame}{alloc}{body}\tleave\n\tret\n\n")
     }
 }
@@ -168,9 +170,6 @@ impl IR {
         }
         macro_rules! fpop {
             ($reg: expr) => {{ asm!("\tmovsd {}, [rsp]\n\tadd rsp, 8\n", $reg) }};
-        }
-        macro_rules! omit {
-            ($x: expr, $y: expr) => {{ if $x { $y } else { String::default() } }};
         }
         macro_rules! spill {
             ($typ: expr, $val: expr) => {
@@ -345,6 +344,7 @@ macro_rules! offset {
 macro_rules! reg {
     ($x: expr) => {{ ($x.register.accumulator.clone(), $x.register.data.clone()) }};
 }
+
 #[macro_export]
 macro_rules! ceil {
     ($x: expr, $y: expr) => {{ $x.div_ceil($y) * $y }};
@@ -356,6 +356,11 @@ macro_rules! inc {
         $x += $y;
         offset
     }};
+}
+
+#[macro_export]
+macro_rules! omit {
+    ($x: expr, $y: expr) => {{ if $x { $y } else { String::default() } }};
 }
 #[macro_export]
 macro_rules! asm {
