@@ -171,6 +171,9 @@ impl IR {
         macro_rules! fpop {
             ($reg: expr) => {{ asm!("\tmovsd {}, [rsp]\n\tadd rsp, 8\n", $reg) }};
         }
+        macro_rules! omit {
+            ($x: expr, $y: expr) => {{ if $x { $y } else { String::default() } }};
+        }
         macro_rules! spill {
             ($typ: expr, $val: expr) => {
                 match ($typ, $val.0.emit(ctx), $val.1.emit(ctx)) {
@@ -358,10 +361,6 @@ macro_rules! inc {
     }};
 }
 
-#[macro_export]
-macro_rules! omit {
-    ($x: expr, $y: expr) => {{ if $x { $y } else { String::default() } }};
-}
 #[macro_export]
 macro_rules! asm {
     ($x: literal $(, $args: expr)*) => {{ format!($x $(, $args)*) }};
