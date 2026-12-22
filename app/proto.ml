@@ -6,8 +6,8 @@ let link(x, y) = (
 ) in
 let list(x) = List { car: x, cdr: List } in
 
-let a = list("A") in
-let b = list("B") in
+let a = list("Anarchist") in
+let b = list("Bolshevik") in
 let _ = link(a, b) in
 
 println(a.car + a.cdr.car)
