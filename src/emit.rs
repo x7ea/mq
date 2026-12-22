@@ -132,7 +132,7 @@ impl Frame {
                 break;
             }
             let ((rax, _), (xmm0, _)) = (reg!(abi.integer), reg!(abi.float));
-            alloc += &match (typ, offset!(abi, (n, n), (idx, fdx))) {
+            alloc += &match (typ, offset!(abi, n, (idx, fdx))) {
                 (Type::Integer, (Some(reg), _)) => asm!("\tmov [rbp-{ptr}], {reg}\n"),
                 (Type::Float, (_, Some(reg))) => asm!("\tmovsd [rbp-{ptr}], {reg}\n"),
                 (typ, _) => match (inc!(stack, 8), *typ != Type::Integer) {
@@ -305,7 +305,7 @@ impl IR {
                 let (mut idx, mut fdx, mut stack) = (0, 0, 0);
                 for (n, (typ, _ir)) in args.iter().enumerate() {
                     let is_shadow = abi.shadow_space != 0;
-                    mov += &match (typ, offset!(abi, (n, n), (idx, fdx))) {
+                    mov += &match (typ, offset!(abi, n, (idx, fdx))) {
                         (Type::Integer, (Some(reg), _unknown)) => asm!("\tpop {reg}\n"),
                         (Type::Float, (_unknown, Some(reg))) if !is_shadow => fpop!(reg),
                         (Type::Float, (Some(i), Some(f))) => fpop!(f) + &asm!("\tmovq {i}, {f}\n"),
@@ -336,7 +336,7 @@ impl IR {
 #[macro_export]
 macro_rules! offset {
     ($abi: expr, $n: expr, $i: expr) => {{
-        let (i, f) = if $abi.shadow_space != 0 { $n } else { $i };
+        let (i, f) = if $abi.shadow_space != 0 { ($n, $n) } else { $i };
         ($abi.integer.args.get(i), $abi.float.args.get(f))
     }};
 }
