@@ -78,7 +78,7 @@ pub enum Type {
     Class(String),
     Array(Box<Type>, usize),
     Fn(Box<Type>),
-    Lambda(String),
+    Phantom(String),
     None,
     Any,
 }
