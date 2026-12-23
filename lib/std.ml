@@ -19,22 +19,38 @@ let print(arr) = (let _ = printf("[ ") in print(arr, 0)) in
 let println(x) = (let _ = print(x) in print("\n")) in
 
 let input() = (
-    let "calloc" = Str in let "scanf" = None in
-    let buf = calloc(512, 1) in let _ = scanf("%[^\n]%*1[\n]", buf) in buf
+    let "calloc" = Str in
+    let "scanf" = None in
+    let buf = calloc(512, 1) in
+    (let _ = scanf("%[^\n]%*1[\n]", buf) in buf)
 ) in
 
-let r#Eql(n, m) = (let "strcmp" = Int in strcmp(n :: Str, m :: Str) == 0) in
+let r#Eql(n, m) = (
+    let "strcmp" = Int in
+    strcmp(n :: Str, m :: Str) == 0
+) in
 let r#Add(n, m) = (
-    let "strcat" = None in let "malloc" = typeof n in
-    let buf = malloc(sizeof(n :: Str) + sizeof(m :: Str) + 1, 1) in
-    let _ = strcat(buf, n) in let _ = strcat(buf, m) in buf
+    let "strcat" = None in
+    let "malloc" = typeof n in
+    let buffer = malloc(
+        sizeof(n :: Str) + sizeof(m :: Str) + 1
+    ) in
+    let _ = strcat(buffer, n) in
+    let _ = strcat(buffer, m) in
+    buffer
 ) in
-let sizeof(this) = (let "strlen" = Int in strlen(this :: Str)) in
+let sizeof(this) = (
+    let "strlen" = Int in
+    strlen(this :: Str)
+) in
 
-let clone(obj) = (
-    let "memcpy" = None in let "malloc" = typeof obj in
-    let size = (sizeof obj) * 8 in let buf = malloc(size) in
-    (let _ = memcpy(buf, obj, size) in buf)
+let clone(object) = (
+    let "memcpy" = None in
+    let "malloc" = typeof object in
+        let size = (sizeof object) * 8 in
+        let buffer = malloc(size) in
+    let _ = memcpy(buffer, object, size) in
+    buffer
 ) in
 
 let copy(dest, src, idx, base) = (
@@ -44,7 +60,9 @@ let copy(dest, src, idx, base) = (
     ) else dest
 ) in
 let r#Add(n, m) = (
-    let elm = n[Int] :: (typeof m[Int]) in
-    let buf = [typeof elm; (sizeof n) + (sizeof m)] in
-    let _ = copy(buf, n, 0, 0) in copy(buf, m, 0, sizeof n)
+    let buffer = [
+        typeof (n[Int] :: (typeof m[Int]));
+        (sizeof n) + (sizeof m)
+    ] in
+    (let _ = copy(buf, n, 0, 0) in copy(buf, m, 0, sizeof n))
 ) in
