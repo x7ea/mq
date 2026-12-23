@@ -20,24 +20,21 @@ let println(x) = (let _ = print(x) in print("\n")) in
 
 let input() = (
     let "calloc" = Str in let "scanf" = None in
-    let buf = calloc(512, 1) in
-    let _ = scanf("%[^\n]%*1[\n]", buf) in buf
+    let buf = calloc(512, 1) in let _ = scanf("%[^\n]%*1[\n]", buf) in buf
 ) in
 
 let r#Eql(n, m) = (let "strcmp" = Int in strcmp(n :: Str, m :: Str) == 0) in
 let r#Add(n, m) = (
-    let "strcat" = None in let "calloc" = typeof n in
-    let buf = calloc(sizeof(n :: Str) + sizeof(m :: Str) + 1, 1) in
+    let "strcat" = None in let "malloc" = typeof n in
+    let buf = malloc(sizeof(n :: Str) + sizeof(m :: Str) + 1, 1) in
     let _ = strcat(buf, n) in let _ = strcat(buf, m) in buf
 ) in
 let sizeof(this) = (let "strlen" = Int in strlen(this :: Str)) in
 
 let clone(obj) = (
-    let "memcpy" = None in
-    let "calloc" = typeof obj in
-    let buf = calloc(sizeof obj, 8) in
-    let _ = memcpy(buf, obj, 8 * (sizeof obj)) in
-    buf
+    let "memcpy" = None in let "malloc" = typeof obj in
+    let size = (sizeof obj) * 8 in let buf = malloc(size) in
+    (let _ = memcpy(buf, obj, size) in buf)
 ) in
 
 let copy(dest, src, idx, base) = (
