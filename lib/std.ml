@@ -1,8 +1,14 @@
 let "printf" = None in
 let "calloc" = None in
 
-let toInt(x) = (let "atoi" = Int in atoi(x :: Str)) in
-let toFloat(x) = (let "atof" = Float in atof(x :: Str)) in
+let toInt(x) = (
+    let "atoi" = Int in
+    atoi(x :: Str)
+) in
+let toFloat(x) = (
+    let "atof" = Float in
+    atof(x :: Str)
+) in
 
 let print(x) = (printf("%s", x :: Str)) in
 let print(x) = (printf("%d", x :: Int)) in
@@ -15,8 +21,15 @@ let print(arr, idx) = (
         print(arr, idx + 1)
     ) else print("]")
 ) in
-let print(arr) = (let _ = printf("[ ") in print(arr, 0)) in
-let println(x) = (let _ = print(x) in print("\n")) in
+let print(arr) = (
+    let _ = printf("[ ") in
+    print(arr, 0)
+) in
+
+let println(x) = (
+    let _ = print(x) in
+    print("\n")
+) in
 
 let input() = (
     let "calloc" = Str in
