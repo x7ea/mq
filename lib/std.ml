@@ -44,8 +44,8 @@ let r#Eql(n, m) = (
 ) in
 let r#Add(n, m) = (
     let "strcat" = None in
-    let "malloc" = typeof n in
-    let buffer = malloc(
+    let "calloc" = typeof n in
+    let buffer = calloc(
         sizeof(n :: Str) + sizeof(m :: Str) + 1
     ) in
     let _ = strcat(buffer, n) in
@@ -59,9 +59,9 @@ let sizeof(this) = (
 
 let clone(object) = (
     let "memcpy" = None in
-    let "malloc" = typeof object in
+    let "calloc" = typeof object in
         let size = (sizeof object) * 8 in
-        let buffer = malloc(size) in
+        let buffer = calloc(size) in
     let _ = memcpy(buffer, object, size) in
     buffer
 ) in
