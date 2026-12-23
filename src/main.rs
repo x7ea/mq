@@ -77,7 +77,7 @@ pub enum Type {
     Bool,
     Class(String),
     Array(Box<Type>, usize),
-    Fn(Box<Type>),
+    Function(Box<Type>),
     Phantom(String),
     None,
     Any,
