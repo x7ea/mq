@@ -1,4 +1,5 @@
 # Windows NT x64 ABI
+# for Microsoft Visual C++
 relative_address = true
 stack_alignment = 16
 shadow_space = 32
