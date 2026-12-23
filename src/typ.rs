@@ -152,7 +152,7 @@ impl Expr {
                     expr.infer(ctx)?
                 }),
                 (Expr::String(id), bind) => transaction!(ctx.local.lib, {
-                    let typ = Type::Fn(ptr!(query!(bind.eval(ctx)?, Kind)?));
+                    let typ = Type::Function(ptr!(query!(bind.eval(ctx)?, Kind)?));
                     (ctx.extrn.insert(id.clone()), ctx.local.lib.insert(id, typ));
                     expr.infer(ctx)?
                 }),
@@ -165,7 +165,7 @@ impl Expr {
                 let args: Vec<(Type, IR)> = remap!(args, |x| x.infer(ctx));
                 let arg_ir: Vec<(BasicType, IR)> = map!(args, lower);
                 let signature = match func.infer(ctx)? {
-                    (Type::Fn(typ), ir) => return Ok((*typ, IR::Call(ptr!(ir), arg_ir))),
+                    (Type::Function(typ), ir) => return Ok((*typ, IR::Call(ptr!(ir), arg_ir))),
                     (Type::Phantom(name), _phantom) => (name.clone(), args.len()),
                     (typ, _) => return Err(CompileError::Unknown(typ)),
                 };
@@ -317,7 +317,7 @@ impl Type {
 
     fn mangle(&self) -> String {
         match (asm!("{:.1}", asm!("{self:?}")), self) {
-            (marker, Type::Fn(typ)) => marker + &typ.mangle(),
+            (marker, Type::Function(typ)) => marker + &typ.mangle(),
             (marker, Type::Class(name) | Type::Phantom(name)) => asm!("{marker}{name}"),
             (marker, Type::Array(typ, len)) => asm!("{marker}{len}") + &typ.mangle(),
             (marker, _) => marker,
@@ -336,7 +336,7 @@ impl PartialEq for Type {
             | (Type::None, Type::None) => true,
             (Type::Any, _) | (_, Type::Any) => true,
             (Type::Class(n), Type::Class(m)) => n == m,
-            (Type::Fn(n), Type::Fn(m)) => n == m,
+            (Type::Function(n), Type::Function(m)) => n == m,
             (Type::Array(n, i), Type::Array(m, j)) => n == m && i == j,
             _ => false,
         }
