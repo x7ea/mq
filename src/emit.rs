@@ -41,11 +41,10 @@ type Scope = IndexMap<String, Type>;
 #[derive(Clone, Debug, Default)]
 struct Context {
     idx: usize,
-    str: IndexSet<String>,
-    float: IndexSet<String>,
-    data: String,
     frame: Frame,
     asm: Assembly,
+    str: IndexSet<String>,
+    float: IndexSet<String>,
     used: IndexSet<String>,
 }
 
@@ -209,9 +208,8 @@ impl IR {
             IR::Float(0.0) => asm!("\tpxor {xmm0}, {xmm0}\n"),
             IR::Integer(value) => asm!("\tmov {rax}, {value}\n"),
             IR::Float(value) => {
-                let name = asm!("Float{}", label!());
-                ctx.data += &asm!("\t{name} dq {value:?}\n");
-                asm!("\tmovsd {xmm0}, [{name}]\n")
+                let (id, _) = ctx.float.insert_full(asm!("{value:?}"));
+                asm!("\tmovsd {xmm0}, [F{id}]\n")
             }
             IR::String(val) => {
                 let val = asm!("\"{val}\", 0")
