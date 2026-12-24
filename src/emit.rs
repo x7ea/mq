@@ -104,8 +104,8 @@ impl Assembly {
         let ext = |lib| asm!("\textern {lib}\n");
         let lib: String = self.extrn.iter().map(ext).collect();
         let asm: String = self.define.iter().map(|i| i.emit(ctx)).collect();
-        let str: String = count!(ctx.str, |(id, val)| asm!("\t{id} db {val}\n"));
-        let float: String = count!(ctx.float, |(id, val)| asm!("\t{id} dq {val:?}\n"));
+        let str: String = count!(ctx.str, |(id, val)| asm!("\tS{id} db {val}\n"));
+        let float: String = count!(ctx.float, |(id, val)| asm!("\tF{id} dq {val}\n"));
 
         if ctx.asm.abi.relative_address {
             let rel = map!(self.extrn, |name| asm!("\tr_{name} dq {name}\n")).concat();
