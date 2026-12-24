@@ -104,13 +104,14 @@ impl Assembly {
         let ext = |lib| asm!("\textern {lib}\n");
         let lib: String = self.extrn.iter().map(ext).collect();
         let asm: String = self.define.iter().map(|i| i.emit(ctx)).collect();
+        let str: String = count!(ctx.str, |(id, val)| asm!("\t{id} db {val}\n"));
 
         if ctx.asm.abi.relative_address {
-            let rel = map!(self.extrn, |name| asm!("\tr_{name} dq {name}\n"));
-            let data = asm!("section .data\n\talign 8\n{}{}\n", rel.concat(), ctx.data);
+            let rel = map!(self.extrn, |name| asm!("\tr_{name} dq {name}\n")).concat();
+            let data = asm!("section .data\n\talign 8\n{rel}{str}{float}\n");
             asm!("default rel\n{data}section .text\n\talign 16\n\tglobal main\n{lib}\n{asm}")
         } else {
-            let data = asm!("section .data\n{}\n", ctx.data);
+            let data = asm!("section .data\n{str}{float}\n");
             asm!("{data}section .text\n\tglobal main\n{lib}\n{asm}")
         }
     }
