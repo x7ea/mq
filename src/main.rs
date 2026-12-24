@@ -9,6 +9,7 @@ use derive_new::new;
 use indexmap::{IndexMap, IndexSet};
 use serde::Deserialize;
 use std::fs::{File, read_to_string};
+use std::process::exit;
 use std::{io::Write, path::Path, thread::Builder};
 
 #[derive(Clone, Debug)]
@@ -107,21 +108,29 @@ struct Mq {
 }
 
 fn main() {
+    macro_rules! ok {
+        ($val: expr) => {{
+            $val.unwrap_or_else(|err| {
+                eprintln!("Error! {err:?}");
+                exit(1)
+            })
+        }};
+    }
     let compile = || {
         let args = Mq::parse();
         macro_rules! read {
-            ($arg: ident) => {{ read_to_string(&args.$arg).unwrap() }};
+            ($arg: ident) => {{ ok!(read_to_string(&args.$arg)) }};
         }
-        let expr = Expr::parse(&read!(src)).unwrap();
-        let config = toml::from_str(&read!(abi)).unwrap();
-        let asm = expr.compile(config).unwrap();
+        let expr = ok!(Expr::parse(&read!(src)));
+        let config = ok!(toml::from_str(&read!(abi)));
+        let asm = ok!(expr.compile(config));
 
         let file = Path::new(&args.src).with_extension("asm");
-        File::create(file).unwrap().write(asm.as_bytes()).unwrap();
+        ok!(ok!(File::create(file)).write_all(asm.as_bytes()));
     };
     let proc = Builder::new()
         .name("mq_compile".into())
         .stack_size(16 * 1024 * 1024)
         .spawn(compile);
-    proc.unwrap().join().unwrap();
+    ok!(ok!(proc).join());
 }
