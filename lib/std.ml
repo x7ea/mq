@@ -24,6 +24,7 @@ let input() = (
     (let _ = scanf("%[^\n]%*1[\n]", buf) in buf)
 ) in
 
+let sizeof(this) = (let "strlen" = Int in strlen(this :: Str)) in
 let r#Eql(n, m) = (let "strcmp" = Int in strcmp(n :: Str, m :: Str) == 0) in
 
 let r#Add(n, m) = (
@@ -40,8 +41,6 @@ let r#Add(n, m) = (
     let buf = [typeof elm; (sizeof n) + (sizeof m)] in
     (let _ = copy(buf, n, 0) in copy(buf, m, sizeof n))
 ) in
-
-let sizeof(this) = (let "strlen" = Int in strlen(this :: Str)) in
 
 let clone(object) = (
     let "memcpy" = None in
