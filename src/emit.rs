@@ -42,6 +42,7 @@ type Scope = IndexMap<String, Type>;
 struct Context {
     idx: usize,
     str: IndexSet<String>,
+    float: IndexSet<String>,
     data: String,
     frame: Frame,
     asm: Assembly,
@@ -105,6 +106,7 @@ impl Assembly {
         let lib: String = self.extrn.iter().map(ext).collect();
         let asm: String = self.define.iter().map(|i| i.emit(ctx)).collect();
         let str: String = count!(ctx.str, |(id, val)| asm!("\t{id} db {val}\n"));
+        let float: String = count!(ctx.float, |(id, val)| asm!("\t{id} dq {val:?}\n"));
 
         if ctx.asm.abi.relative_address {
             let rel = map!(self.extrn, |name| asm!("\tr_{name} dq {name}\n")).concat();
