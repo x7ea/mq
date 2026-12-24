@@ -77,3 +77,28 @@ let r#Add(n, m) = (
     let buf = [typeof elm; (sizeof n) + (sizeof m)] in
     (let _ = copy(buf, n, 0) in copy(buf, m, sizeof n))
 ) in
+
+let read(path) = (
+    let "calloc" = Str in
+    let "fopen" = File in let "fclose" = None in let "fread" = Int in
+    let "fseek" = None in let "ftell" = Int in let "rewind" = None in
+
+    let fp = fopen(path, "r") in
+    let size = (let _ = fseek(fp, 0, 2) in ftell(fp)) in
+    let _ = rewind(fp) in
+
+    let buffer = calloc(size, 1)
+        let _ = fread(buffer, 1, size, fp) in
+        let _ = fclose(fp) in
+    buffer
+) in
+
+let write(path, content) = (
+    let "fopen" = File in let "fclose" = None in let "fwrite" = Int in
+
+    let fp = fopen(path :: Str, "w") in
+    let _ = fwrite(
+        content :: Str, 1, sizeof content, fp
+    ) in
+    fclose(fp)
+) in
