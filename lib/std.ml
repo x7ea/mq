@@ -61,15 +61,16 @@ let copy(dest, src, base) = copy(dest, src, 0, base) in
 
 let read(path) = (
     let "calloc" = Str in
-    let "fopen" = File in let "fclose" = None in let "fread" = Int in
+    let "fopen" = Int in let "fclose" = None in let "fread" = Int in
     let "fseek" = None in let "ftell" = Int in let "rewind" = None in
-    let fp = fopen(path, "r") in
-    let size = (let _ = fseek(fp, 0, 2) in ftell(fp)) in
-    let _ = rewind(fp) in
-    let buffer = calloc(size, 1) in
-        let _ = fread(buffer, 1, size, fp) in
-        let _ = fclose(fp) in
-    buffer
+    let fp = fopen(path, "r") in if fp != 0 then (
+        let size = (let _ = fseek(fp, 0, 2) in ftell(fp)) in
+        let _ = rewind(fp) in
+        let buffer = calloc(size, 1) in
+            let _ = fread(buffer, 1, size, fp) in
+            let _ = fclose(fp) in
+        buffer
+    ) else Str
 ) in
 let write(path, content) = (
     let "fopen" = File in let "fclose" = None in let "fwrite" = Int in
