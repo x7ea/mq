@@ -41,10 +41,8 @@ let r#Add(n, m) = (
     (let _ = copy(buf, n, 0) in copy(buf, m, sizeof n))
 ) in
 
-let sizeof(this) = (
-    let "strlen" = Int in
-    strlen(this :: Str)
-) in
+let sizeof(this) = (let "strlen" = Int in strlen(this :: Str)) in
+
 let clone(object) = (
     let "memcpy" = None in
     let "calloc" = typeof object in
