@@ -63,7 +63,7 @@ pub struct Lexical {
     var: Vec<Type>,
     lib: Map<Type>,
     scope: Map<(Type, usize)>,
-    table: Map<IndexMap<String, Type>>,
+    table: Map<Map<Type>>,
 }
 
 type Map<T> = IndexMap<String, T>;
