@@ -41,6 +41,7 @@ type Scope = IndexMap<String, Type>;
 #[derive(Clone, Debug, Default)]
 struct Context {
     idx: usize,
+    str: IndexSet<String>,
     data: String,
     frame: Frame,
     asm: Assembly,
@@ -216,11 +217,10 @@ impl IR {
                     .replace("\\r", "\", 13, \"")
                     .replace("\\\"", "\", 34, \"")
                     .replace("\"\", ", "");
-                let name = asm!("Str{}", label!());
-                ctx.data += &asm!("\t{name} db {val}\n");
+                let (id, _) = ctx.str.insert_full(val);
                 match abi.relative_address {
-                    false => asm!("\tmov {rax}, {name}\n"),
-                    true => asm!("\tlea {rax}, [rel {name}]\n"),
+                    false => asm!("\tmov {rax}, S{id}\n"),
+                    true => asm!("\tlea {rax}, [rel S{id}]\n"),
                 }
             }
             IR::Cast(Type::Integer, i) => i.emit(ctx) + &asm!("\tcvtsd2si {rax}, {xmm0}\n"),
