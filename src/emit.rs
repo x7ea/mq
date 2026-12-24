@@ -321,9 +321,9 @@ impl IR {
                 let pad = if (stack + shadow) % 16 != 0 { 8 } else { 0 };
                 let clean = pad + stack + shadow;
 
-                let pad = omit!(pad != 0, asm!("\tsub rsp, {pad}\n"));
                 let shadow = omit!(shadow != 0, asm!("\tsub rsp, {shadow}\n"));
                 let clean = omit!(clean != 0, asm!("\tadd rsp, {clean}\n"));
+                let pad = omit!(pad != 0, asm!("\tsub rsp, {pad}\n"));
 
                 let (func, len) = (func.emit(ctx), IR::Integer(fdx as i64).emit(ctx));
                 asm!("{pad}{push}{mov}{shadow}{func}\tmov {rdx}, {rax}\n{len}\tcall {rdx}\n{clean}")
