@@ -109,7 +109,6 @@ struct Mq {
 fn main() {
     let compile = || {
         let args = Mq::parse();
-
         macro_rules! read {
             ($arg: ident) => {{ read_to_string(&args.$arg).unwrap() }};
         }
