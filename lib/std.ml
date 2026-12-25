@@ -4,10 +4,10 @@ let "calloc" = None in
 let toInt(x) = (let "atoi" = Int in atoi(x :: Str)) in
 let toFloat(x) = (let "atof" = Float in atof(x :: Str)) in
 
-let print(x) = (printf("%s", x :: Str)) in
-let print(x) = (printf("%d", x :: Int)) in
-let print(x) = (printf("%g", x :: Float)) in
-let print(x) = (print(if x then "true" else "false")) in
+let print(x) = printf("%s", x :: Str) in
+let print(x) = printf("%d", x :: Int) in
+let print(x) = printf("%g", x :: Float) in
+let print(x) = print(if x then "true" else "false") in
 
 let print(arr, idx) = (
     if (sizeof arr) != idx then (
