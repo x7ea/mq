@@ -62,7 +62,7 @@ let read(path) = (
     let "calloc" = Str in
     let "fopen" = Int in let "fclose" = None in let "fread" = Int in
     let "fseek" = None in let "ftell" = Int in let "rewind" = None in
-    let fp = fopen(path, "r") in if fp != 0 then (
+    let fp = fopen(path :: Str, "r") in if fp != 0 then (
         let size = (let _ = fseek(fp, 0, 2) in ftell(fp)) in
         let _ = rewind(fp) in
         let buffer = calloc(size, 1) in
