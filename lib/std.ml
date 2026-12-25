@@ -74,6 +74,8 @@ let read(path) = (
 let write(path, content) = (
     let "fopen" = File in let "fclose" = None in let "fwrite" = Int in
     let fp = fopen(path :: Str, "w") in
-    let _ = fwrite(content :: Str, 1, sizeof content, fp) in
+    let _ = fwrite(
+        content :: Str, 1, sizeof content, fp
+    ) in
     fclose(fp)
 ) in
